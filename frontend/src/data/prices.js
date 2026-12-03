@@ -12,16 +12,16 @@ export const iphoneRows = [
   { id: 'ip-screen-8', label: 'Screen replacement — iPhone 8 / 8 Plus / X', min: 35, max: 45, issue: 'screen', models: ['iPhone 8', 'iPhone 8 Plus', 'iPhone X'] },
   { id: 'ip-screen-xr', label: 'Screen replacement — iPhone XR / XS / XS Max', min: 45, max: 55, issue: 'screen', models: ['iPhone XR', 'iPhone XS', 'iPhone XS Max'] },
   { id: 'ip-screen-11', label: 'Screen replacement — iPhone 11 / 11 Pro / 11 Pro Max', min: 50, max: 65, issue: 'screen', models: ['iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max'] },
-  { id: 'ip-screen-12', label: 'Screen replacement — iPhone 12 / 12 Mini / 12 Pro / Pro Max', min: 60, max: 80, issue: 'screen', models: ['iPhone 12', 'iPhone 12 mini', 'iPhone 12 Pro', 'iPhone 12 Pro Max'] },
-  { id: 'ip-screen-13', label: 'Screen replacement — iPhone 13 / 13 Mini / 13 Pro / Pro Max', min: 75, max: 95, issue: 'screen', models: ['iPhone 13', 'iPhone 13 mini', 'iPhone 13 Pro', 'iPhone 13 Pro Max'] },
-  { id: 'ip-screen-14', label: 'Screen replacement — iPhone 14 / 14 Plus / 14 Pro / Pro Max', min: 90, max: 130, issue: 'screen', models: ['iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max'] },
+  { id: 'ip-screen-12', label: 'Screen replacement — iPhone 12 / 12 Mini / 12 Pro / 12 Pro Max', min: 60, max: 80, issue: 'screen', models: ['iPhone 12', 'iPhone 12 mini', 'iPhone 12 Pro', 'iPhone 12 Pro Max'] },
+  { id: 'ip-screen-13', label: 'Screen replacement — iPhone 13 / 13 Mini / 13 Pro / 13 Pro Max', min: 75, max: 95, issue: 'screen', models: ['iPhone 13', 'iPhone 13 mini', 'iPhone 13 Pro', 'iPhone 13 Pro Max'] },
+  { id: 'ip-screen-14', label: 'Screen replacement — iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max', min: 90, max: 130, issue: 'screen', models: ['iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max'] },
   { id: 'ip-screen-15', label: 'Screen replacement — iPhone 15 series', min: 110, max: 160, issue: 'screen', models: ['iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max'] },
   { id: 'ip-battery', label: 'Battery replacement — all models', min: 25, max: 40, issue: 'battery' },
   { id: 'ip-back', label: 'Back glass replacement', min: 40, max: 85, issue: 'back-glass' },
   { id: 'ip-port', label: 'Charging port / audio jack', min: 25, max: 45, issue: 'charging-port' },
   { id: 'ip-camera', label: 'Camera lens / rear camera', min: 30, max: 60, issue: 'camera' },
   { id: 'ip-water', label: 'Water damage diagnosis', free: true, issue: 'water-damage' },
-  { id: 'ip-labour', label: 'Labour fee (no parts needed)', fixed: 15, photo: 'parts' },
+  { id: 'ip-labour', label: 'Labour only (no parts needed)', fixed: 15, photo: 'parts' },
 ]
 
 export const androidRows = [

@@ -4,4 +4,8 @@ export const BUSINESS = {
   techPhoto: '', // small photo (data URL) shown on the tracking page
   warrantyMonths: 3, // default warranty on completed repairs
   reviewLink: '', // e.g. your Google review link
+  phone: '',
+  whatsapp: '', // with country code, e.g. +44 7700 900123
+  email: '',
+  hours: '',
 }

@@ -1,18 +1,20 @@
-import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 
 const MotionLink = motion.create(Link)
 
 const VARIANTS = {
   primary: 'bg-accent text-white hover:bg-accent-dark',
-  dark: 'bg-ink text-white hover:bg-black',
-  secondary: 'bg-white text-ink border border-field hover:border-ink',
+  dark: 'bg-accent text-white hover:bg-accent-dark',
+  secondary: 'bg-white text-accent border-[1.5px] border-accent hover:bg-tint',
   whatsapp: 'bg-whatsapp text-white hover:brightness-110',
-  white: 'bg-white text-ink hover:bg-tint',
+  white: 'bg-white text-accent hover:bg-tint',
+  orange: 'bg-orange-dark text-white hover:brightness-95',
+  outline: 'border-[1.5px] border-white/60 text-white hover:border-white hover:bg-white/10', // on dark backgrounds
 }
 const SIZES = { md: 'h-12 px-6 text-[15px]', lg: 'h-[52px] px-7 text-base' }
-// Disabled buttons are grey (never the brand blue), so it is clear they can't be pressed yet
-const DISABLED = 'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#D5D8E0] disabled:text-white disabled:hover:bg-[#D5D8E0]'
+// Disabled buttons are grey (never the brand colour), so it is clear they can't be pressed yet
+const DISABLED = 'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#CFCABB] disabled:text-white disabled:hover:bg-[#CFCABB]'
 
 // Renders <Link> with "to", <a> with "href", otherwise <button>.
 export default function Button({
@@ -25,8 +27,8 @@ export default function Button({
   ...rest
 }) {
   const reduce = useReducedMotion()
-  const cls = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors duration-200 ${VARIANTS[variant]} ${SIZES[size]} ${DISABLED} ${className}`
-  const motionProps = reduce || rest.disabled ? {} : { whileHover: { y: -2 }, whileTap: { scale: 0.98 }, transition: { duration: 0.2 } }
+  const cls = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg font-bold whitespace-nowrap transition-colors duration-200 ${VARIANTS[variant]} ${SIZES[size]} ${DISABLED} ${className}`
+  const motionProps = reduce || rest.disabled ? {} : { whileHover: { y: -1 }, whileTap: { scale: 0.98 }, transition: { duration: 0.2 } }
 
   if (to) {
     return <MotionLink to={to} className={cls} {...motionProps} {...rest}>{children}</MotionLink>

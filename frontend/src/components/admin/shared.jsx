@@ -20,14 +20,14 @@ export const STATUS_TONE = {
   'on-the-way': { dot: 'bg-[#D97706]', soft: 'bg-[#FFF4DB] text-[#9A6A00]', bar: 'border-l-[#D97706]' },
   repairing: { dot: 'bg-[#0E7490]', soft: 'bg-[#E3F4F8] text-[#0E6178]', bar: 'border-l-[#0E7490]' },
   completed: { dot: 'bg-success', soft: 'bg-success-tint text-success', bar: 'border-l-success' },
-  cancelled: { dot: 'bg-[#9AA1AF]', soft: 'bg-[#F1F3F7] text-muted', bar: 'border-l-[#C3C7D1]' },
+  cancelled: { dot: 'bg-[#9AA1AF]', soft: 'bg-[#EEEAE0] text-muted', bar: 'border-l-[#C3C7D1]' },
 }
 
 export function StatusBadge({ status }) {
   const tone = STATUS_TONE[status] || STATUS_TONE.new
   const label = STATUSES.find((s) => s.id === status)?.label || status
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${tone.soft}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-bold ${tone.soft}`}>
       <span className={`size-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />{label}
     </span>
   )
@@ -36,7 +36,7 @@ export function StatusBadge({ status }) {
 export const DemoTag = () => <span className="ml-1.5 rounded bg-[#FFF4DB] px-1.5 py-0.5 align-middle text-[10px] font-bold text-[#9A6A00]">DEMO</span>
 
 export const Card = ({ title, action, children, className = '' }) => (
-  <section className={`min-w-0 rounded-[24px] border border-line bg-white p-5 sm:p-6 ${className}`}>
+  <section className={`min-w-0 rounded-xl border border-line bg-white p-5 sm:p-6 ${className}`}>
     {(title || action) && (
       <div className="mb-5 flex items-center justify-between gap-3">
         {title && <h2 className="text-base font-extrabold tracking-[-0.02em]">{title}</h2>}
@@ -49,7 +49,7 @@ export const Card = ({ title, action, children, className = '' }) => (
 
 export function Stat({ icon: Icon, label, value, hint, tone = 'bg-tint text-accent' }) {
   return (
-    <div className="min-w-0 rounded-[20px] border border-line bg-white p-4 sm:rounded-[24px] sm:p-5">
+    <div className="min-w-0 rounded-[10px] border border-line bg-white p-4 sm:rounded-xl sm:p-5">
       <div className="flex items-center gap-3">
         <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={18} strokeWidth={2} aria-hidden="true" /></span>
         <p className="text-[13px] font-semibold leading-tight text-muted">{label}</p>
@@ -68,18 +68,18 @@ export function Attachments({ list, size = 'sm' }) {
     <span className="mt-2 flex flex-wrap gap-2">
       {list.map((a, i) => {
         const video = (a.type || '').startsWith('video/')
-        if (a.preview) {
+        if (!video && a.url) {
           return (
-            <a key={i} href={a.preview} target="_blank" rel="noreferrer" title={`${a.name} (open larger)`} className={`block overflow-hidden border border-line ${box}`}>
-              <img src={a.preview} alt={`Customer photo ${i + 1}`} className="size-full object-cover transition-transform hover:scale-105" />
+            <a key={i} href={a.url} target="_blank" rel="noreferrer" title={`${a.name} (open larger)`} className={`block overflow-hidden border border-line ${box}`}>
+              <img src={a.url} alt={`Customer photo ${i + 1}`} className="size-full object-cover transition-transform hover:scale-105" />
             </a>
           )
         }
         return (
-          <span key={i} title={a.name} className={`grid place-items-center border border-line bg-[#F6F7F9] text-muted ${box}`}>
+          <a key={i} href={a.url} target="_blank" rel="noreferrer" title={a.name} className={`grid place-items-center border border-line bg-[#F2EFE6] text-muted hover:text-accent ${box}`}>
             {video ? <Play size={size === 'lg' ? 22 : 14} aria-hidden="true" /> : <ImageOff size={size === 'lg' ? 22 : 14} aria-hidden="true" />}
             <span className="sr-only">{video ? 'Video' : 'File'}: {a.name}</span>
-          </span>
+          </a>
         )
       })}
     </span>

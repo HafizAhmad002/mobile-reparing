@@ -112,7 +112,7 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
     .sort((a, b) => a.slot.start.localeCompare(b.slot.start))
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes()
   const next = visits.find((o) => toMin(o.slot.start) >= nowMin && o.status !== 'completed')
-  const activity = useNotifications().filter((n) => n.to === 'admin').slice(0, 10)
+  const activity = useNotifications().slice(0, 10)
   // Today's route: start location, then each visit in time order (Google Maps multi-stop link)
   const stopsKey = JSON.stringify(visits.filter((o) => o.location && o.status !== 'completed').map((o) => ({ lat: o.location.lat, lon: o.location.lon, title: o.customer?.name })))
   const stops = useMemo(() => JSON.parse(stopsKey), [stopsKey]) // same list -> the map is not redrawn
@@ -170,7 +170,7 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
       <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
         <Card title="Today’s route" action={routeUrl && <a href={routeUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-accent hover:underline">Open full route in Google Maps</a>}>
           {stops.length === 0 ? <p className="rounded-2xl border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits left to drive to today.</p> : (
-            <Suspense fallback={<div className="h-[260px] animate-pulse rounded-[18px] bg-[#E9EDF2]" />}>
+            <Suspense fallback={<div className="h-[260px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
               <RouteMap start={SCHEDULE.BASE} stops={stops} className="h-[260px]" />
             </Suspense>
           )}
@@ -210,9 +210,9 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-extrabold tracking-[-0.02em]">Trends</h2>
-        <div className="inline-flex rounded-full border border-line bg-white p-1" role="group" aria-label="Date range">
+        <div className="inline-flex rounded-lg border border-line bg-white p-1" role="group" aria-label="Date range">
           {[7, 14, 30].map((r) => (
-            <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={`min-h-9 rounded-full px-4 text-sm font-bold ${range === r ? 'bg-ink text-white' : 'text-body'}`}>{r} days</button>
+            <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={`min-h-9 rounded-lg px-4 text-sm font-bold ${range === r ? 'bg-accent text-white' : 'text-body'}`}>{r} days</button>
           ))}
         </div>
       </div>
@@ -225,8 +225,8 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Repairs vs accessories">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#F6F7F9] p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
-            <div className="rounded-2xl bg-[#F6F7F9] p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
+            <div className="rounded-2xl bg-[#F2EFE6] p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
+            <div className="rounded-2xl bg-[#F2EFE6] p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
           </div>
           <p className="mt-4 text-sm text-muted">Accessory sales: <b className="text-ink">{money(s.accessoryRevenue)}</b></p>
         </Card>

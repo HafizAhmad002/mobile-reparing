@@ -15,6 +15,7 @@ export default function OrderChat({ order, side }) {
   const [text, setText] = useState('')
   const [photo, setPhoto] = useState(null)
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
   const end = useRef(null)
   const file = useRef(null)
   const list = order.messages || []
@@ -32,16 +33,19 @@ export default function OrderChat({ order, side }) {
     setError('')
     setPhoto(await photoPreview(f, 900, 0.8))
   }
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault()
-    if (!text.trim() && !photo) return
-    addOrderMessage(order, side, text, photo)
-    setText(''); setPhoto(null)
+    if (sending || (!text.trim() && !photo)) return
+    setSending(true)
+    const result = await addOrderMessage(order, side, text, photo)
+    setSending(false)
+    // If it failed, what was typed stays so it can be sent again
+    if (result.ok) { setText(''); setPhoto(null) }
   }
 
   return (
     <div>
-      <div className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-[#F6F7F9] p-3 [scrollbar-width:thin]">
+      <div className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-[#F2EFE6] p-3 [scrollbar-width:thin]">
         {list.length === 0 && <p className="py-6 text-center text-sm text-muted">{side === 'customer' ? 'Questions about this repair? Send a message.' : 'No messages about this order yet.'}</p>}
         {list.map((m) => {
           const mine = m.from === side
@@ -68,8 +72,8 @@ export default function OrderChat({ order, side }) {
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pick} tabIndex={-1} aria-hidden="true" />
         <button type="button" onClick={() => file.current.click()} aria-label="Add a photo" className="grid size-11 shrink-0 place-items-center rounded-full border border-field text-muted hover:border-accent hover:text-accent"><ImagePlus size={18} /></button>
         <label htmlFor={`chat-${order.id}-${side}`} className="sr-only">Message</label>
-        <input id={`chat-${order.id}-${side}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-full border border-field px-4 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
-        <button type="submit" disabled={!text.trim() && !photo} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white disabled:bg-[#D5D8E0]"><Send size={17} /></button>
+        <input id={`chat-${order.id}-${side}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-lg border border-field px-4 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
+        <button type="submit" disabled={sending || (!text.trim() && !photo)} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white disabled:bg-[#CFCABB]"><Send size={17} /></button>
       </form>
     </div>
   )

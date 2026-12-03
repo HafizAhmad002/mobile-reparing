@@ -1,18 +1,18 @@
 // Business settings the owner can change in Admin → Settings:
 // working hours, repair length, start location, service area and prices.
 //
-// The defaults live in data/schedule.js, data/areas.js and data/prices.js. Saved changes are kept
-// in the browser (localStorage) and copied INTO those objects, so every page that already uses
+// The defaults live in data/schedule.js, data/areas.js and data/prices.js. The saved values come
+// from the backend and are copied INTO those objects, so every page that already uses
 // SCHEDULE / SERVICE_AREA / the price rows sees the new values without any other code changes.
-// With the Django API, load and save these through the API instead.
-import { useStored } from './store'
+import { useSyncExternalStore } from 'react'
+import { api, attempt } from './api'
 import { SCHEDULE } from '../data/schedule'
 import { SERVICE_AREA } from '../data/areas'
 import { BUSINESS } from '../data/business'
+import { SITE } from '../data/site'
+import { formatUkPhone } from './format'
 import { androidRows, extraRows, iphoneRows } from '../data/prices'
 
-const KEY = 'fp_settings'
-const EVENT = 'fp-store'
 const PRICE_FIELDS = ['free', 'min', 'max', 'fixed', 'from', 'hidden'] // hidden: not shown on the website
 
 export const PRICE_GROUPS = [
@@ -23,9 +23,9 @@ export const PRICE_GROUPS = [
 const allRows = PRICE_GROUPS.flatMap((g) => g.rows)
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
-const pricePart = (row) => Object.fromEntries(PRICE_FIELDS.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]))
+const pricePart = (row) => Object.fromEntries(PRICE_FIELDS.filter((k) => row[k] !== undefined && row[k] !== null).map((k) => [k, row[k]]))
 
-// The original values, kept before anything is changed (for "Reset to defaults")
+// The original values (used by the Settings screen to mark what was changed)
 export const DEFAULTS = {
   schedule: clone(SCHEDULE),
   area: clone(SERVICE_AREA),
@@ -33,23 +33,49 @@ export const DEFAULTS = {
   prices: Object.fromEntries(allRows.map((r) => [r.id, pricePart(r)])),
 }
 
-function read() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} }
+const SITE_DEFAULTS = clone(SITE)
+// The owner's phone, WhatsApp, email and hours, used all over the website
+function applyContact() {
+  const { phone, whatsapp, email, hours } = BUSINESS
+  const number = whatsapp || phone
+  SITE.phone = phone ? formatUkPhone(phone) : SITE_DEFAULTS.phone
+  SITE.phoneLink = phone ? `tel:${phone}` : SITE_DEFAULTS.phoneLink
+  SITE.whatsapp = number ? `https://wa.me/${number.replace(/\D/g, '')}` : SITE_DEFAULTS.whatsapp
+  SITE.email = email || SITE_DEFAULTS.email
+  SITE.emailLink = email ? `mailto:${email}` : SITE_DEFAULTS.emailLink
+  SITE.hours = hours || SITE_DEFAULTS.hours
 }
 
-// Copy settings into the shared objects (defaults first, then the saved changes)
+let version = 0
+const listeners = new Set()
+
+// Copy the backend's settings into the shared objects. s: { schedule, area, business, prices }
 function apply(s) {
-  Object.assign(SCHEDULE, clone(DEFAULTS.schedule), s.schedule || {})
-  Object.assign(SERVICE_AREA, clone(DEFAULTS.area), s.area || {})
-  Object.assign(BUSINESS, clone(DEFAULTS.business), s.business || {})
+  Object.assign(SCHEDULE, clone(s.schedule))
+  Object.assign(SERVICE_AREA, clone(s.area))
+  Object.assign(BUSINESS, clone(s.business))
+  applyContact()
+  const saved = Object.fromEntries(Object.values(s.prices).flat().map((row) => [row.id, pricePart(row)]))
   allRows.forEach((row) => {
+    if (!saved[row.id]) return
     PRICE_FIELDS.forEach((k) => delete row[k])
-    Object.assign(row, DEFAULTS.prices[row.id], s.prices?.[row.id] || {})
+    Object.assign(row, saved[row.id])
   })
+  version += 1
+  listeners.forEach((fn) => fn())
 }
 
-export const getSettings = read
-export const useSettings = () => useStored(KEY, {})
+// Re-render when the settings change
+export const useSettings = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn) }, () => version)
+
+// For visitors. If the server can't be reached the built-in values are shown.
+export async function loadPublicSettings(timeoutMs = 4000) {
+  try {
+    apply(await api('/settings', { signal: AbortSignal.timeout(timeoutMs) }))
+  } catch { /* keep the defaults */ }
+}
+// For the admin: includes the private start location
+export const loadAdminSettings = async () => apply(await api('/admin/settings', { admin: true }))
 
 // Current values as one editable object (what the Settings form starts from)
 export function currentSettings() {
@@ -61,25 +87,10 @@ export function currentSettings() {
   }
 }
 
-export function saveSettings(s) {
-  localStorage.setItem(KEY, JSON.stringify(s))
-  apply(s)
-  window.dispatchEvent(new Event(EVENT))
-}
-
-export function resetSettings() {
-  localStorage.removeItem(KEY)
-  apply({})
-  window.dispatchEvent(new Event(EVENT))
-}
-
-// Apply saved settings as soon as the app starts (imported first in main.jsx)
-apply(read())
-// Another tab saved settings: pick them up here too
-if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === KEY) apply(read()) })
+const send = (options) => attempt(async () => apply(await api('/admin/settings', { ...options, admin: true })))
+// Send only the parts that changed, e.g. { schedule }
+export const saveSettings = (change) => send({ method: 'PUT', body: change })
+export const resetSettings = () => send({ method: 'DELETE' })
 
 // Change part of the schedule settings (e.g. time off) without touching the rest
-export function updateSchedule(patch) {
-  const now = currentSettings()
-  saveSettings({ ...now, schedule: { ...now.schedule, ...patch } })
-}
+export const updateSchedule = (patch) => saveSettings({ schedule: { ...clone(SCHEDULE), ...patch } })

@@ -1,28 +1,24 @@
-// Accessory stock: { [accessoryId]: { stock: number | null, low: number } }. null = not tracked.
-// At 0 the item is hidden on the website. Completed accessory orders take items out of stock.
-import { useStored, notifyAdmin } from './store'
-import { accessories } from '../data/accessories'
+// Accessory prices and stock. At 0 an item is hidden on the website.
+// Completed accessory orders take items out of stock (done by the backend).
+import { api, attempt } from './api'
+import { createResource } from './resource'
 
-export const STOCK_KEY = 'fp_stock'
-const read = () => { try { return JSON.parse(localStorage.getItem(STOCK_KEY) || '{}') } catch { return {} } }
-const write = (v) => { localStorage.setItem(STOCK_KEY, JSON.stringify(v)); window.dispatchEvent(new Event('fp-store')) }
+/* -------------------------------- shop --------------------------------- */
+// What can be bought now: { [id]: { price } }. null while loading or if the server is down.
+const catalog = createResource(async () => Object.fromEntries((await api('/accessories')).map((a) => [a.id, a])), null)
+export function useCatalog() {
+  return catalog.use()
+}
+export const refreshCatalog = () => catalog.refresh()
 
-export const useStock = () => useStored(STOCK_KEY, {})
-export const inStock = (stock, id) => stock[id]?.stock == null || stock[id].stock > 0
-export function setStock(id, patch) { const s = read(); write({ ...s, [id]: { stock: null, low: 2, ...(s[id] || {}), ...patch } }) }
-
-// Called when an accessory order is completed
-export function takeFromStock(items) {
-  const s = read()
-  items.forEach((it) => {
-    const row = s[it.id]
-    if (row?.stock == null) return
-    const left = Math.max(0, row.stock - (it.qty || 1))
-    s[it.id] = { ...row, stock: left }
-    if (left <= (row.low ?? 2)) {
-      const name = accessories.find((a) => a.id === it.id)?.name || it.name
-      notifyAdmin('low_stock', left === 0 ? 'Out of stock' : 'Low stock', `${name}: ${left} left${left === 0 ? ' (hidden on the website)' : ''}`, '/admin?tab=settings')
-    }
-  })
-  write(s)
+/* -------------------------------- admin -------------------------------- */
+// { [id]: { stock: number | null, low: number } }. stock null = not tracked.
+export const stockResource = createResource(
+  async () => Object.fromEntries((await api('/admin/accessories', { admin: true })).map((a) => [a.id, a])), {},
+)
+export const useStock = () => stockResource.use()
+export function setStock(id, patch) {
+  stockResource.set((all) => ({ ...all, [id]: { low: 2, stock: null, ...all[id], ...patch } }))
+  return attempt(() => api(`/admin/accessories/${id}`, { method: 'PATCH', body: patch, admin: true })
+    .catch((error) => { stockResource.refresh(); throw error }))
 }

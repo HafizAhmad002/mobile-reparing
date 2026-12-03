@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { CalendarDays, Check, MapPin, MessageCircle, Phone, Search, Wallet } from 'lucide-react'
@@ -7,17 +7,17 @@ import Field from '../components/ui/Field'
 import Avatar from '../components/ui/Avatar'
 import { toast } from '../components/ui/Toast'
 import OrderChat from '../components/OrderChat'
-import { RescheduleModal, CancelOrderModal } from '../components/CustomerOrderActions'
+import { RescheduleModal, CancelOrderModal, WarrantyModal } from '../components/CustomerOrderActions'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { STATUSES, statusLabel, useOrders, useSession, useStored } from '../lib/store'
-import { FLOW, TECH_KEY, answerQuote, customerCanChange, distanceKm, etaMinutes, warrantyUntil } from '../lib/orders'
-import { deviceLabel, formatDate, formatDateTime, orderPriceLabel, samePhone, timeAgo } from '../lib/format'
+import { STATUSES, forgetMyOrders, forgetOrder, lastFour, rememberOrder, statusLabel, useMyOrders } from '../lib/store'
+import { lookupOrder, useOrderList, useTrackedOrder } from '../lib/tracking'
+import { FLOW, answerQuote, customerCanChange, distanceKm, etaMinutes, warrantyUntil } from '../lib/orders'
+import { deviceLabel, formatDate, formatDateTime, orderPriceLabel, timeAgo } from '../lib/format'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
 
 const TrackMap = lazy(() => import('../components/TrackMap'))
 const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
-const last4 = (phone) => String(phone || '').replace(/\D/g, '').slice(-4)
 
 // Steps with the time each one happened
 function Timeline({ o }) {
@@ -53,24 +53,17 @@ function Timeline({ o }) {
   )
 }
 
-function LiveMap({ o }) {
-  const all = useStored(TECH_KEY, {})
-  const [, tick] = useState(0)
-  // Re-read every 10 s while the page is visible (other devices update the location)
-  useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible') { window.dispatchEvent(new Event('fp-store')); tick((n) => n + 1) } }, 10000)
-    return () => clearInterval(t)
-  }, [])
-  const tech = all[o.id] || null
+// tech: the technician's latest position from the server (refreshed with the order)
+function LiveMap({ o, tech }) {
   const stale = tech && Date.now() - new Date(tech.at).getTime() > 120000
   return (
-    <section className="rounded-[24px] border border-line bg-white p-5">
+    <section className="rounded-xl border border-line bg-white p-5">
       <h2 className="flex items-center gap-2 text-lg font-extrabold"><span className="size-2.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> Your technician is on the way</h2>
       <p className="mt-1 text-sm text-muted">
         {tech && o.location ? <>About <b className="text-ink">{etaMinutes(tech, o.location)} min</b> away (approx., {distanceKm(tech, o.location).toFixed(1)} km). {stale ? `Last updated ${timeAgo(tech.at)}.` : `Updated ${timeAgo(tech.at)}.`}</> : 'The live location will show here in a moment.'}
       </p>
       {o.location && (
-        <Suspense fallback={<div className="mt-4 h-[280px] animate-pulse rounded-[18px] bg-[#E9EDF2]" />}>
+        <Suspense fallback={<div className="mt-4 h-[280px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
           <TrackMap home={o.location} tech={tech} className="mt-4 h-[280px] sm:h-[340px]" />
         </Suspense>
       )}
@@ -78,7 +71,7 @@ function LiveMap({ o }) {
   )
 }
 
-function OrderView({ o }) {
+function OrderView({ o, tech }) {
   const [modal, setModal] = useState(null)
   const prev = useRef(o.status)
   // Tell the customer when the status changes while the page is open
@@ -86,17 +79,18 @@ function OrderView({ o }) {
     if (prev.current !== o.status) { toast(`Update: ${label(o.status)}`, { tone: 'info' }); prev.current = o.status }
   }, [o.status])
   const until = warrantyUntil(o)
+  const underWarranty = o.type === 'repair' && o.status === 'completed' && until && until > new Date()
   const wa = `${SITE.whatsapp}${SITE.whatsapp.includes('?') ? '&' : '?'}text=${encodeURIComponent(`Hi, it’s about my repair ${o.id}`)}`
 
   return (
     <div className="mt-8 space-y-5">
-      <section className="rounded-[28px] border border-line bg-white p-6 md:p-8">
+      <section className="rounded-xl border border-line bg-white p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-muted">{o.id}</p>
             <h2 className="text-2xl font-extrabold tracking-[-0.02em]">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</h2>
           </div>
-          <span className={`rounded-full px-4 py-1.5 text-sm font-bold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-[#FDECEA] text-danger' : 'bg-tint text-accent'}`}>{statusLabel(o.status)}</span>
+          <span className={`rounded-lg px-4 py-1.5 text-sm font-bold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-[#FDECEA] text-danger' : 'bg-tint text-accent'}`}>{statusLabel(o.status)}</span>
         </div>
         {o.status === 'cancelled'
           ? <p className="mt-6 rounded-2xl bg-[#FDECEA] p-4 text-sm text-danger">This booking was cancelled{o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.</p>
@@ -104,21 +98,21 @@ function OrderView({ o }) {
       </section>
 
       {o.quote?.status === 'pending' && (
-        <section className="rounded-[24px] border-2 border-[#F2C94C] bg-[#FFFBEF] p-5">
+        <section className="rounded-xl border-2 border-[#F2C94C] bg-[#FFFBEF] p-5">
           <h2 className="text-lg font-extrabold">New price for your repair: £{Number(o.quote.amount).toFixed(2)}</h2>
           {o.quote.note && <p className="mt-1 text-sm text-body">{o.quote.note}</p>}
           <p className="mt-1 text-xs text-muted">Nothing extra is done until you approve.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={() => { answerQuote(o, true); toast('Thanks, the new price is approved.') }} className="!h-10 !text-sm">Approve £{Number(o.quote.amount).toFixed(2)}</Button>
-            <button type="button" onClick={() => { answerQuote(o, false); toast('Quote declined. We will be in touch.', { tone: 'info' }) }} className="h-10 rounded-full px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Decline</button>
+            <Button onClick={async () => { if ((await answerQuote(o, true)).ok) toast('Thanks, the new price is approved.') }} className="!h-10 !text-sm">Approve £{Number(o.quote.amount).toFixed(2)}</Button>
+            <button type="button" onClick={async () => { if ((await answerQuote(o, false)).ok) toast('Quote declined. We will be in touch.', { tone: 'info' }) }} className="h-10 rounded-lg px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Decline</button>
           </div>
         </section>
       )}
 
-      {o.status === 'on-the-way' && <LiveMap o={o} />}
+      {o.status === 'on-the-way' && <LiveMap o={o} tech={tech} />}
 
       <div className="grid gap-5 md:grid-cols-[1fr_300px]">
-        <section className="rounded-[24px] border border-line bg-white p-5">
+        <section className="rounded-xl border border-line bg-white p-5">
           <h2 className="text-lg font-extrabold">Your visit</h2>
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex gap-3"><CalendarDays size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">When</dt><dd className="font-semibold">{o.slot?.date ? `${formatDate(o.slot.date, { year: true })}, ${o.slot.time || ''}` : 'We will call you to arrange a time'}</dd></div></div>
@@ -129,31 +123,33 @@ function OrderView({ o }) {
             <div className="mt-4 rounded-2xl bg-success-tint p-3.5 text-sm">
               <b className="text-success">Receipt {o.receipt.number}</b>
               {until && <p className="text-body">Warranty until {formatDate(until, { year: true })}</p>}
-              <Link to={`/receipt/${o.id}`} className="mt-1 inline-block font-bold text-accent underline">View or download receipt</Link>
+              <Link to={`/receipt/${o.id}?p=${lastFour(o.customer?.phone)}`} className="mt-1 inline-block font-bold text-accent underline">View or download receipt</Link>
+              {BUSINESS.reviewLink && <a href={BUSINESS.reviewLink} target="_blank" rel="noreferrer" className="mt-1 block font-bold text-accent underline">Leave a review</a>}
+              {underWarranty && <Button variant="secondary" onClick={() => setModal('warranty')} className="mt-3 !h-10 !text-sm">Problem again? Claim warranty</Button>}
             </div>
           )}
           {customerCanChange(o) && (
             <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setModal('move')} className="!h-10 !text-sm">Change the time</Button>
-              <button type="button" onClick={() => setModal('cancel')} className="h-10 rounded-full px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Cancel booking</button>
+              <button type="button" onClick={() => setModal('cancel')} className="h-10 rounded-lg px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Cancel booking</button>
             </div>
           )}
         </section>
-        <section className="rounded-[24px] border border-line bg-white p-5">
+        <section className="rounded-xl border border-line bg-white p-5">
           <h2 className="text-lg font-extrabold">Your technician</h2>
           <div className="mt-3 flex items-center gap-3">
             <Avatar name={BUSINESS.techName} photo={BUSINESS.techPhoto} size="md" />
             <div><p className="font-bold">{BUSINESS.techName}</p><p className="text-xs text-muted">FixPoint, Manchester</p></div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <a href={`tel:${SITE.phone}`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-field text-sm font-bold hover:border-accent hover:text-accent"><Phone size={14} /> Call</a>
+            <a href={SITE.phoneLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-field text-sm font-bold hover:border-accent hover:text-accent"><Phone size={14} /> Call</a>
             <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-field text-sm font-bold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={14} /> WhatsApp</a>
           </div>
         </section>
       </div>
 
       {o.type === 'repair' && (
-        <section id="messages" className="scroll-mt-24 rounded-[24px] border border-line bg-white p-5">
+        <section id="messages" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
           <h2 className="mb-3 text-lg font-extrabold">Messages</h2>
           <OrderChat order={o} side="customer" />
         </section>
@@ -161,60 +157,112 @@ function OrderView({ o }) {
 
       {modal === 'move' && <RescheduleModal order={o} onClose={() => setModal(null)} />}
       {modal === 'cancel' && <CancelOrderModal order={o} onClose={() => setModal(null)} />}
+      {modal === 'warranty' && <WarrantyModal order={o} onClose={() => setModal(null)} />}
     </div>
   )
 }
 
+// Orders made or opened on this device: one tap to track, nothing to type
+function MyOrders({ list }) {
+  return (
+    <section className="mt-8 rounded-xl border border-line bg-white p-6" aria-label="Your orders on this device">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-extrabold">Your orders on this device</h2>
+        <button type="button" onClick={forgetMyOrders} className="text-sm font-bold text-muted hover:text-danger">Remove from this device</button>
+      </div>
+      <ul className="mt-3 space-y-2">
+        {list.map((o) => (
+          <li key={o.id}>
+            <Link to={`/track/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 transition-colors hover:border-accent">
+              <span>
+                <span className="block text-[15px] font-extrabold">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</span>
+                <span className="block text-xs text-muted">{o.id}{o.slot?.date ? ` · ${formatDate(o.slot.date)}, ${o.slot.time || ''}` : ''}</span>
+              </span>
+              <span className="rounded-lg bg-tint px-3 py-1 text-xs font-bold text-accent">{statusLabel(o.status)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /*
-  /track/FP-XXXXXX: logged-in customers see their own orders straight away. Anyone else enters the
-  reference and the last 4 digits of the phone number used to book.
+  /track: orders made on this device are listed straight away. On another device, enter the
+  reference and the last 4 digits of the phone number used to book. No account needed.
 */
 export default function Track() {
   useDocumentTitle('Track Your Repair — FixPoint', 'See the status of your repair and where your technician is.')
   const { ref: routeRef } = useParams()
   const [params] = useSearchParams()
-  const session = useSession()
-  const orders = useOrders()
-  const [ref, setRef] = useState(routeRef || params.get('ref') || '')
-  const [digits, setDigits] = useState(params.get('p') || '')
-  const [unlocked, setUnlocked] = useState(null) // order id opened with ref + digits
-  const [error, setError] = useState('')
-
+  const mine = useMyOrders()
   const clean = (v) => String(v || '').replace(/\s+/g, '').toUpperCase()
-  const own = (o) => session && ((o.userEmail && o.userEmail === session.email) || (session.phone && samePhone(o.customer?.phone, session.phone)))
   const wanted = clean(routeRef || params.get('ref'))
-  const order = useMemo(() => {
-    const id = unlocked || wanted
-    const o = id ? orders.find((x) => clean(x.id) === id) : null
-    if (!o) return null
-    if (own(o) || unlocked === clean(o.id) || (params.get('p') && last4(o.customer?.phone) === params.get('p'))) return o
-    return null
-  }, [orders, unlocked, wanted, session, params]) // eslint-disable-line react-hooks/exhaustive-deps
+  const linkDigits = params.get('p') || ''
+  const [ref, setRef] = useState(wanted)
+  const [digits, setDigits] = useState(linkDigits)
+  const [found, setFound] = useState(null) // { id, phone } typed in the form
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { setFound(null); setError(''); if (wanted) setRef(wanted) }, [wanted])
 
-  const submit = (e) => {
+  // Which order to show: typed in the form, remembered on this device, or in the link
+  const saved = mine.find((o) => o.id === wanted)?.phone
+  const phone = saved || (linkDigits.length >= 4 ? linkDigits : '')
+  const active = found || (wanted && phone ? { id: wanted, phone } : null)
+  const { data, loading, error: loadError } = useTrackedOrder(active?.id, active?.phone)
+  const order = data?.order
+
+  // Opened successfully: remember it on this device
+  const openedId = order?.id
+  useEffect(() => {
+    if (openedId && active) rememberOrder(openedId, active.phone)
+  }, [openedId]) // eslint-disable-line react-hooks/exhaustive-deps -- once per opened order
+  const gone = loadError?.status === 404 && saved ? wanted : ''
+  useEffect(() => { if (gone) forgetOrder(gone) }, [gone])
+
+  const { list, failed } = useOrderList(order || active ? [] : mine)
+
+  const submit = async (e) => {
     e.preventDefault()
-    const o = orders.find((x) => clean(x.id) === clean(ref))
-    if (!o || last4(o.customer?.phone) !== digits.replace(/\D/g, '').slice(-4)) { setError('We couldn’t find that booking. Check the reference and the last 4 digits of your phone number.'); return }
+    const four = digits.replace(/\D/g, '').slice(-4)
+    if (!clean(ref) || four.length !== 4) { setError('Enter your booking reference and the last 4 digits of your phone number.'); return }
+    setBusy(true)
     setError('')
-    setUnlocked(clean(o.id))
+    try {
+      const result = await lookupOrder(clean(ref), four)
+      rememberOrder(result.order.id, four)
+      setFound({ id: result.order.id, phone: four })
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
   }
+  const problem = error || loadError?.message
 
   return (
     <div className="mx-auto max-w-[900px] px-6 py-12 md:py-16">
-      <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Track repair</p>
       <h1 className="text-[clamp(34px,4.6vw,54px)] font-extrabold leading-[1.05] tracking-[-0.035em]">Where is my repair?</h1>
-      {!order && (
+      {loading && <p className="mt-8 text-muted" role="status">Loading your order…</p>}
+      {!order && !loading && (
         <>
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD) and the last 4 digits of the phone number you booked with.{!session && <> Have an account? <Link to="/login" className="font-bold text-accent">Log in</Link> to see all your repairs.</>}</p>
-          <form onSubmit={submit} className="mt-8 grid gap-4 rounded-[28px] border border-line bg-white p-6 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+          {list.length > 0 && <MyOrders list={list} />}
+          {failed && <p role="alert" className="mt-4 text-sm font-semibold text-danger">We couldn’t load your orders just now. Please try again in a moment.</p>}
+          <p className="mt-4 text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD) and the last 4 digits of the phone number you booked with. No account needed.</p>
+          <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-6 sm:grid-cols-[1fr_180px_auto] sm:items-end">
             <Field label="Booking reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" />
             <Field label="Last 4 digits of phone" inputMode="numeric" maxLength={4} value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="0123" />
-            <Button type="submit" variant="dark"><Search size={16} strokeWidth={2} /> Track</Button>
+            <Button type="submit" variant="dark" disabled={busy}><Search size={16} strokeWidth={2} /> {busy ? 'Checking…' : 'Track'}</Button>
           </form>
-          {error && <p role="alert" className="mt-4 rounded-2xl bg-white p-5 text-[15px] text-body">{error} Or <a href={SITE.whatsapp} className="font-bold text-accent underline">message us</a>.</p>}
+          {problem && <p role="alert" className="mt-4 rounded-2xl bg-white p-5 text-[15px] text-body">{problem} Or <a href={SITE.whatsapp} className="font-bold text-accent underline">message us</a>.</p>}
         </>
       )}
-      {order && <OrderView o={order} />}
+      {order && (
+        <>
+          {mine.length > 1 && <Link to="/track" onClick={() => setFound(null)} className="mt-4 inline-block text-sm font-bold text-accent hover:underline">See your other orders</Link>}
+          <OrderView key={order.id} o={order} tech={data.technician} />
+        </>
+      )}
     </div>
   )
 }

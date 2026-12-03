@@ -1,6 +1,5 @@
 // Photos / videos the customer adds to an "Other problem" booking.
-// Front-end only for now: photos are saved as small previews with the order (localStorage),
-// videos only by name and size. With the Django API, upload the real files instead.
+// The real files are uploaded to the backend after the booking is made.
 
 export const MAX_FILES = 5
 const MB = 1024 * 1024
@@ -25,7 +24,7 @@ export function addFiles(current, incoming) {
   return { files, error: problems.join(' ') }
 }
 
-// Small JPEG preview of a photo (data URL), so it fits in browser storage.
+// Small JPEG copy of a photo (data URL) for chat and profile pictures.
 export function photoPreview(file, max = 480, quality = 0.7) {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file)
@@ -44,11 +43,3 @@ export function photoPreview(file, max = 480, quality = 0.7) {
   })
 }
 
-// What is saved with the order: [{ name, type, size, preview? }]
-export const toStored = (files) =>
-  Promise.all(files.map(async (f) => ({
-    name: f.name,
-    type: f.type,
-    size: f.size,
-    ...(isVideo(f) ? {} : { preview: await photoPreview(f) }),
-  })))

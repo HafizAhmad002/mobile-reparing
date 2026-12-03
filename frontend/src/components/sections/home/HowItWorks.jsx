@@ -1,39 +1,31 @@
-import { Stagger, StaggerItem } from '../../Reveal'
+import { Calendar, CircleCheck, Wrench } from 'lucide-react'
+import { H2 } from './HomeHeading'
 import { steps } from '../../../data/content'
+
+const ICONS = [Calendar, Wrench, CircleCheck]
 
 export default function HowItWorks() {
   return (
-    <section className="mx-auto max-w-[1200px] px-6">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">How it works</p>
-          <h2 className="text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.08] tracking-[-0.03em]">
-            Fixed in three easy steps
-          </h2>
-        </div>
-        <p className="max-w-[300px] text-[15px] leading-relaxed text-muted">
-          No queues, no leaving your phone at a shop for days. Book in under a minute.
-        </p>
+    <section className="wrap pb-16 lg:pb-[100px]">
+      <div className="text-center">
+        <h2 className={H2}>How it works</h2>
+        <p className="mt-2 text-base text-muted sm:text-[17px]">No shop, no queue. Three simple steps.</p>
       </div>
-
-      <Stagger className="mt-8 grid gap-3 sm:gap-4 md:mt-10 md:grid-cols-3">
+      <ol className="mt-9 grid gap-8 md:grid-cols-3">
         {steps.map((s, i) => {
-          const dark = i === 2
+          const Icon = ICONS[i]
           return (
-            <StaggerItem key={s.n}>
-              <div
-                className={`h-full rounded-[24px] border p-6 transition md:rounded-[28px] md:p-[30px] duration-200 hover:-translate-y-1 ${
-                  dark ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-[#C9D6FF]'
-                }`}
-              >
-                <p className={`text-sm font-extrabold ${dark ? 'text-sky' : 'text-accent'}`}>{s.n}</p>
-                <h3 className="mt-4 text-xl md:mt-10 md:text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{s.title}</h3>
-                <p className={`mt-3 text-[15px] leading-relaxed ${dark ? 'text-[#C9CCD6]' : 'text-muted'}`}>{s.text}</p>
+            <li key={s.n} className="border-t-2 border-accent pt-6">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-extrabold text-orange-dark">{s.n}</span>
+                <span className="grid size-12 place-items-center rounded-lg bg-tint text-accent"><Icon size={22} strokeWidth={2} aria-hidden="true" /></span>
               </div>
-            </StaggerItem>
+              <h3 className="mt-4 text-xl font-bold tracking-[-0.02em] sm:text-[22px]">{s.title}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted sm:text-base">{s.text}</p>
+            </li>
           )
         })}
-      </Stagger>
+      </ol>
     </section>
   )
 }

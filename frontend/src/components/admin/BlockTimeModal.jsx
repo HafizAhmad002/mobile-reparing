@@ -6,11 +6,12 @@ import Field from '../ui/Field'
 import DatePicker, { todayISO } from '../ui/DatePicker'
 import { toast } from '../ui/Toast'
 import { SCHEDULE } from '../../data/schedule'
-import { updateSchedule } from '../../lib/settings'
+import { updateSchedule, useSettings } from '../../lib/settings'
 import { formatDate } from '../../lib/format'
 
 // "Block time": holidays and days off. Customers can't book these days.
 export default function BlockTimeModal({ open, onClose, orders }) {
+  useSettings()
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [reason, setReason] = useState('Holiday')
@@ -19,16 +20,16 @@ export default function BlockTimeModal({ open, onClose, orders }) {
   const last = end && end >= start ? end : start
   const clash = start ? orders.filter((o) => o.type === 'repair' && !['cancelled', 'completed'].includes(o.status) && o.slot?.date >= start && o.slot?.date <= last) : []
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault()
     if (!start) return setError('Choose the first day.')
     const item = { id: `T-${Date.now()}`, start, end: last, reason: reason.trim() || 'Time off' }
-    updateSchedule({ timeOff: [...(SCHEDULE.timeOff || []), item] })
+    if (!(await updateSchedule({ timeOff: [...(SCHEDULE.timeOff || []), item] })).ok) return
     toast(`Blocked ${formatDate(item.start)}${item.end !== item.start ? ` – ${formatDate(item.end)}` : ''}`)
     setStart(''); setEnd(''); setReason('Holiday'); setError('')
   }
-  const remove = (id) => {
-    updateSchedule({ timeOff: (SCHEDULE.timeOff || []).filter((t) => t.id !== id) })
+  const remove = async (id) => {
+    if (!(await updateSchedule({ timeOff: (SCHEDULE.timeOff || []).filter((t) => t.id !== id) })).ok) return
     toast('Time off removed', { tone: 'info' })
   }
 

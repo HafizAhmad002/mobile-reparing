@@ -76,7 +76,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
   }
 
   return (
-    <div className="overflow-hidden rounded-[24px] border border-line bg-white">
+    <div className="overflow-hidden rounded-xl border border-line bg-white">
       <div className="relative overflow-x-auto">
         <div className="min-w-[860px]">
           {/* Day headings */}
@@ -86,7 +86,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
               const isToday = d.iso === today
               return (
                 <button key={d.iso} type="button" onClick={() => onDay(d.iso)} title="Open this day’s plan"
-                  className={`border-l border-line px-2 py-3 text-center transition-colors hover:bg-[#F6F7F9] ${d.iso === date ? 'bg-tint/60' : ''}`}>
+                  className={`border-l border-line px-2 py-3 text-center transition-colors hover:bg-[#F2EFE6] ${d.iso === date ? 'bg-tint/60' : ''}`}>
                   <span className={`block text-[11px] font-bold uppercase tracking-[0.06em] ${isToday ? 'text-accent' : 'text-muted'}`}>{d.name}</span>
                   <span className={`mx-auto mt-1 grid size-9 place-items-center rounded-full text-lg font-extrabold ${isToday ? 'bg-accent text-white' : 'text-ink'}`}>{d.num}</span>
                   <span className={`mt-1 block text-[11px] font-semibold ${d.off || !d.open ? 'text-muted' : d.count ? 'text-accent' : 'text-success'}`}>
@@ -99,10 +99,10 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
 
           {/* Time-off bars (like campaign bars) */}
           {bars.length > 0 && (
-            <div className={`${cols} gap-y-1 border-b border-line bg-[#FAFBFC] py-1.5`}>
-              <div className="sticky left-0 z-[4] bg-[#FAFBFC]" aria-hidden="true" />
+            <div className={`${cols} gap-y-1 border-b border-line bg-[#FBFAF6] py-1.5`}>
+              <div className="sticky left-0 z-[4] bg-[#FBFAF6]" aria-hidden="true" />
               {bars.map((t) => (
-                <div key={t.id} className="mx-1 flex items-center gap-1.5 truncate rounded-full bg-[#FFE9D6] px-3 py-1 text-[11px] font-bold text-[#9A4A00]" style={{ gridColumn: `${t.from + 2} / ${t.to + 3}` }} title={timeOffText(t)}>
+                <div key={t.id} className="mx-1 flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-1 text-[11px] font-bold text-[#9A4A00]" style={{ gridColumn: `${t.from + 2} / ${t.to + 3}` }} title={timeOffText(t)}>
                   <Palmtree size={12} aria-hidden="true" className="shrink-0" />{timeOffText(t)}
                 </div>
               ))}
@@ -111,8 +111,8 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
 
           {/* Orders without an exact time */}
           {anyUntimed && (
-            <div className={`${cols} border-b border-line bg-[#FAFBFC]`}>
-              <div className="sticky left-0 z-[4] flex items-center justify-end bg-[#FAFBFC] pr-2 text-[10px] font-semibold leading-tight text-muted">No time</div>
+            <div className={`${cols} border-b border-line bg-[#FBFAF6]`}>
+              <div className="sticky left-0 z-[4] flex items-center justify-end bg-[#FBFAF6] pr-2 text-[10px] font-semibold leading-tight text-muted">No time</div>
               {days.map((d) => (
                 <div key={d.iso} className="min-w-0 space-y-1 border-l border-line p-1.5">
                   {d.untimed.map((o) => (
@@ -143,12 +143,12 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
                   onDrop={(e) => { e.preventDefault(); const o = orders.find((x) => x.id === drag?.id); const min = minAt(e); setDrag(null); if (o) onMove?.(o, d.iso, min) }}
                   style={{
                     backgroundImage: closed
-                      ? 'repeating-linear-gradient(135deg, #F6F7F9 0 8px, #EEF0F4 8px 16px)'
-                      : `linear-gradient(to bottom, #EEF0F4 1px, transparent 1px), linear-gradient(to bottom, transparent ${HOUR / 2}px, #F5F6F9 ${HOUR / 2}px, #F5F6F9 ${HOUR / 2 + 1}px, transparent ${HOUR / 2 + 1}px)`,
+                      ? 'repeating-linear-gradient(135deg, #F2EFE6 0 8px, #ECE8DE 8px 16px)'
+                      : `linear-gradient(to bottom, #ECE8DE 1px, transparent 1px), linear-gradient(to bottom, transparent ${HOUR / 2}px, #F4F2EA ${HOUR / 2}px, #F4F2EA ${HOUR / 2 + 1}px, transparent ${HOUR / 2 + 1}px)`,
                     backgroundSize: closed ? 'auto' : `100% ${HOUR}px`,
                   }}>
-                  {!closed && workFrom > from && <div className="absolute inset-x-0 top-0 bg-[#F6F7F9]/80" style={{ height: y(workFrom) }} aria-hidden="true" />}
-                  {!closed && workTo < to && <div className="absolute inset-x-0 bg-[#F6F7F9]/80" style={{ top: y(workTo), bottom: 0 }} aria-hidden="true" />}
+                  {!closed && workFrom > from && <div className="absolute inset-x-0 top-0 bg-[#F2EFE6]/80" style={{ height: y(workFrom) }} aria-hidden="true" />}
+                  {!closed && workTo < to && <div className="absolute inset-x-0 bg-[#F2EFE6]/80" style={{ top: y(workTo), bottom: 0 }} aria-hidden="true" />}
                   {closed && <p className="absolute inset-x-0 top-4 text-center text-xs font-bold text-muted">{d.off ? 'Time off' : 'Closed'}</p>}
 
                   {d.plan.steps.map((s, i) => {
@@ -156,7 +156,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
                       const h = y(s.to) - y(s.from)
                       return (
                         <div key={`drive-${i}`} className={`absolute inset-x-1.5 flex items-center justify-center gap-1 overflow-hidden rounded-md text-[10px] font-semibold ${s.late ? 'bg-[#FDECEA] text-danger' : 'text-muted'}`}
-                          style={{ top: y(s.from) + 1, height: Math.max(h - 2, 2), backgroundImage: s.late ? undefined : 'repeating-linear-gradient(135deg, #F1F3F7 0 5px, #E7EAF0 5px 10px)' }}
+                          style={{ top: y(s.from) + 1, height: Math.max(h - 2, 2), backgroundImage: s.late ? undefined : 'repeating-linear-gradient(135deg, #EEEAE0 0 5px, #E8E4D9 5px 10px)' }}
                           title={`Drive about ${s.min} min${s.late ? ' (not enough time!)' : ''}`}>
                           {h >= 18 && <><Car size={11} aria-hidden="true" />{s.min}m</>}
                         </div>

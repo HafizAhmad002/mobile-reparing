@@ -76,11 +76,11 @@ export default function Reports({ orders }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-[24px] border border-line bg-white p-3 lg:flex-row lg:items-end">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3 lg:flex-row lg:items-end">
         <DatePicker label="From" className="lg:w-[250px]" value={from} max={to} onChange={setFrom} />
         <DatePicker label="To" className="lg:w-[250px]" value={to} min={from} onChange={setTo} />
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          {[['Last 7 days', 6], ['Last 30 days', 29], ['Last 90 days', 89]].map(([t, n]) => <button key={t} type="button" onClick={() => { setFrom(daysAgo(n)); setTo(dayKey(new Date())) }} className="h-10 rounded-full border border-line px-4 text-sm font-bold hover:border-accent">{t}</button>)}
+          {[['Last 7 days', 6], ['Last 30 days', 29], ['Last 90 days', 89]].map(([t, n]) => <button key={t} type="button" onClick={() => { setFrom(daysAgo(n)); setTo(dayKey(new Date())) }} className="h-10 rounded-lg border border-line px-4 text-sm font-bold hover:border-accent">{t}</button>)}
           <Button variant="secondary" onClick={exportCsv} className="!h-10 !text-sm"><Download size={15} /> Export CSV</Button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function Reports({ orders }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Revenue" action={<div className="inline-flex rounded-full bg-[#F1F3F7] p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-full px-3 text-xs font-bold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
+        <Card title="Revenue" action={<div className="inline-flex rounded-lg bg-[#EEEAE0] p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-lg px-3 text-xs font-bold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
           <Bars rows={r.byPeriod} format={money} />
         </Card>
         <Card title="Jobs by problem"><Bars rows={r.byProblem} /></Card>

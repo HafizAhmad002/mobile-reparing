@@ -11,6 +11,7 @@ import { timeLabel, toHHMM, toMin } from '../../lib/schedule'
 import { Card } from './shared'
 import TemplatesCard from './TemplatesCard'
 import StockCard from './StockCard'
+import PasswordCard from './PasswordCard'
 import { NotificationSettings } from './Notifications'
 import { setAdminPrefs, useAdminPrefs } from '../../lib/store'
 
@@ -59,7 +60,7 @@ function PriceRow({ row, value, onChange }) {
         {kind === 'from' && <><span className="whitespace-nowrap text-sm text-muted">From £</span>{num('from')}</>}
         {kind === 'range' && <><span className="text-sm text-muted">£</span>{num('min')}<span className="text-sm text-muted">to</span>{num('max')}</>}
       </div>
-      <label className="flex items-center gap-1.5 text-xs font-semibold text-muted"><input type="checkbox" checked={Boolean(value.hidden)} onChange={(e) => { const { hidden: _h, ...rest } = value; onChange(e.target.checked ? { ...rest, hidden: true } : rest) }} className="size-4 accent-[#1e4fd8]" />Hide</label>
+      <label className="flex items-center gap-1.5 text-xs font-semibold text-muted"><input type="checkbox" checked={Boolean(value.hidden)} onChange={(e) => { const { hidden: _h, ...rest } = value; onChange(e.target.checked ? { ...rest, hidden: true } : rest) }} className="size-4 accent-[#183f35]" />Hide</label>
     </li>
   )
 }
@@ -93,20 +94,26 @@ export default function Settings() {
     return e
   }, [form, s])
 
-  const save = () => {
-    if (errors.length) return
-    saveSettings(form)
-    setBaseline(JSON.stringify(form))
-    setSaved(true)
-  }
-  const reset = () => {
-    if (!window.confirm('Put every setting and price back to the original values?')) return
-    resetSettings()
+  const [busy, setBusy] = useState(false)
+  // Show what the server saved (e.g. an uploaded photo is now a link)
+  const showSaved = () => {
     const fresh = currentSettings()
     setForm(fresh)
     setBaseText(fresh.schedule.BASE.label || '')
     setBaseline(JSON.stringify(fresh))
     setSaved(true)
+  }
+  const save = async () => {
+    if (errors.length || busy) return
+    setBusy(true)
+    const districts = (form.area.districts || []).filter((d) => d.code.length >= 2)
+    const result = await saveSettings({ ...form, area: { ...form.area, districts } })
+    setBusy(false)
+    if (result.ok) showSaved()
+  }
+  const reset = async () => {
+    if (!window.confirm('Put every setting and price back to the original values?')) return
+    if ((await resetSettings()).ok) showSaved()
   }
   const undo = () => { const back = JSON.parse(baseline); setForm(back); setBaseText(back.schedule.BASE.label || ''); setSaved(false) }
 
@@ -148,7 +155,7 @@ export default function Settings() {
               return (
                 <button key={n} type="button" aria-pressed={on}
                   onClick={() => setSchedule({ workDays: on ? s.workDays.filter((d) => d !== n) : [...s.workDays, n].sort() })}
-                  className={`inline-flex h-11 min-w-[64px] items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white text-muted hover:border-accent'}`}>
+                  className={`inline-flex h-11 min-w-[64px] items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white text-muted hover:border-accent'}`}>
                   {on && <Check size={14} strokeWidth={3} aria-hidden="true" />}{label}
                 </button>
               )
@@ -170,7 +177,7 @@ export default function Settings() {
               <label htmlFor="radius" className="flex items-center justify-between text-[13px] font-bold text-body">
                 Service area size <span className="text-base font-extrabold text-accent">{form.area.radiusKm} km</span>
               </label>
-              <input id="radius" type="range" min="3" max="40" step="1" value={form.area.radiusKm} onChange={(e) => setArea({ radiusKm: Number(e.target.value) })} className="mt-3 w-full accent-[#1e4fd8]" />
+              <input id="radius" type="range" min="3" max="40" step="1" value={form.area.radiusKm} onChange={(e) => setArea({ radiusKm: Number(e.target.value) })} className="mt-3 w-full accent-[#183f35]" />
               <div className="flex justify-between text-[11px] text-muted"><span>3 km</span><span>40 km</span></div>
               <Help>Customers outside the blue circle see “Service out of area” and can’t book.</Help>
             </div>
@@ -183,7 +190,7 @@ export default function Settings() {
               />
             </div>
           </div>
-          <Suspense fallback={<div className="h-[340px] animate-pulse rounded-[18px] bg-[#E9EDF2]" />}>
+          <Suspense fallback={<div className="h-[340px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
             <LocationMap point={{ lat: s.BASE.lat, lon: s.BASE.lon }} area={form.area} fitArea onMove={dragBase} label="Map of your start location and service area" className="h-[340px] lg:h-full lg:min-h-[340px]" />
           </Suspense>
         </div>
@@ -197,11 +204,11 @@ export default function Settings() {
                 <input aria-label="Postcode district" value={d.code} onChange={(e) => setArea({ districts: form.area.districts.map((x, j) => (j === i ? { ...x, code: e.target.value.toUpperCase().replace(/\s/g, '') } : x)) })} placeholder="e.g. WA14" className={`${numCls} !w-28`} />
                 <span className="text-sm text-muted">Call-out fee £</span>
                 <input aria-label="Call-out fee" type="number" min="0" value={d.fee ?? 0} onChange={(e) => setArea({ districts: form.area.districts.map((x, j) => (j === i ? { ...x, fee: Math.max(0, Number(e.target.value)) } : x)) })} className={`${numCls} !w-24`} />
-                <button type="button" onClick={() => setArea({ districts: form.area.districts.filter((_, j) => j !== i) })} className="h-10 rounded-full px-3 text-sm font-bold text-muted hover:text-danger">Remove</button>
+                <button type="button" onClick={() => setArea({ districts: form.area.districts.filter((_, j) => j !== i) })} className="h-10 rounded-lg px-3 text-sm font-bold text-muted hover:text-danger">Remove</button>
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setArea({ districts: [...(form.area.districts || []), { code: '', fee: 0 }] })} className="mt-2 h-10 rounded-full border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent">+ Add district</button>
+          <button type="button" onClick={() => setArea({ districts: [...(form.area.districts || []), { code: '', fee: 0 }] })} className="mt-2 h-10 rounded-lg border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent">+ Add district</button>
         </div>
       </Card>
 
@@ -211,9 +218,13 @@ export default function Settings() {
           <div><Field label="Technician first name" value={form.business.techName} onChange={(e) => setBusiness({ techName: e.target.value })} /><Help>Shown to customers on their tracking page.</Help></div>
           <div><Select label="Default warranty" value={form.business.warrantyMonths} onChange={(v) => setBusiness({ warrantyMonths: v })} options={[1, 3, 6, 12].map((m) => ({ value: m, label: `${m} month${m > 1 ? 's' : ''}` }))} /><Help>Filled in when you complete a repair.</Help></div>
           <div className="sm:col-span-2"><Field label="Review link" value={form.business.reviewLink} onChange={(e) => setBusiness({ reviewLink: e.target.value })} placeholder="e.g. https://g.page/r/…/review" /><Help>Sent to customers when a repair is completed.</Help></div>
+          <div><Field label="Phone number" type="tel" value={form.business.phone} onChange={(e) => setBusiness({ phone: e.target.value })} placeholder="07700 900123" /><Help>Shown on the Contact page, tracking page and receipts.</Help></div>
+          <div><Field label="WhatsApp number" type="tel" value={form.business.whatsapp} onChange={(e) => setBusiness({ whatsapp: e.target.value })} placeholder="+44 7700 900123" /><Help>With the country code. Left empty, your phone number is used.</Help></div>
+          <div><Field label="Email address" type="email" value={form.business.email} onChange={(e) => setBusiness({ email: e.target.value })} placeholder="hello@example.com" /><Help>Shown on the Contact page.</Help></div>
+          <div><Field label="Opening hours" value={form.business.hours} onChange={(e) => setBusiness({ hours: e.target.value })} placeholder="Mon – Sat, 9am – 6pm" /><Help>Shown on the Contact page and at the bottom of the website.</Help></div>
           <div className="flex items-center gap-4 sm:col-span-2">
-            {form.business.techPhoto ? <img src={form.business.techPhoto} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-[#F1F3F7] text-xs text-muted">Photo</span>}
-            <label className="inline-flex h-10 cursor-pointer items-center rounded-full border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent">
+            {form.business.techPhoto ? <img src={form.business.techPhoto} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-[#EEEAE0] text-xs text-muted">Photo</span>}
+            <label className="inline-flex h-10 cursor-pointer items-center rounded-lg border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent">
               Upload technician photo
               <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { const img = await photoPreview(f, 240, 0.82); if (img) setBusiness({ techPhoto: img }) } }} />
             </label>
@@ -227,18 +238,18 @@ export default function Settings() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="Price list">
           {PRICE_GROUPS.map((g) => (
             <button key={g.id} type="button" aria-pressed={priceTab === g.id} onClick={() => setPriceTab(g.id)}
-              className={`h-10 rounded-full px-4 text-sm font-bold transition-colors ${priceTab === g.id ? 'bg-ink text-white' : 'bg-[#F6F7F9] text-body hover:bg-line'}`}>{g.label}</button>
+              className={`h-10 rounded-lg px-4 text-sm font-bold transition-colors ${priceTab === g.id ? 'bg-accent text-white' : 'bg-[#F2EFE6] text-body hover:bg-line'}`}>{g.label}</button>
           ))}
         </div>
         {/* Bulk change for this list */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[#F6F7F9] px-4 py-3 text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[#F2EFE6] px-4 py-3 text-sm">
           <span className="font-semibold text-body">Change all {group.label} prices:</span>
           {[-10, -5, 5, 10].map((p) => (
             <button key={p} type="button" onClick={() => group.rows.forEach((row) => {
               const v = form.prices[row.id]
               const k = (n) => (n == null ? n : Math.max(0, Math.round(n * (1 + p / 100))))
               setPrice(row.id, { ...v, ...(v.min != null ? { min: k(v.min) } : {}), ...(v.max != null ? { max: k(v.max) } : {}), ...(v.fixed != null ? { fixed: k(v.fixed) } : {}), ...(v.from != null ? { from: k(v.from) } : {}) })
-            })} className="h-9 rounded-full border border-line bg-white px-3 font-bold hover:border-accent hover:text-accent">{p > 0 ? `+${p}` : p}%</button>
+            })} className="h-9 rounded-lg border border-line bg-white px-3 font-bold hover:border-accent hover:text-accent">{p > 0 ? `+${p}` : p}%</button>
           ))}
           <span className="text-xs text-muted">Then press Save settings.</span>
         </div>
@@ -253,8 +264,10 @@ export default function Settings() {
 
       <NotificationsCard />
 
+      <PasswordCard />
+
       <div className="flex justify-end">
-        <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-muted hover:bg-white hover:text-danger">
+        <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-muted hover:bg-white hover:text-danger">
           <RotateCcw size={15} aria-hidden="true" /> Reset everything to the original values
         </button>
       </div>
@@ -270,7 +283,7 @@ export default function Settings() {
           </div>
           <div className="flex gap-2">
             {dirty && <Button variant="secondary" onClick={undo}>Undo changes</Button>}
-            <Button onClick={save} disabled={!dirty || errors.length > 0}>Save settings</Button>
+            <Button onClick={save} disabled={!dirty || busy || errors.length > 0}>Save settings</Button>
           </div>
         </div>
       </div>

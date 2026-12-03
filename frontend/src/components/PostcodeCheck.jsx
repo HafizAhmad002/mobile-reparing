@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, MapPin, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { lookupPostcode } from '../lib/geo'
 import { districtOf, serviceStatus } from '../lib/areaCheck'
 import { isUkPostcode, normalisePostcode } from '../lib/format'
 
 // "Do we come to you?" Postcode first: answers yes / no before the customer fills anything else.
-export default function PostcodeCheck({ className = '' }) {
+export default function PostcodeCheck({ id = 'postcode-check', placeholder = 'Your postcode', className = '' }) {
   const [pc, setPc] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null) // { ok, postcode, district, place? } | { error }
@@ -26,25 +26,24 @@ export default function PostcodeCheck({ className = '' }) {
 
   return (
     <div className={className}>
-      <form onSubmit={check} noValidate className="mx-auto flex max-w-[420px] items-center gap-2 rounded-full border border-line bg-white p-1.5 pl-4">
-        <MapPin size={16} className="shrink-0 text-accent" aria-hidden="true" />
-        <label htmlFor="hero-postcode" className="sr-only">Your postcode</label>
+      <form onSubmit={check} noValidate className="flex flex-col gap-2.5 sm:flex-row">
+        <label htmlFor={id} className="sr-only">Your postcode</label>
         <input
-          id="hero-postcode" value={pc} onChange={(e) => { setPc(e.target.value.toUpperCase()); setResult(null) }}
-          placeholder="Do we come to you? Your postcode" autoComplete="postal-code"
-          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
+          id={id} value={pc} onChange={(e) => { setPc(e.target.value.toUpperCase()); setResult(null) }}
+          placeholder={placeholder} autoComplete="postal-code"
+          className="h-[52px] min-w-0 shrink-0 rounded-lg border border-field bg-white px-4 sm:flex-1 text-[15px] outline-none placeholder:normal-case placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent"
         />
-        <button type="submit" disabled={busy || !pc.trim()} className="h-10 shrink-0 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:bg-[#D5D8E0]">{busy ? 'Checking…' : 'Check'}</button>
+        <button type="submit" disabled={busy} className="h-[52px] shrink-0 rounded-lg bg-accent px-6 text-[15px] font-bold text-white hover:bg-accent-dark disabled:bg-[#CFCABB]">{busy ? 'Checking…' : 'Find your area'}</button>
       </form>
-      <div aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold">
+      <div aria-live="polite" className="text-sm font-semibold [&>p]:pt-3">
         {result?.error && <p className="text-danger">{result.error}</p>}
         {result && !result.error && (result.ok ? (
-          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 text-success">
+          <p className="inline-flex flex-wrap items-center gap-x-2 text-success">
             <Check size={16} aria-hidden="true" /> Yes, we come to {result.district}.
             <Link to="/book" state={{ place: result.place }} className="font-bold text-accent underline">Book a visit</Link>
           </p>
         ) : (
-          <p className="inline-flex flex-wrap items-center justify-center gap-x-2 text-danger">
+          <p className="inline-flex flex-wrap items-center gap-x-2 text-danger">
             <X size={16} aria-hidden="true" /> Sorry, not yet. We only cover Manchester for now.
           </p>
         ))}

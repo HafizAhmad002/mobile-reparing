@@ -1,6 +1,6 @@
 // The 8 repair services. `image` is a photo for the Services page (public/images/services). `icon` is a lucide-react icon name (see components/ui/Icon.jsx).
 // `price` is the lowest price on the client's list (data/prices.js has the full list).
-// Speaker & mic has no price yet ("£[price]").
+// Speaker & mic has no listed price: the check is free and the repair is quoted.
 // Parts are replacement parts sourced locally (not original).
 
 export const services = [
@@ -76,8 +76,8 @@ export const services = [
     short: 'Muffled sound, no audio or callers cannot hear you.',
     long: 'Speaker, earpiece and microphone faults diagnosed and repaired.',
     tags: ['No sound', 'Muffled', 'Mic not working'],
-    priceLabel: 'From',
-    price: '£[price]',
+    priceLabel: 'Diagnosis',
+    price: 'Free',
     icon: 'Mic',
     image: '/images/services/speaker-mic.webp',
   },

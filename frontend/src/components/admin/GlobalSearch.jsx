@@ -40,7 +40,7 @@ export default function GlobalSearch({ open, onClose, onOrder, onCustomer, onMes
       <div className="relative">
         <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setActive(0) }} onKeyDown={onKey} placeholder="Order reference, name, phone, postcode or phone model"
-          aria-label="Search orders, customers and messages" className="h-12 w-full rounded-full bg-[#F6F7F9] pl-11 pr-4 text-[15px] outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
+          aria-label="Search orders, customers and messages" className="h-12 w-full rounded-full bg-[#F2EFE6] pl-11 pr-4 text-[15px] outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
       </div>
       <ul className="mt-3 max-h-[50vh] overflow-y-auto" role="listbox" aria-label="Results">
         {q.trim() && results.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted">Nothing found for “{q}”.</li>}
@@ -49,7 +49,7 @@ export default function GlobalSearch({ open, onClose, onOrder, onCustomer, onMes
           return (
             <li key={r.key} role="option" aria-selected={i === active}>
               <button type="button" onClick={() => choose(r)} onMouseEnter={() => setActive(i)} className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left ${i === active ? 'bg-tint' : ''}`}>
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#F1F3F7] text-muted"><Icon size={16} aria-hidden="true" /></span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EEEAE0] text-muted"><Icon size={16} aria-hidden="true" /></span>
                 <span className="min-w-0"><span className="block truncate text-sm font-bold">{r.title}</span><span className="block truncate text-xs text-muted">{r.sub}</span></span>
               </button>
             </li>

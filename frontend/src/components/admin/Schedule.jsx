@@ -6,7 +6,9 @@ import Modal from '../ui/Modal'
 import Select from '../ui/Select'
 import { toast } from '../ui/Toast'
 import { SCHEDULE } from '../../data/schedule'
-import { STATUSES, addOrderHistory, notifyCustomer } from '../../lib/store'
+import { STATUSES } from '../../lib/store'
+import { rescheduleVisit } from '../../lib/orders'
+import { useSettings } from '../../lib/settings'
 import { fitsAt, freeSlots, isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../../lib/schedule'
 import { formatDate } from '../../lib/format'
 import { addDays, visitsOn } from './plan'
@@ -33,6 +35,7 @@ const shortRange = (a, b) => {
   view and date live in the URL (?tab=schedule&view=week&day=2026-11-24).
 */
 export default function Schedule({ orders, date, view, onDate, onView, onOpen }) {
+  useSettings() // redraw when time off or working hours change
   const reduce = useReducedMotion()
   const today = dayKey(new Date())
   const [status, setStatus] = useState('all')
@@ -85,20 +88,17 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
     if (order.slot?.date === iso && toMin(order.slot.start) === min) return
     setMoving({ order, date: iso, min })
   }
-  const confirmMove = () => {
+  const confirmMove = async () => {
     const { order, date: iso, min } = moving
     const check = fitsAt({ orders, date: iso, start: min, point: order.location || SCHEDULE.BASE, ignoreId: order.id })
     setMoving(null)
     if (iso < today) { toast('Can’t move a visit to a day that has passed.', { tone: 'error' }); return }
     if (!check.ok) { toast(`Can’t move it there: ${check.reason}`, { tone: 'error' }); return }
-    const end = min + SCHEDULE.serviceMin
-    const slot = { ...order.slot, date: iso, start: toHHMM(min), end: toHHMM(end), travelMin: check.travel, time: `${timeLabel(min)} – ${timeLabel(end)}` }
-    addOrderHistory(order.id, { by: 'admin', what: 'Rescheduled', from: `${order.slot.date} ${order.slot.time}`, to: `${iso} ${slot.time}` }, { slot })
-    notifyCustomer(order, 'order_rescheduled', 'Your visit has moved', `New time: ${formatDate(iso)}, ${slot.time}.`)
-    toast(`Moved to ${formatDate(iso)}, ${timeLabel(min)}. The customer has been notified.`)
+    if (!(await rescheduleVisit(order, { date: iso, start: toHHMM(min) })).ok) return
+    toast(`Moved to ${formatDate(iso)}, ${timeLabel(min)}. Please tell the customer.`)
   }
 
-  const tile = 'flex items-center gap-3 rounded-[20px] border border-line bg-white px-4 py-3.5'
+  const tile = 'flex items-center gap-3 rounded-[10px] border border-line bg-white px-4 py-3.5'
   const navBtn = 'grid size-10 place-items-center rounded-full border border-line bg-white text-ink transition-colors hover:border-accent hover:text-accent'
 
   return (
@@ -112,26 +112,26 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
             [CalendarCheck, stats.free, 'Free days in the next 7'],
           ].map(([Icon, n, text]) => (
             <div key={text} className={tile}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#F1F3F7] text-ink"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEEAE0] text-ink"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
               <div className="min-w-0"><dd className="text-xl font-extrabold leading-tight">{n}</dd><dt className="truncate text-xs text-muted">{text}</dt></div>
             </div>
           ))}
       </dl>
 
       {/* Toolbar */}
-      <div className="rounded-[24px] border border-line bg-white p-3">
+      <div className="rounded-xl border border-line bg-white p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative inline-flex rounded-full bg-[#F1F3F7] p-1" role="group" aria-label="Calendar view">
+          <div className="relative inline-flex rounded-lg bg-[#EEEAE0] p-1" role="group" aria-label="Calendar view">
             {VIEWS.map(([k, text]) => (
               <button key={k} type="button" aria-pressed={view === k} onClick={() => onView(k)}
-                className={`relative h-9 flex-1 rounded-full px-4 text-sm font-bold transition-colors sm:flex-none ${view === k ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                className={`relative h-9 flex-1 rounded-lg px-4 text-sm font-bold transition-colors sm:flex-none ${view === k ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                 {view === k && <motion.span layoutId="schedule-view-pill" className="absolute inset-0 rounded-full bg-white shadow-sm" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />}
                 <span className="relative">{text}</span>
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => onDate(today)} className="h-10 rounded-full border border-line px-4 text-sm font-bold transition-colors hover:border-accent hover:text-accent">Today</button>
+            <button type="button" onClick={() => onDate(today)} className="h-10 rounded-lg border border-line px-4 text-sm font-bold transition-colors hover:border-accent hover:text-accent">Today</button>
             <button type="button" className={navBtn} onClick={() => step(-1)} aria-label="Previous"><ChevronLeft size={18} /></button>
             <button type="button" className={navBtn} onClick={() => step(1)} aria-label="Next"><ChevronRight size={18} /></button>
             <h2 className="ml-1 min-w-0 truncate text-lg font-extrabold tracking-[-0.02em]" aria-live="polite">{label}</h2>
@@ -148,16 +148,16 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
               {[{ id: 'all', label: 'All' }, ...STATUSES].map((s) => (
                 <button key={s.id} type="button" aria-pressed={status === s.id} onClick={() => setStatus(s.id)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition-colors ${status === s.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-body hover:border-field'}`}>
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-bold transition-colors ${status === s.id ? 'border-accent bg-accent text-white' : 'border-line bg-white text-body hover:border-field'}`}>
                   {s.id !== 'all' && <span className={`size-2 rounded-full ${STATUS_TONE[s.id].dot}`} aria-hidden="true" />}{s.label}
                 </button>
               ))}
             </div>
             <div className="flex gap-2 lg:ml-auto">
-              <div className="inline-flex rounded-full bg-[#F1F3F7] p-1" role="group" aria-label="Order type">
+              <div className="inline-flex rounded-lg bg-[#EEEAE0] p-1" role="group" aria-label="Order type">
                 {[['repairs', 'Repairs'], ['accessories', 'Accessories']].map(([k, text]) => (
                   <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)}
-                    className={`h-8 rounded-full px-3 text-[13px] font-bold ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}>{text}</button>
+                    className={`h-8 rounded-lg px-3 text-[13px] font-bold ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}>{text}</button>
                 ))}
               </div>
               <Select variant="compact" className="w-[140px]" ariaLabel="Area" value={area} onChange={setArea}
@@ -180,8 +180,8 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
         </AnimatePresence>
 
         <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 min-[1600px]:grid-cols-1">
-          <section className="rounded-[24px] border border-line bg-white p-4"><MiniMonth orders={orders} date={date} onDate={onDate} /></section>
-          <section className="rounded-[24px] border border-line bg-white p-4">
+          <section className="rounded-xl border border-line bg-white p-4"><MiniMonth orders={orders} date={date} onDate={onDate} /></section>
+          <section className="rounded-xl border border-line bg-white p-4">
             <h3 className="text-[15px] font-extrabold">Up next</h3>
             {upNext.length === 0 ? <p className="mt-2 text-sm text-muted">No visits coming up.</p> : (
               <ul className="mt-3 space-y-2">
@@ -200,14 +200,14 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
               </ul>
             )}
           </section>
-          <section className="rounded-[24px] border border-line bg-white p-4 sm:col-span-2 lg:col-span-1">
+          <section className="rounded-xl border border-line bg-white p-4 sm:col-span-2 lg:col-span-1">
             <h3 className="flex items-center gap-1.5 text-[15px] font-extrabold"><Clock size={15} aria-hidden="true" /> Free slots today</h3>
             {freeToday.length === 0 ? <p className="mt-2 text-sm text-muted">{isWorkDay(today) && !timeOffOn(today) ? 'No free time left today.' : 'Not working today.'}</p> : (
               <>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {freeToday.slice(0, 10).map((s) => (
                     <button key={s.start} type="button" onClick={() => setBooking({ key: `slot-${s.start}`, date: today })}
-                      className="h-8 rounded-full bg-success-tint px-3 text-xs font-bold text-success transition-colors hover:bg-success hover:text-white">{s.label}</button>
+                      className="h-8 rounded-lg bg-success-tint px-3 text-xs font-bold text-success transition-colors hover:bg-success hover:text-white">{s.label}</button>
                   ))}
                 </div>
                 <p className="mt-2 text-[11px] text-muted">From your start location. Click one to book a phone customer.</p>
@@ -222,7 +222,7 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
         {moving && (
           <div>
             <p className="text-[15px] leading-relaxed">
-              Move <b>{moving.order.customer?.name}</b>’s visit to <b>{formatDate(moving.date)}, {timeLabel(moving.min)}</b>? The customer will be notified.
+              Move <b>{moving.order.customer?.name}</b>’s visit to <b>{formatDate(moving.date)}, {timeLabel(moving.min)}</b>? Remember to tell the customer.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={() => setMoving(null)}>Keep the old time</Button>

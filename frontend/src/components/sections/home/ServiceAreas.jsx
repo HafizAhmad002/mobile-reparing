@@ -1,80 +1,61 @@
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
-import AreaChecker from '../../AreaChecker'
-import { featuredAreas } from '../../../data/areas'
+import { MapPin } from 'lucide-react'
+import { H2 } from './HomeHeading'
+import PostcodeCheck from '../../PostcodeCheck'
 
-// Stylised map pin
-function Pin({ label, className, index, dark }) {
-  const reduce = useReducedMotion()
+const CHIPS = ['City Centre', 'Didsbury', 'Chorlton', 'Fallowfield', 'Salford Quays', 'Stockport', 'Sale']
+const label = { fill: '#414941', fontSize: 15 }
+
+// A simple drawing of the area we cover, with a photo of Manchester
+function AreaMap() {
   return (
-    <div className={`absolute ${className}`}>
-      <motion.div
-        className="flex flex-col items-center"
-        initial={reduce ? false : { opacity: 0, y: -12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.3 + index * 0.1, duration: 0.4 }}
-      >
-        <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold shadow-[0_8px_20px_-10px_rgba(14,15,19,0.4)] ${dark ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
-          {label}
-        </span>
-        <span className={`mt-1 size-2.5 rounded-full ${dark ? 'bg-ink' : 'bg-accent'}`} />
-      </motion.div>
+    <div className="relative overflow-hidden rounded-xl bg-[#E2EBDF]">
+      <svg viewBox="0 0 600 480" className="block h-auto w-full" role="img" aria-label="Map showing Manchester city centre and the areas we cover">
+        <path d="M0 330 C90 300 190 345 290 325 S480 235 600 255" fill="none" stroke="#B6C8B2" strokeWidth="18" />
+        <g stroke="#fff" strokeWidth="7" fill="none">
+          <path d="M0 158 L600 204" />
+          <path d="M0 395 L600 338" />
+          <path d="M76 0 L260 480" />
+          <path d="M430 0 L326 480" />
+        </g>
+        <circle cx="314" cy="228" r="180" fill="#183F35" fillOpacity="0.07" stroke="#183F35" strokeWidth="2" strokeDasharray="8 7" />
+        <circle cx="314" cy="228" r="9.5" fill="#183F35" />
+        <text x="334" y="222" fill="#183F35" fontSize="18" fontWeight="800">City Centre</text>
+        <text x="132" y="135" {...label}>Salford Quays</text>
+        <text x="116" y="278" {...label}>Chorlton</text>
+        <text x="236" y="382" {...label}>Didsbury</text>
+        <text x="48" y="432" {...label}>Sale</text>
+      </svg>
+      <figure className="absolute bottom-3 right-3 w-[38%] max-w-[216px] rounded-lg bg-white p-1.5 shadow-[0_18px_36px_-18px_rgba(24,63,53,0.5)]">
+        <img src="/images/home/manchester-town-hall.webp" alt="Manchester Town Hall" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
+        <figcaption className="px-1 pb-0.5 pt-1.5 text-xs font-semibold">Manchester, UK</figcaption>
+      </figure>
     </div>
   )
 }
 
 export default function ServiceAreas() {
-  const reduce = useReducedMotion()
-
   return (
-    <section className="mx-auto max-w-[1200px] px-6">
-      <div className="grid items-center gap-8 rounded-[28px] border border-line bg-white p-5 sm:rounded-[36px] sm:p-6 md:grid-cols-2 md:p-10">
+    <section className="wrap py-16 lg:py-[100px]">
+      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
-          <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Service areas</p>
-          <h2 className="text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.1] tracking-[-0.03em]">
-            Home, office or café — we come to you
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            Doorstep phone repair across Manchester, Salford, Stockport, Sale and nearby. Type your area or postcode to check.
+          <h2 className={`${H2} max-w-[460px]`}>Phone repairs across Manchester</h2>
+          <p className="mt-4 max-w-[560px] text-base leading-relaxed text-muted sm:text-[17px]">
+            We come to you across Manchester, Salford, Stockport, Sale and nearby. Enter your postcode to check.
           </p>
-
-          <AreaChecker id="home-area" className="mt-6" />
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            {featuredAreas.map((a) => (
-              <span key={a} className="rounded-full border border-line px-3.5 py-1.5 text-[13px] font-semibold text-body">{a}</span>
+          <PostcodeCheck id="home-postcode" className="mt-5" />
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {CHIPS.map((a) => (
+              <li key={a} className="inline-flex items-center gap-1.5 rounded-md bg-tint px-3 py-2 text-sm font-semibold text-accent">
+                <MapPin size={14} strokeWidth={2.25} aria-hidden="true" /> {a}
+              </li>
             ))}
-            <Link to="/areas" className="rounded-full border border-line px-3.5 py-1.5 text-[13px] font-semibold text-accent hover:border-accent">
-              + all areas
-            </Link>
-          </div>
+          </ul>
+          <p className="mt-5 text-sm">
+            Not sure if we cover you? <Link to="/contact" className="font-bold text-accent underline underline-offset-4">Contact us</Link> · <Link to="/areas" className="font-bold text-accent underline underline-offset-4">See all areas</Link>
+          </p>
         </div>
-
-        {/* Stylised map */}
-        <div
-          className="relative h-[300px] overflow-hidden sm:h-[380px] rounded-[28px] bg-[#EEF1F6]"
-          style={{
-            backgroundImage:
-              'linear-gradient(#E1E5EC 1px, transparent 1px), linear-gradient(90deg, #E1E5EC 1px, transparent 1px)',
-            backgroundSize: '38px 38px',
-          }}
-          role="img"
-          aria-label="Map showing Manchester and the areas we cover"
-        >
-          <div className="absolute left-[-5%] top-[48%] h-4 w-[110%] -rotate-[14deg] bg-white" />
-          <div className="absolute left-[46%] top-[-5%] h-[110%] w-4 rotate-[12deg] bg-white" />
-          <motion.div
-            className="absolute left-1/2 top-1/2 size-[160px] -translate-x-1/2 sm:size-[200px] -translate-y-1/2 rounded-full border-2 border-dashed border-accent bg-accent/10"
-            animate={reduce ? undefined : { scale: [1, 1.06, 1] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <Pin label="Salford Quays" index={0} className="left-[10%] top-[20%]" />
-          <Pin label="Fallowfield" index={1} className="right-[10%] top-[26%]" />
-          <Pin label="Chorlton" index={2} className="bottom-[14%] left-[18%]" />
-          <Pin label="Didsbury" index={3} className="bottom-[10%] right-[14%]" />
-          <Pin label="Manchester" index={4} dark className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-[60%]" />
-        </div>
+        <AreaMap />
       </div>
     </section>
   )

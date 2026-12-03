@@ -1,0 +1,318 @@
+"""Everything the website may send. JSON is camelCase, like the website's own data."""
+
+import datetime as dt
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic.alias_generators import to_camel
+
+from app.rules import PHONE_ERROR, normalise_phone
+
+
+class Schema(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel, populate_by_name=True, str_strip_whitespace=True
+    )
+
+    def to_doc(self, **options) -> dict:
+        """As saved in MongoDB and sent as JSON."""
+        return self.model_dump(mode="json", by_alias=True, **options)
+
+
+def _phone(value: str) -> str:
+    normalised = normalise_phone(value)
+    if not normalised:
+        raise ValueError(PHONE_ERROR)
+    return normalised
+
+
+Phone = Annotated[str, Field(max_length=30), AfterValidator(_phone)]
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
+Name = Annotated[str, Field(min_length=1, max_length=100)]
+Money = Annotated[float, Field(ge=0, le=100_000), AfterValidator(lambda v: round(v, 2))]
+# A new picture as "data:image/...;base64,..." or the current link. files.py checks it.
+Photo = Annotated[str, Field(max_length=400_000)]
+Password = Annotated[str, Field(min_length=8, max_length=128)]
+HHMM = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+CustomerId = Annotated[str, Field(min_length=3, max_length=260)]
+
+
+class Point(Schema):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class Device(Schema):
+    kind: Literal["phone", "tablet"] = "phone"
+    brand: str = Field(min_length=1, max_length=60)
+    model: str = Field(min_length=1, max_length=80)
+
+
+# ---------------------------------------------------------------- accounts
+
+
+class Login(Schema):
+    email: Email
+    password: str = Field(min_length=1, max_length=128)
+
+
+class ChangePassword(Schema):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+
+# ---------------------------------------------------------------- ordering
+
+
+class Customer(Schema):
+    name: Name
+    phone: Phone
+    email: Email | Literal[""] = ""
+    address: str = Field(min_length=1, max_length=300)
+    postcode: str = Field(min_length=2, max_length=10)
+
+
+class SlotChoice(Schema):
+    date: dt.date
+    start: HHMM
+
+
+class RepairBooking(Schema):
+    """Prices, travel time and status are decided by the server, never by the browser."""
+
+    customer: Customer
+    device: Device
+    issues: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=15)
+    issue_note: str = Field(default="", max_length=2000)
+    notes: str = Field(default="", max_length=1000)
+    location: Point | None = None
+    location_source: Literal["gps", "address", "pin", "postcode"] | None = None
+    slot: SlotChoice
+
+    @model_validator(mode="after")
+    def tidy_issues(self):
+        self.issues = list(dict.fromkeys(self.issues)) or ["Other"]
+        return self
+
+
+class CartLine(Schema):
+    id: str = Field(max_length=40)
+    qty: int = Field(ge=1, le=20)
+
+
+class AccessoryOrder(Schema):
+    customer: Customer
+    device: Device
+    items: list[CartLine] = Field(min_length=1, max_length=20)
+
+
+class Lookup(Schema):
+    ref: str = Field(min_length=5, max_length=12)
+    phone: str = Field(min_length=4, max_length=30)  # full number or last 4 digits
+
+
+# ---------------------------------------------------------------- order actions
+
+
+class Completion(Schema):
+    price: Money
+    parts: str = Field(default="", max_length=300)
+    parts_cost: Money | None = None
+    payment: Literal["cash", "card", "bank", "unpaid"]
+    warranty_months: int = Field(ge=0, le=36)
+    notes: str = Field(default="", max_length=1000)
+
+
+class StatusChange(Schema):
+    status: Literal["confirmed", "on-the-way", "repairing", "completed", "cancelled"]
+    reason: str = Field(default="", max_length=200)
+    completion: Completion | None = None
+
+
+class OrderPatch(Schema):
+    price: Money | None = None
+    paid: bool | None = None
+    pay_method: Literal["cash", "card", "bank"] | None = None
+    admin_note: str | None = Field(default=None, max_length=4000)
+    review_requested: bool | None = None
+
+
+class Reason(Schema):
+    reason: str = Field(min_length=1, max_length=200)
+
+
+class Quote(Schema):
+    amount: Money
+    note: str = Field(default="", max_length=500)
+
+
+class QuoteAnswer(Schema):
+    approve: bool
+
+
+class WarrantyClaim(Schema):
+    text: str = Field(min_length=3, max_length=2000)
+
+
+class ChatMessage(Schema):
+    text: str = Field(default="", max_length=2000)
+    photo: Photo | None = None
+
+    @model_validator(mode="after")
+    def not_empty(self):
+        if not self.text and not self.photo:
+            raise ValueError("Write a message or add a photo.")
+        return self
+
+
+class TechLocation(Point):
+    accuracy: float | None = None
+    heading: float | None = None
+    speed: float | None = None
+
+
+# ---------------------------------------------------------------- website forms
+
+
+class Estimate(Schema):
+    device: Device
+    issues: list[str] = Field(min_length=1, max_length=15)
+
+
+class AreaCheck(Schema):
+    text: str = Field(default="", max_length=100)
+    location: Point | None = None
+
+
+class Contact(Schema):
+    name: Name
+    contact: str = Field(min_length=3, max_length=254)  # email or phone
+    phone: Phone | Literal[""] = ""
+    topic: str = Field(min_length=1, max_length=120)
+    phone_model: str = Field(default="", max_length=80)
+    message: str = Field(min_length=1, max_length=4000)
+    website: str = Field(default="", max_length=200)  # spam trap: real people leave it empty
+
+
+class NoteText(Schema):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+# ---------------------------------------------------------------- admin settings
+
+
+class BaseLocation(Point):
+    label: str = Field(default="", max_length=100)
+
+
+class TimeOff(Schema):
+    id: str = Field(max_length=40)
+    start: dt.date
+    end: dt.date
+    reason: str = Field(default="", max_length=100)
+
+    @model_validator(mode="after")
+    def in_order(self):
+        if self.end < self.start:
+            raise ValueError("The end date is before the start date.")
+        return self
+
+
+class Schedule(Schema):
+    day_start: HHMM
+    day_end: HHMM
+    service_min: int = Field(ge=15, le=480)
+    step_min: int = Field(ge=5, le=240)
+    lead_min: int = Field(ge=0, le=1440)
+    work_days: list[Annotated[int, Field(ge=0, le=6)]] = Field(max_length=7)
+    time_off: list[TimeOff] = Field(default_factory=list, max_length=200)
+    base: BaseLocation = Field(alias="BASE")
+
+    @model_validator(mode="after")
+    def sensible(self):
+        if self.day_end <= self.day_start:
+            raise ValueError("The working day must end after it starts.")
+        return self
+
+
+class District(Schema):
+    code: str = Field(min_length=2, max_length=4)
+    fee: Money = 0
+
+
+class ServiceArea(Point):
+    radius_km: float = Field(gt=0, le=200)
+    districts: list[District] = Field(default_factory=list, max_length=100)
+
+
+class Business(Schema):
+    tech_name: str = Field(max_length=60)
+    tech_photo: Photo = ""
+    warranty_months: int = Field(ge=0, le=36)
+    review_link: str = Field(default="", max_length=300, pattern=r"^(https?://\S+)?$")
+    # Shown to customers (contact page, footer, receipts)
+    phone: Phone | Literal[""] = ""
+    whatsapp: Phone | Literal[""] = ""
+    email: Email | Literal[""] = ""
+    hours: str = Field(default="", max_length=100)
+
+
+class PriceChange(Schema):
+    free: bool | None = None
+    min: Money | None = None
+    max: Money | None = None
+    fixed: Money | None = None
+    from_: Money | None = Field(default=None, alias="from")
+    hidden: bool | None = None
+
+
+class SettingsChange(Schema):
+    """Send only the parts you want to change."""
+
+    schedule: Schedule | None = None
+    area: ServiceArea | None = None
+    business: Business | None = None
+    prices: dict[str, PriceChange] | None = None
+
+
+class AccessoryPatch(Schema):
+    price: Money | None = None
+    stock: int | None = Field(default=None, ge=0, le=100_000)
+    low: int | None = Field(default=None, ge=0, le=1000)
+
+
+class Template(Schema):
+    id: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=120)
+    type: Literal["service", "marketing"]
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class Preferences(Schema):
+    desktop: bool = False
+    sound: bool = False
+    email_orders: bool = False
+
+
+# ---------------------------------------------------------------- admin customers
+# Customer ids contain emails and phone numbers, so they travel in the body, not the URL.
+
+
+class CustomerKey(Schema):
+    id: CustomerId
+
+
+class CustomerMeta(CustomerKey):
+    tags: list[Literal["VIP", "Follow up", "Business", "Repeat", "Difficult"]] | None = None
+    follow_up_date: dt.date | None = None
+    seen: bool | None = None
+
+
+class CustomerNote(CustomerKey):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class FollowUp(CustomerKey):
+    channel: str = Field(default="", max_length=30)
+    outcome: str = Field(default="", max_length=100)
+    note: str = Field(default="", max_length=2000)

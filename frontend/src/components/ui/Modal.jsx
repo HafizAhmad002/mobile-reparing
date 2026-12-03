@@ -62,14 +62,14 @@ export default function Modal({ open, onClose, title, text, children, width = 64
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 40 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             style={{ maxWidth: width }}
-            className="relative max-h-[92vh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-white p-5 shadow-[0_30px_80px_-20px_rgba(14,15,19,0.45)] sm:rounded-[28px] sm:p-8"
+            className="relative max-h-[92vh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-white p-5 shadow-[0_30px_80px_-20px_rgba(14,15,19,0.45)] sm:rounded-xl sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <h2 id={`${uid}-title`} className="text-2xl font-extrabold tracking-[-0.02em]">{title}</h2>
                 {text && <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{text}</p>}
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-[#F1F3F7] hover:text-ink">
+              <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-[#EEEAE0] hover:text-ink">
                 <X size={20} strokeWidth={2} />
               </button>
             </div>

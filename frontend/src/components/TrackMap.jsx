@@ -3,7 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
 const pinHtml = (bg, inner) => `<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:${bg};border:3px solid #fff;box-shadow:0 8px 18px -6px rgba(14,15,19,.55);color:#fff">${inner}</span>`
-const HOME = L.divIcon({ className: '', html: pinHtml('#1e4fd8', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>'), iconSize: [34, 34], iconAnchor: [17, 17] })
+const HOME = L.divIcon({ className: '', html: pinHtml('#183f35', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>'), iconSize: [34, 34], iconAnchor: [17, 17] })
 const VAN = L.divIcon({ className: '', html: pinHtml('#0e0f13', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>'), iconSize: [34, 34], iconAnchor: [17, 17] })
 
 /*
@@ -38,7 +38,7 @@ export default function TrackMap({ home, tech, className = '', label = 'Map of t
     const to = L.latLng(tech.lat, tech.lon)
     if (!techM.current) {
       techM.current = L.marker(to, { icon: VAN, title: 'Technician' }).addTo(m)
-      line.current = L.polyline([to, [home.lat, home.lon]], { color: '#1e4fd8', weight: 3, dashArray: '6 8', opacity: 0.8 }).addTo(m)
+      line.current = L.polyline([to, [home.lat, home.lon]], { color: '#183f35', weight: 3, dashArray: '6 8', opacity: 0.8 }).addTo(m)
       m.fitBounds(L.latLngBounds([to, [home.lat, home.lon]]), { padding: [40, 40], maxZoom: 16 })
       return
     }
@@ -57,5 +57,5 @@ export default function TrackMap({ home, tech, className = '', label = 'Map of t
     if (!m.getBounds().pad(-0.1).contains(to)) m.fitBounds(L.latLngBounds([to, [home.lat, home.lon]]), { padding: [40, 40], maxZoom: 16 })
   }, [tech?.lat, tech?.lon, home.lat, home.lon]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[18px] border border-line bg-[#E9EDF2] ${className}`} role="region" aria-label={label} />
+  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[10px] border border-line bg-[#EBE7DC] ${className}`} role="region" aria-label={label} />
 }

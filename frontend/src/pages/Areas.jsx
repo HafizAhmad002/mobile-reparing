@@ -1,105 +1,148 @@
-﻿import { lazy, Suspense, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Loader2, MapPinOff, MousePointer2 } from 'lucide-react'
-import AddressField from '../components/AddressField'
+import { useState } from 'react'
+import { CircleCheck } from 'lucide-react'
+import PostcodeCheck from '../components/PostcodeCheck'
 import Button from '../components/ui/Button'
+import { H2 } from '../components/sections/home/HomeHeading'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { serviceStatus } from '../lib/areaCheck'
-import { reverseGeocode } from '../lib/geo'
-import { SERVICE_AREA } from '../data/areas'
-import { SITE } from '../data/site'
 
-// The map (Leaflet) is downloaded only for this page and the booking page
-const LocationMap = lazy(() => import('../components/LocationMap'))
+// Areas shown as buttons and on the drawn map ({ x, y } = its dot)
+const AREAS = [
+  { name: 'City Centre', x: 316, y: 231 },
+  { name: 'Salford Quays', x: 162, y: 162 },
+  { name: 'Chorlton', x: 228, y: 323 },
+  { name: 'Fallowfield', x: 356, y: 323 },
+  { name: 'Didsbury', x: 292, y: 415 },
+  { name: 'Stockport', x: 486, y: 410 },
+  { name: 'Sale', x: 238, y: 472 },
+]
 
-/*
-  "Do you cover my area?" — one map, same as the booking page:
-  search an address or use your location, drag the pin, and see straight away if it is inside the
-  blue circle (SERVICE_AREA in data/areas.js). "Book a repair" carries the address into the booking.
-*/
+const PLACES = [
+  { title: 'At home', text: 'A table with good light and a plug socket is all we need.' },
+  { title: 'At work', text: 'Reception or a meeting room — most repairs fit around your day.' },
+  { title: 'At a café', text: 'Pick a spot you like and we’ll meet you there at the agreed time.' },
+]
+const chip = 'h-11 w-full rounded-md border px-1.5 text-[13px] font-bold transition-colors sm:text-sm lg:text-[13px] xl:text-sm'
+const CHECKS = ['Screens, batteries, charging ports, cameras and more', 'Free check if we can’t fix it', 'Available times confirmed when you book']
+
+// A simple drawing of the area we cover, with a photo of Manchester
+function AreaMap({ selected, onSelect }) {
+  return (
+    <div className="relative h-full overflow-hidden rounded-xl bg-[#E2EBDF] lg:min-h-[517px]">
+      <svg viewBox="0 0 604 517" className="block h-auto w-full overflow-visible lg:absolute lg:inset-0 lg:h-full" role="group" aria-label="Schematic map of the areas we cover">
+        <path d="M-140 330 C-90 350 -45 360 0 350 C90 318 190 362 292 343 S482 252 604 264 S700 292 744 298" fill="none" stroke="#B6C8B2" strokeWidth="18" />
+        <g stroke="#fff" strokeWidth="7" fill="none" aria-hidden="true">
+          <path d="M-200 145 L804 231" />
+          <path d="M-200 442 L804 322" />
+          <path d="M10 -200 L336 717" />
+          <path d="M484 -200 L282 717" />
+        </g>
+        <circle cx="313" cy="232" r="200" fill="#183F35" fillOpacity="0.07" stroke="#183F35" strokeWidth="2" strokeDasharray="8 7" />
+        {AREAS.map(({ name, x, y }) => {
+          const on = name === selected
+          return (
+            <g key={name} role="button" tabIndex={0} aria-label={name} aria-pressed={on} className="cursor-pointer outline-accent"
+              onClick={() => onSelect(name)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(name))}>
+              <circle cx={x} cy={y} r={on ? 10 : 8} fill={on ? '#183F35' : '#565e56'} stroke="#fff" strokeWidth={on ? 3.5 : 4} />
+              <text className={on ? 'max-sm:[font-size:23px]' : 'max-sm:[font-size:20px]'} x={x + (on ? 19 : 15)} y={y + 5} fill={on ? '#183F35' : '#414941'} fontSize={on ? 15 : 13} fontWeight={on ? 800 : 600} stroke="#E2EBDF" strokeWidth="4" paintOrder="stroke">{name}</text>
+            </g>
+          )
+        })}
+      </svg>
+      <figure className="absolute bottom-[3%] left-[2.7%] w-[31.5%] rounded-lg bg-white p-1.5 shadow-[0_18px_36px_-18px_rgba(24,63,53,0.5)]">
+        <img src="/images/home/manchester-town-hall.webp" alt="Manchester Town Hall" className="aspect-[4/3] w-full rounded-[4px] object-cover" />
+        <figcaption className="px-1 pb-0.5 pt-1.5 text-[10px] font-semibold leading-snug text-body sm:text-xs">Schematic map — not to scale</figcaption>
+      </figure>
+    </div>
+  )
+}
+
 export default function Areas() {
-  useDocumentTitle('Areas We Cover — FixPoint Manchester', 'Check if we cover your address: doorstep phone repair across Manchester, Salford, Stockport, Sale and Altrincham.')
-  const navigate = useNavigate()
-  const [address, setAddress] = useState('')
-  const [postcode, setPostcode] = useState('')
-  const [spot, setSpot] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const job = useRef(0)
-
-  const status = spot ? serviceStatus({ point: spot }) : 'unknown'
-  const out = status === 'out'
-
-  const pick = (p) => {
-    setAddress(p.address || address)
-    setPostcode(p.postcode || '')
-    if (p.lat != null) setSpot({ lat: p.lat, lon: p.lon })
+  useDocumentTitle('Areas We Cover — FixPoint Manchester', 'Check your postcode: doorstep phone repair across Manchester, Salford, Stockport, Sale and nearby.')
+  const [area, setArea] = useState('City Centre')
+  // Not one of the buttons: check the postcode instead
+  const checkOther = () => {
+    const box = document.getElementById('areas-postcode')
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    box.focus({ preventScroll: true })
   }
-  // Dragging the pin: the address follows the pin
-  const movePin = async (p) => {
-    setSpot(p)
-    const n = ++job.current
-    setBusy(true)
-    const place = await reverseGeocode(p.lat, p.lon).catch(() => null)
-    if (n !== job.current) return
-    setBusy(false)
-    if (place) { setAddress(place.address || address); setPostcode(place.postcode || '') }
-  }
-  const book = () => navigate('/book', { state: { place: { address, postcode, lat: spot.lat, lon: spot.lon } } })
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6">
-      <section className="pt-10 text-center md:pt-16">
-        <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Service area</p>
-        <h1 className="mx-auto max-w-[760px] text-[clamp(36px,5vw,60px)] font-extrabold leading-[1.04] tracking-[-0.035em]">Do we cover your address?</h1>
-        <p className="mx-auto mt-5 max-w-[560px] text-[17px] leading-relaxed text-muted">
-          We come to your home, office or café anywhere inside the blue circle: Manchester and about {SERVICE_AREA.radiusKm} km around it. Search your address to check.
-        </p>
-      </section>
-
-      <section className="mt-10 grid gap-5 rounded-[28px] border border-line bg-white p-4 sm:p-6 lg:grid-cols-[380px_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-5 lg:rounded-[36px] lg:p-8" aria-label="Check your address">
-        {/* Phones: search, map, result. Desktop: search + result on the left, map on the right. */}
-        <div className="min-w-0">
-          <AddressField label="Your address or postcode" value={address} onChange={setAddress} onPick={pick} invalid={out} />
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            <MousePointer2 size={13} strokeWidth={2} aria-hidden="true" /> Or drag the pin on the map to your door.
-          </p>
+    <>
+      <div className="wrap pt-10 lg:pt-[60px]">
+        <div className="grid items-end gap-8 lg:grid-cols-2">
+          <div>
+            <h1 className="max-w-[540px] text-[clamp(36px,4.4vw,52px)] font-extrabold leading-[1.08] tracking-[-0.035em]">Phone repairs across Manchester</h1>
+            <p className="mt-4 max-w-[500px] text-[17px] leading-relaxed text-muted sm:text-lg">
+              We don’t have a shop — we come to you. Doorstep repairs across Manchester, Salford, Stockport, Sale and nearby.
+            </p>
+          </div>
+          <div className="rounded-xl border border-line bg-white p-5 sm:p-6">
+            <p className="mb-2.5 text-base font-bold">Check your postcode</p>
+            <PostcodeCheck id="areas-postcode" placeholder="e.g. M20 2RN" />
+          </div>
         </div>
 
-        {/* The map */}
-        <Suspense fallback={<div className="h-[340px] animate-pulse rounded-[18px] bg-[#E9EDF2] sm:h-[420px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[520px]" />}>
-          <LocationMap point={spot} outOfArea={out} onMove={movePin} className="h-[340px] sm:h-[420px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[520px]" />
-        </Suspense>
+        <div className="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-2">
+          <div className="max-lg:order-2">
+            <AreaMap selected={area} onSelect={setArea} />
+          </div>
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-end" aria-live="polite">
-            {busy ? (
-              <p className="flex items-center gap-2 rounded-[20px] bg-[#F6F7F9] p-5 text-sm font-semibold text-body">
-                <Loader2 size={18} className="animate-spin text-accent" aria-hidden="true" /> Finding the address…
+          <div className="flex min-w-0 flex-col">
+            <h2 className="text-[clamp(26px,2.6vw,32px)] font-extrabold leading-none tracking-[-0.03em]">Areas we cover</h2>
+            <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Areas">
+              {AREAS.map(({ name }) => (
+                <li key={name}>
+                  <button type="button" aria-pressed={name === area} onClick={() => setArea(name)}
+                    className={`${chip} ${name === area ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink hover:border-accent'}`}>
+                    {name}
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button type="button" onClick={checkOther} className={`${chip} border-dashed border-field bg-white text-accent hover:border-accent`}>Other area</button>
+              </li>
+            </ul>
+
+            <div className="mt-4 flex flex-1 flex-col rounded-xl border border-line bg-white p-5 sm:p-7">
+              <h3 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em]">Phone repair in {area}</h3>
+              <p className="mt-4 text-base leading-relaxed text-muted">
+                We come to your home, workplace or a café in {area} and repair your phone or tablet in front of you. The price is agreed first and you pay once it works.
               </p>
-            ) : status === 'in' ? (
-              <div className="rounded-[20px] border border-[#BDE5CF] bg-success-tint p-5">
-                <p className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em] text-success"><CheckCircle2 size={22} strokeWidth={2.2} aria-hidden="true" /> Yes, we cover you!</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-body">{address ? <>We can come to <b>{address}{postcode ? `, ${postcode}` : ''}</b>.</> : 'This address is inside our area.'} Book a time and we repair your phone at your door.</p>
-                <Button onClick={book} className="mt-4 w-full">Book a repair here <ArrowRight size={16} strokeWidth={2} /></Button>
+              <ul className="mt-4 space-y-2.5">
+                {CHECKS.map((c) => <li key={c} className="flex items-start gap-2.5 text-[15px]"><CircleCheck size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />{c}</li>)}
+              </ul>
+              <div className="mt-auto flex flex-wrap gap-3 pt-6">
+                <Button to="/book">Book in {area}</Button>
+                <Button to="/prices" variant="secondary">See prices</Button>
               </div>
-            ) : out ? (
-              <div className="rounded-[20px] border border-[#F4C7C3] bg-[#FDECEA] p-5">
-                <p className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em] text-danger"><MapPinOff size={22} strokeWidth={2.2} aria-hidden="true" /> Service out of area</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-body">Sorry, {address ? <b>{address}</b> : 'this address'} is outside our service area. We only repair phones inside the blue circle. If you are close to it, message us and we will see if we can help.</p>
-                <Button href={SITE.whatsapp} variant="whatsapp" className="mt-4 w-full">Message us</Button>
-              </div>
-            ) : (
-              <div className="rounded-[20px] border border-dashed border-field p-5">
-                <p className="text-[15px] font-extrabold tracking-[-0.02em]">How it works</p>
-                <ol className="mt-2 space-y-1.5 text-sm text-muted">
-                  <li>1. Type your street or postcode and pick it from the list, or use your current location.</li>
-                  <li>2. The pin shows your address on the map.</li>
-                  <li>3. Inside the blue circle? We come to you.</li>
-                </ol>
-              </div>
-            )}
+            </div>
+          </div>
         </div>
+      </div>
 
+      <section className="mt-14 border-y border-line bg-white py-14 lg:mt-[80px] lg:py-[84px]">
+        <div className="wrap">
+          <h2 className={H2}>Where we meet you</h2>
+          <ul className="mt-8 grid gap-7 md:grid-cols-3 md:gap-8">
+            {PLACES.map(({ title, text }) => (
+              <li key={title} className="border-t-2 border-accent pt-6">
+                <h3 className="text-[22px] font-bold tracking-[-0.02em]">{title}</h3>
+                <p className="mt-2.5 text-base leading-relaxed text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-    </div>
+
+      <section className="wrap pt-14 lg:pt-[80px]">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-xl bg-accent px-6 py-9 text-white sm:flex-row sm:items-center sm:px-12 sm:py-12">
+          <div>
+            <h2 className="text-[clamp(26px,2.8vw,32px)] font-extrabold tracking-[-0.03em]">Area not listed?</h2>
+            <p className="mt-2 max-w-[580px] text-base leading-relaxed text-[#D8E5D8]">Message us your postcode — we may still be able to come to you or arrange collection.</p>
+          </div>
+          <Button to="/contact" variant="white" className="shrink-0">Contact Us</Button>
+        </div>
+      </section>
+    </>
   )
 }

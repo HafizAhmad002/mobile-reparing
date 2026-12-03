@@ -23,14 +23,14 @@ export default function MediaUpload({ files, onChange }) {
   const full = files.length >= MAX_FILES
   const pick = (e) => { add(e.target.files); e.target.value = '' }
 
-  const btn = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-3 text-sm sm:flex-none sm:px-4 font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50'
+  const btn = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 text-sm sm:flex-none sm:px-4 font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50'
 
   return (
     <div>
       {files.length > 0 && (
         <ul className="mb-3 flex flex-wrap gap-2.5" aria-label="Files added">
           {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}`} className="relative size-[76px] overflow-hidden rounded-xl border border-line bg-[#F6F7F9]" title={`${f.name} · ${sizeText(f.size)}`}>
+            <li key={`${f.name}-${f.size}`} className="relative size-[76px] overflow-hidden rounded-xl border border-line bg-[#F2EFE6]" title={`${f.name} · ${sizeText(f.size)}`}>
               {isVideo(f)
                 ? <>
                     <video src={urls[i]} muted playsInline preload="metadata" className="size-full object-cover" />
@@ -73,7 +73,7 @@ export function ProblemBox({ id, label, hint, note, onNote, files, onFiles, plac
     <div className={className}>
       {label && <label htmlFor={id} className="block text-[13px] font-bold text-body">{label}</label>}
       {hint && <p id={`${id}-hint`} className="mt-0.5 text-[13px] leading-relaxed text-muted">{hint}</p>}
-      <div className={`${label ? 'mt-2' : ''} rounded-[18px] border border-field bg-white transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent`}>
+      <div className={`${label ? 'mt-2' : ''} rounded-[10px] border border-field bg-white transition focus-within:border-accent focus-within:ring-1 focus-within:ring-accent`}>
         <textarea
           id={id}
           value={note}
@@ -81,7 +81,7 @@ export function ProblemBox({ id, label, hint, note, onNote, files, onFiles, plac
           rows={3}
           placeholder={placeholder}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="block w-full resize-none rounded-t-[18px] bg-transparent px-4 pb-2 pt-3.5 text-[15px] text-ink outline-none"
+          className="block w-full resize-none rounded-t-[10px] bg-transparent px-4 pb-2 pt-3.5 text-[15px] text-ink outline-none"
         />
         <div className="border-t border-line px-3 py-3">
           <MediaUpload files={files} onChange={onFiles} />

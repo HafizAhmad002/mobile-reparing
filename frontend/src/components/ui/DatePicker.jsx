@@ -76,7 +76,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
   const monthName = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
   const tomorrow = addDays(today, 1)
 
-  const navBtn = 'grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-[#F1F3F7] disabled:pointer-events-none disabled:opacity-30'
+  const navBtn = 'grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-[#EEEAE0] disabled:pointer-events-none disabled:opacity-30'
 
   return (
     <div className={className}>
@@ -90,7 +90,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
         aria-invalid={invalid || undefined}
         onClick={() => (open ? close() : openCal())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCal() } }}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-[14px] border bg-white px-4 text-left text-[15px] text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent ${invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9BECB]'}`}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white px-4 text-left text-[15px] text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent ${invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9B4A4]'}`}
       >
         <CalendarDays size={18} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />
         <span id={`${uid}-value`} className={`min-w-0 flex-1 truncate ${selected ? '' : 'text-muted'}`}>{selected ? long(selected) : placeholder}</span>

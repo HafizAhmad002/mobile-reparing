@@ -12,9 +12,9 @@ import Popover from './Popover'
 const SEARCH_FROM = 8
 
 const TRIGGER = {
-  field: 'min-h-12 w-full rounded-[14px] border bg-white px-4 text-[15px]',
+  field: 'min-h-12 w-full rounded-lg border bg-white px-4 text-[15px]',
   compact: 'min-h-10 w-full rounded-xl border bg-white px-3 text-sm font-semibold',
-  quote: 'w-full rounded-[20px] border border-transparent bg-[#F6F7F9] px-4 py-2.5',
+  quote: 'w-full rounded-[10px] border border-transparent bg-[#F2EFE6] px-4 py-2.5',
 }
 
 export default function Select({
@@ -96,7 +96,7 @@ export default function Select({
   }
 
   const quote = variant === 'quote'
-  const stateCls = invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9BECB]'
+  const stateCls = invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9B4A4]'
   let lastGroup
 
   return (
@@ -118,7 +118,7 @@ export default function Select({
         disabled={disabled}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onTriggerKey}
-        className={`flex items-center gap-2 text-left text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${TRIGGER[variant]} ${quote ? (open ? 'ring-2 ring-accent' : 'hover:bg-[#EEF0F4]') : stateCls}`}
+        className={`flex items-center gap-2 text-left text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${TRIGGER[variant]} ${quote ? (open ? 'ring-2 ring-accent' : 'hover:bg-[#ECE8DE]') : stateCls}`}
       >
         <span className="min-w-0 flex-1">
           {quote && <span id={ids.label} className="block text-xs font-bold text-muted">{label}</span>}
@@ -142,7 +142,7 @@ export default function Select({
               aria-label={`Search ${label || ariaLabel || 'options'}`}
               aria-controls={ids.list}
               aria-activedescendant={shown[active] ? ids.opt(active) : undefined}
-              className="h-11 w-full rounded-[12px] bg-[#F6F7F9] pl-9 pr-3 text-[15px] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
+              className="h-11 w-full rounded-lg bg-[#F2EFE6] pl-9 pr-3 text-[15px] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
             />
           </div>
         )}
@@ -173,7 +173,7 @@ export default function Select({
                 aria-selected={isSel}
                 onPointerMove={() => active !== i && setActive(i)}
                 onClick={() => choose(o)}
-                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2 text-[15px] ${i === active ? 'bg-tint' : ''} ${isSel ? 'font-bold text-accent' : 'text-ink'}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] ${i === active ? 'bg-tint' : ''} ${isSel ? 'font-bold text-accent' : 'text-ink'}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{o.label}</span>

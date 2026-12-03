@@ -28,7 +28,7 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
   }, [orders, month, visible, untimedFor, settings])
 
   return (
-    <div className="overflow-hidden rounded-[24px] border border-line bg-white">
+    <div className="overflow-hidden rounded-xl border border-line bg-white">
       <div className="relative overflow-x-auto">
         <div className="min-w-[760px]">
           <div className="grid grid-cols-7 border-b border-line">
@@ -43,10 +43,10 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
                   const shown = chips.slice(0, 3)
                   const closed = !d.open || d.off
                   return (
-                    <div key={d.iso} className={`min-h-[124px] border-l border-line p-1.5 first:border-l-0 ${d.inMonth ? '' : 'bg-[#FAFBFC]'}`}
-                      style={closed && d.inMonth ? { backgroundImage: 'repeating-linear-gradient(135deg, #FAFBFC 0 8px, #F3F4F7 8px 16px)' } : undefined}>
+                    <div key={d.iso} className={`min-h-[124px] border-l border-line p-1.5 first:border-l-0 ${d.inMonth ? '' : 'bg-[#FBFAF6]'}`}
+                      style={closed && d.inMonth ? { backgroundImage: 'repeating-linear-gradient(135deg, #FBFAF6 0 8px, #F5F2EA 8px 16px)' } : undefined}>
                       <button type="button" onClick={() => onDay(d.iso)} aria-label={`Open ${d.iso}`}
-                        className={`grid size-7 place-items-center rounded-full text-[13px] font-bold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-[#F1F3F7]' : 'text-[#B5BAC6] hover:bg-[#F1F3F7]'}`}>
+                        className={`grid size-7 place-items-center rounded-full text-[13px] font-bold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-[#EEEAE0]' : 'text-[#B5BAC6] hover:bg-[#EEEAE0]'}`}>
                         {d.num}
                       </button>
                       <div className={`space-y-1 ${bars.length ? 'mt-7' : 'mt-1'}`}>
@@ -67,7 +67,7 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
                 })}
                 {/* Time-off bars across the days they cover */}
                 {bars.map((t, i) => (
-                  <div key={t.id} className="pointer-events-none absolute flex items-center gap-1.5 truncate rounded-full bg-[#FFE9D6] px-3 py-0.5 text-[11px] font-bold text-[#9A4A00]"
+                  <div key={t.id} className="pointer-events-none absolute flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-0.5 text-[11px] font-bold text-[#9A4A00]"
                     style={{ left: `calc(${(t.from / 7) * 100}% + 40px)`, width: `calc(${((t.to - t.from + 1) / 7) * 100}% - 46px)`, top: 8 + i * 22 }}>
                     <Palmtree size={11} aria-hidden="true" className="shrink-0" />{timeOffText(t)}
                   </div>

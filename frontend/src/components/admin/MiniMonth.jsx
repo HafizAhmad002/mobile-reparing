@@ -14,7 +14,7 @@ export default function MiniMonth({ orders, date, onDate }) {
   const start = addDays(`${month}-01`, -((first.getDay() + 6) % 7))
   const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i))
   const shift = (n) => { const d = new Date(`${month}-01T12:00:00`); d.setMonth(d.getMonth() + n); setMonth(dayKey(d).slice(0, 7)) }
-  const nav = 'grid size-8 place-items-center rounded-full text-ink transition-colors hover:bg-[#F1F3F7]'
+  const nav = 'grid size-8 place-items-center rounded-full text-ink transition-colors hover:bg-[#EEEAE0]'
 
   return (
     <div>
@@ -33,7 +33,7 @@ export default function MiniMonth({ orders, date, onDate }) {
           const sel = iso === date
           return (
             <button key={iso} type="button" onClick={() => onDate(iso)} aria-label={`${iso}${n ? `, ${n} visits` : ''}`} aria-current={sel ? 'date' : undefined}
-              className={`relative mx-auto grid size-8 place-items-center rounded-full text-[12px] font-semibold transition-colors ${sel ? 'bg-ink text-white' : iso === today ? 'bg-tint text-accent' : inMonth ? 'text-ink hover:bg-[#F1F3F7]' : 'text-[#B5BAC6] hover:bg-[#F1F3F7]'} ${timeOffOn(iso) && !sel ? 'line-through' : ''}`}>
+              className={`relative mx-auto grid size-8 place-items-center rounded-full text-[12px] font-semibold transition-colors ${sel ? 'bg-accent text-white' : iso === today ? 'bg-tint text-accent' : inMonth ? 'text-ink hover:bg-[#EEEAE0]' : 'text-[#B5BAC6] hover:bg-[#EEEAE0]'} ${timeOffOn(iso) && !sel ? 'line-through' : ''}`}>
               {Number(iso.slice(8))}
               {n > 0 && <span className={`absolute bottom-0.5 size-1 rounded-full ${sel ? 'bg-white' : 'bg-accent'}`} aria-hidden="true" />}
             </button>

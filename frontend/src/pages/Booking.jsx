@@ -13,22 +13,25 @@ import useDocumentTitle from '../hooks/useDocumentTitle'
 import { brands } from '../data/catalog'
 import { services } from '../data/services'
 import { OTHER } from '../data/content'
-import { addOrder, getOrders, signUp, useOrders, useSession } from '../lib/store'
+import { rememberOrder } from '../lib/store'
+import { api } from '../lib/api'
 import { checkArea, listedDistrict, serviceStatus } from '../lib/areaCheck'
-import { isVideo, toStored } from '../lib/attachments'
+import { isVideo } from '../lib/attachments'
 import { estimate as getEstimate, estimateText } from '../lib/pricing'
 import { extraRows, freeFirst, priceText } from '../data/prices'
 import { lookupPostcode, reverseGeocode } from '../lib/geo'
 import { downloadIcs } from '../lib/orders'
 import { PHONE_ERROR, POSTCODE_ERROR, formatDate, isUkPostcode, lastBookableDay, normalisePostcode, normaliseUkPhone } from '../lib/format'
 import { SITE } from '../data/site'
-import { freeSlots, isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
+import { isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
 import { SCHEDULE } from '../data/schedule'
 
 // The map (Leaflet) is only downloaded when the "Your details" step opens
 const LocationMap = lazy(() => import('../components/LocationMap'))
 
 const STEPS = ['Your device', 'The problem', 'Your details', 'Review']
+// A time from the server, with start / end as minutes after midnight
+const toSlot = (s) => ({ date: s.date, start: toMin(s.start), end: toMin(s.end), travel: s.travelMin, label: s.label })
 const NOT_LISTED = '__other__'
 const UNSURE = 'unsure'
 
@@ -57,25 +60,26 @@ export default function Booking() {
   const location = useLocation()
   // Address already checked on the Areas page ("Book a repair here")
   const fromAreas = location.state?.place
-  const session = useSession()
   useDocumentTitle('Book a Repair — FixPoint Manchester', 'Tell us your phone and the problem, pick a time and we come to you in Manchester.')
 
   // ---- start values from the URL (set by "Find your phone", the hero form and service cards)
   const start = useMemo(() => {
-    // No phone in the link: use the phone saved in the customer's profile
-    const saved = !params.get('brand') && session?.device ? session.device : null
-    const brandName = params.get('brand') || saved?.brand || ''
-    const model = params.get('model') || saved?.model || ''
+    const brandName = params.get('brand') || ''
+    const model = params.get('model') || ''
     const issueTile = toTileId(params.get('issue'))
+    const kind = params.get('kind') === 'tablet' ? 'tablet' : 'phone'
+    const listed = !brandName || brands.some((b) => b.kind === kind && b.name === brandName)
     return {
-      kind: params.get('kind') === 'tablet' || saved?.kind === 'tablet' ? 'tablet' : 'phone',
-      brandName,
+      kind,
+      brandName: listed ? brandName : NOT_LISTED,
+      customBrand: listed || brandName === 'Other' ? '' : brandName,
+      customModel: listed ? '' : model,
       model,
       issues: issueTile && issueTile !== OTHER ? [issueTile] : [],
       note: params.get('note') || '',
-      hasDevice: Boolean(brandName && model),
+      hasDevice: Boolean(listed && brandName && model),
     }
-  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps -- the profile is only read when the page opens
+  }, [params])
 
   // Answers survive a page refresh (sessionStorage), unless the link brings its own device / problem
   const [draft] = useState(() => {
@@ -87,20 +91,20 @@ export default function Booking() {
   const [kind, setKind] = useState(draft?.kind || start.kind)
   const [brandName, setBrandName] = useState(draft?.brandName ?? start.brandName)
   const [model, setModel] = useState(draft?.model ?? start.model)
-  const [customBrand, setCustomBrand] = useState(draft?.customBrand || '')
-  const [customModel, setCustomModel] = useState(draft?.customModel || '')
+  const [customBrand, setCustomBrand] = useState(draft?.customBrand || start.customBrand)
+  const [customModel, setCustomModel] = useState(draft?.customModel || start.customModel)
   const [issues, setIssues] = useState(draft?.issues || start.issues)
   const [note, setNote] = useState(draft?.note ?? start.note)
   // Photos / videos (may come from the "Other problem" card on the Services page)
   const [files, setFiles] = useState(() => (Array.isArray(location.state?.files) ? location.state.files : []))
   const [sending, setSending] = useState(false)
-  const [form, setForm] = useState(() => draft?.form ? { ...draft.form, start: null } : { name: session?.name || '', phone: session?.phone || '', email: session?.email || '', address: fromAreas?.address || session?.address || '', postcode: fromAreas?.postcode || session?.postcode || '', date: '', start: null, extra: '' })
+  const [form, setForm] = useState(() => draft?.form ? { ...draft.form, start: null } : { name: '', phone: '', email: '', address: fromAreas?.address || '', postcode: fromAreas?.postcode || '', date: '', start: null, extra: '' })
   useEffect(() => {
     sessionStorage.setItem('fp_booking_draft', JSON.stringify({ step: Math.min(step, 2), kind, brandName, model, customBrand, customModel, issues, note, form }))
   }, [step, kind, brandName, model, customBrand, customModel, issues, note, form])
-  const [spot, setSpot] = useState(fromAreas?.lat != null ? { lat: fromAreas.lat, lon: fromAreas.lon } : session?.location || null) // { lat, lon } of the address, shown on the map
+  const [spot, setSpot] = useState(fromAreas?.lat != null ? { lat: fromAreas.lat, lon: fromAreas.lon } : null) // { lat, lon } of the address, shown on the map
   const [pinBusy, setPinBusy] = useState(false)
-  const [locSource, setLocSource] = useState(fromAreas?.lat != null ? 'address' : session?.location ? 'saved' : null) // gps | address | pin | postcode
+  const [locSource, setLocSource] = useState(fromAreas?.lat != null ? 'address' : null) // gps | address | pin | postcode
   const pinJob = useRef(0)
   // The pin was dragged: the address and postcode above follow the pin
   const movePin = async (p) => {
@@ -127,8 +131,8 @@ export default function Booking() {
     const on = issues.includes(t.id)
     return (
       <button key={t.id} type="button" aria-pressed={on} onClick={() => toggleIssue(t.id)}
-        className={`flex min-h-[72px] items-center gap-3.5 rounded-[20px] border-2 p-3.5 text-left transition-colors ${on ? 'border-accent bg-tint' : 'border-line bg-white hover:border-field'}`}>
-        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-accent text-white' : 'bg-[#F6F7F9] text-ink'}`}><Icon name={t.icon} size={20} /></span>
+        className={`flex min-h-[72px] items-center gap-3.5 rounded-[10px] border-2 p-3.5 text-left transition-colors ${on ? 'border-accent bg-tint' : 'border-line bg-white hover:border-field'}`}>
+        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-accent text-white' : 'bg-[#F2EFE6] text-ink'}`}><Icon name={t.icon} size={20} /></span>
         <span>
           <span className="block text-[15px] font-extrabold leading-tight tracking-[-0.02em]">{t.label}</span>
           <span className={`block text-xs ${t.free ? 'font-bold text-success' : 'text-muted'}`}>{t.text}</span>
@@ -152,7 +156,6 @@ export default function Booking() {
   const postcodeHint = form.postcode ? checkArea(form.postcode) : null
 
   // ---- Arrival times (one technician: travel + 1 hour per visit, see data/schedule.js)
-  const orders = useOrders()
   // Postcode looked up on postcodes.io: { status, postcode, district, lat, lon, for }
   const [pcInfo, setPcInfo] = useState(null)
   useEffect(() => {
@@ -167,26 +170,46 @@ export default function Booking() {
   // We only repair inside our Manchester service area (map pin first, else the looked-up postcode)
   const area = serviceStatus({ point, postcode: form.postcode })
   const outOfArea = area === 'out'
-  const slots = useMemo(() => (point && !outOfArea ? freeSlots({ orders, date: form.date, point }) : []), [orders, form.date, point, outOfArea])
+  // Free times come from the server: it knows the technician's other visits
+  const [reload, setReload] = useState(0) // raised to ask again, e.g. after a time was taken
+  const where = point && !outOfArea ? `lat=${point.lat}&lon=${point.lon}&postcode=${encodeURIComponent(form.postcode.trim().slice(0, 10))}` : ''
+  const dayKey = where && form.date ? `${where}&date=${form.date}#${reload}` : ''
+  const [dayTimes, setDayTimes] = useState({ key: '', slots: [], error: '' })
+  useEffect(() => {
+    if (!dayKey) return
+    const ctrl = new AbortController()
+    // A short wait, so typing or dragging the map doesn't send a request each time
+    const timer = setTimeout(() => {
+      api(`/availability?${dayKey.split('#')[0]}`, { signal: ctrl.signal })
+        .then((r) => setDayTimes({ key: dayKey, slots: r.slots.map(toSlot), error: '' }))
+        .catch((e) => { if (e.name !== 'AbortError') setDayTimes({ key: dayKey, slots: [], error: e.message }) })
+    }, 300)
+    return () => { clearTimeout(timer); ctrl.abort() }
+  }, [dayKey])
+  const timesReady = Boolean(dayKey) && dayTimes.key === dayKey
+  const slots = timesReady ? dayTimes.slots : []
+  const slotsLoading = Boolean(dayKey) && !timesReady
   const chosen = slots.find((s) => s.start === form.start) || null
-  // The earliest free time on each of the next 14 days (one tap to choose)
-  const earliest = useMemo(() => {
-    if (!point || outOfArea) return []
-    const out = []
-    for (let i = 0; i < 14 && out.length < 6; i++) {
-      const d = new Date(); d.setDate(d.getDate() + i)
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      const first = freeSlots({ orders, date: iso, point })[0]
-      if (first) out.push({ date: iso, ...first })
-    }
-    return out
-  }, [orders, point, outOfArea])
-  // A day is greyed out when it has no free time for this address
-  const fullDay = (iso) => (!isWorkDay(iso) ? 'closed' : timeOffOn(iso) ? 'not available' : point && !outOfArea && freeSlots({ orders, date: iso, point }).length === 0)
+  // The earliest free time on each of the next days (one tap to choose)
+  const earliestKey = where ? `${where}#${reload}` : ''
+  const [soonest, setSoonest] = useState({ key: '', list: [] })
+  useEffect(() => {
+    if (!earliestKey) return
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => {
+      api(`/availability/earliest?${earliestKey.split('#')[0]}`, { signal: ctrl.signal })
+        .then((list) => setSoonest({ key: earliestKey, list: list.map(toSlot) }))
+        .catch(() => {})
+    }, 300)
+    return () => { clearTimeout(timer); ctrl.abort() }
+  }, [earliestKey])
+  const earliest = soonest.key === earliestKey ? soonest.list : []
+  // Closed days and holidays are greyed out in the calendar
+  const fullDay = (iso) => (!isWorkDay(iso) ? 'closed' : timeOffOn(iso) ? 'not available' : false)
   // Drop the chosen time if it is no longer free (other day, other address, or just booked)
   useEffect(() => {
-    if (form.start != null && !chosen) setForm((f) => ({ ...f, start: null }))
-  }, [form.start, chosen])
+    if (timesReady && form.start != null && !chosen) setForm((f) => ({ ...f, start: null }))
+  }, [timesReady, form.start, chosen])
   // Estimate from the client's price list (null when we have no listed price)
   const est = deviceReady && issues.length ? getEstimate({ kind, brand: finalBrand, model: finalModel, issues }) : null
   const estLabel = estimateText(est)
@@ -225,47 +248,55 @@ export default function Booking() {
     return Object.keys(e).length === 0
   }
 
+  const [submitError, setSubmitError] = useState('')
+  const [uploadFailed, setUploadFailed] = useState(0)
   const submit = async () => {
-    // Someone may have taken this time since the list was shown: check again
-    const still = freeSlots({ orders: getOrders(), date: form.date, point }).find((x) => x.start === form.start)
-    if (!still) {
-      setForm((f) => ({ ...f, start: null }))
-      setErrors({ start: 'Sorry, that time has just been booked. Please choose another time.' })
-      go(2)
-      return
-    }
+    if (sending) return
     setSending(true)
-    const attachments = files.length ? await toStored(files) : []
-    const base = {
-      type: 'repair',
-      userEmail: session?.email || null,
-      customer: {
-        name: form.name.trim(),
-        phone: normaliseUkPhone(form.phone), // stored as +44… (E.164)
-        email: form.email.trim(),
-        address: form.address.trim(),
-        postcode: pcInfo?.status === 'ok' ? pcInfo.postcode : normalisePostcode(form.postcode),
-        district: pcInfo?.status === 'ok' ? pcInfo.district : '',
-      },
-      // postcodes.io could not be reached: check this address by hand
-      manualCheck: pcInfo?.status !== 'ok',
-      location: point, // map pin (or postcode centre) { lat, lon }
-      locationSource: spot ? locSource || 'pin' : 'postcode',
-      device: { kind, brand: finalBrand, model: finalModel },
-      issues: orderIssues,
-      issueNote: note.trim(),
-      slot: { date: form.date, start: toHHMM(still.start), end: toHHMM(still.end), travelMin: still.travel, time: `${timeLabel(still.start)} – ${timeLabel(still.end)}` },
-      notes: form.extra.trim(),
-      estimate: est ? { min: est.min, max: est.max } : null,
-      callOutFee: listedDistrict(form.postcode)?.fee || 0,
-    }
-    let order
+    setSubmitError('')
+    // The server sets the price estimate, the visit length and the status
+    let result
     try {
-      order = addOrder({ ...base, attachments })
-    } catch {
-      // Browser storage full: keep the booking, drop the photo previews
-      order = addOrder({ ...base, attachments: attachments.map(({ preview, ...a }) => a) })
+      result = await api('/orders/repairs', {
+        method: 'POST',
+        body: {
+          customer: {
+            name: form.name.trim(),
+            phone: normaliseUkPhone(form.phone), // stored as +44… (E.164)
+            email: form.email.trim(),
+            address: form.address.trim(),
+            postcode: pcInfo?.status === 'ok' ? pcInfo.postcode : normalisePostcode(form.postcode),
+          },
+          location: point, // map pin (or postcode centre) { lat, lon }
+          locationSource: spot ? locSource || 'pin' : 'postcode',
+          device: { kind, brand: finalBrand, model: finalModel },
+          issues: orderIssues,
+          issueNote: note.trim(),
+          notes: form.extra.trim(),
+          slot: { date: form.date, start: toHHMM(form.start) },
+        },
+      })
+    } catch (error) {
+      setSending(false)
+      if (error.status !== 409) return setSubmitError(error.message)
+      // Someone took this time since the list was shown
+      setForm((f) => ({ ...f, start: null }))
+      setReload((n) => n + 1)
+      setErrors({ start: error.message })
+      return go(2)
     }
+    const { order, uploadToken } = result
+    // Photos and videos are sent after the booking. If one fails, the booking is still made.
+    let failed = 0
+    for (const file of files) {
+      const data = new FormData()
+      data.append('file', file)
+      try {
+        await api(`/orders/${order.id}/attachments`, { method: 'POST', form: data, headers: { 'X-Upload-Token': uploadToken } })
+      } catch { failed += 1 }
+    }
+    rememberOrder(order.id, order.customer.phone)
+    setUploadFailed(failed)
     setSending(false)
     sessionStorage.removeItem('fp_booking_draft')
     setDone(order)
@@ -279,14 +310,13 @@ export default function Booking() {
         <h1 className="mt-6 text-[clamp(30px,4vw,44px)] font-extrabold leading-[1.1] tracking-[-0.03em]">Booking request sent</h1>
         <p className="mt-3 text-base text-muted">We will confirm your time and price shortly. Keep this reference to track your repair:</p>
         <p className="mx-auto mt-5 inline-block rounded-2xl border border-line bg-white px-6 py-3 text-2xl font-extrabold tracking-[0.04em]">{done.id}</p>
+        {uploadFailed > 0 && <p role="alert" className="mt-4 rounded-2xl bg-[#FFF4DB] px-4 py-3 text-sm text-[#7A5600]">Your booking is made, but {uploadFailed} photo or video file{uploadFailed > 1 ? 's' : ''} could not be sent. You can send photos in the messages on the tracking page, or on WhatsApp.</p>}
         {done.slot?.date && <p className="mt-4 text-[15px] font-semibold">{formatDate(done.slot.date, { year: true })}, {done.slot.time}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button to={`/track/${done.id}?p=${String(done.customer?.phone || '').replace(/\D/g, '').slice(-4)}`} variant="dark">Track your repair</Button>
-          {session && <Button to="/my-bookings" variant="secondary">See all my bookings</Button>}
           {done.slot?.date && <Button variant="secondary" onClick={() => downloadIcs(done)}>Add to calendar</Button>}
           <Button variant="secondary" href={`https://wa.me/?text=${encodeURIComponent(`My FixPoint repair is booked: ${done.id}${done.slot?.date ? `, ${formatDate(done.slot.date)} ${done.slot.time}` : ''}. Track it: ${window.location.origin}/track/${done.id}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</Button>
         </div>
-        {!session && <GuestAccount order={done} />}
         <Link to="/" className="mt-6 inline-block text-sm font-bold text-accent">Back to home</Link>
       </div>
     )
@@ -301,13 +331,12 @@ export default function Booking() {
   const DeviceIcon = kind === 'tablet' ? Tablet : Smartphone
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 pb-4 pt-10 md:pt-14">
-      <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Book a repair</p>
+    <div className="wrap pb-4 pt-10 md:pt-14">
       <h1 className="text-[clamp(32px,4.4vw,52px)] font-extrabold leading-[1.05] tracking-[-0.035em]">Tell us about your phone</h1>
 
       {/* Progress */}
       {/* Steps: each one sits over its own quarter of the progress bar, and turns blue when reached */}
-      <ol className="mt-6 grid grid-cols-4 gap-2 sm:gap-3" aria-label="Steps">
+      <ol className="mt-8 grid grid-cols-4 gap-2 sm:gap-3" aria-label="Steps">
         {STEPS.map((s, i) => {
           const reached = i <= step
           return (
@@ -330,16 +359,16 @@ export default function Booking() {
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         {/* Step content */}
-        <div className="overflow-hidden rounded-[28px] border border-line bg-white p-6 md:p-8">
+        <div className="overflow-hidden rounded-xl border border-line bg-white p-6 md:p-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} {...slide}>
               {step === 0 && (
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-[-0.02em]">Which device is it?</h2>
-                  <div className="mt-5 inline-flex rounded-full border border-line bg-page p-1" role="group" aria-label="Device type">
+                  <div className="mt-5 inline-flex rounded-lg border border-line bg-page p-1" role="group" aria-label="Device type">
                     {[['phone', 'Phone', Smartphone], ['tablet', 'Tablet', Tablet]].map(([k, label, Ic]) => (
                       <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setBrandName(''); setModel('') }}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold ${kind === k ? 'bg-ink text-white' : 'text-body'}`}>
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-5 text-sm font-bold ${kind === k ? 'bg-accent text-white' : 'text-body'}`}>
                         <Ic size={16} strokeWidth={2} aria-hidden="true" /> {label}
                       </button>
                     ))}
@@ -382,7 +411,7 @@ export default function Booking() {
                     onFiles={setFiles}
                     placeholder="e.g. The screen flickers since I dropped it last week, and it gets hot when charging"
                   />
-                  <h3 className="mt-7 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Extra services</h3>
+                  <h3 className="mt-7 text-lg font-bold">Extra services</h3>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     {EXTRA_TILES.map(tile)}
                   </div>
@@ -421,12 +450,12 @@ export default function Booking() {
                         }}
                       />
                       {errors.address && <p className="mt-1 text-xs font-semibold text-danger">{errors.address}</p>}
-                      <Suspense fallback={<div className="mt-3 h-[220px] animate-pulse rounded-[18px] bg-[#E9EDF2] sm:h-[260px]" />}>
+                      <Suspense fallback={<div className="mt-3 h-[220px] animate-pulse rounded-[10px] bg-[#EBE7DC] sm:h-[260px]" />}>
                         <LocationMap point={spot} outOfArea={outOfArea} className="mt-3 h-[220px] sm:h-[260px]" onMove={movePin} />
                       </Suspense>
                       {pinBusy && <p className="mt-1.5 text-xs font-semibold text-accent" role="status">Updating the address for the new pin…</p>}
                       {outOfArea ? (
-                        <div className="mt-2 rounded-[14px] border border-[#F4C7C3] bg-[#FDECEA] px-4 py-3 text-sm text-danger" role="alert">
+                        <div className="mt-2 rounded-lg border border-[#F4C7C3] bg-[#FDECEA] px-4 py-3 text-sm text-danger" role="alert">
                           <p className="font-extrabold">Sorry, we don’t cover this area yet</p>
                           <p className="mt-0.5 text-[13px] leading-relaxed text-body">We only repair phones in Manchester (inside the blue circle). If you are close by, <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className="font-bold text-accent underline">message us on WhatsApp</a> and we will see if we can help.</p>
                         </div>
@@ -453,7 +482,7 @@ export default function Booking() {
                             const on = form.date === e.date && form.start === e.start
                             return (
                               <button key={e.date} type="button" aria-pressed={on} onClick={() => setForm((f) => ({ ...f, date: e.date, start: e.start }))}
-                                className={`h-10 rounded-full border px-3.5 text-sm font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white hover:border-accent hover:text-accent'}`}>
+                                className={`h-10 rounded-lg border px-3.5 text-sm font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white hover:border-accent hover:text-accent'}`}>
                                 {formatDate(e.date)} · {e.label}
                               </button>
                             )
@@ -466,7 +495,7 @@ export default function Booking() {
                       {errors.date && <p className="mt-1 text-xs font-semibold text-danger">{errors.date}</p>}
                     </div>
                     <div className="sm:col-span-2">
-                      <TimeSlots slots={slots} value={form.start} onChange={(v) => setForm((f) => ({ ...f, start: v }))} hasPoint={!!point} hasDate={!!form.date} outOfArea={outOfArea} error={errors.start} />
+                      <TimeSlots slots={slots} loading={slotsLoading} loadError={timesReady ? dayTimes.error : ''} value={form.start} onChange={(v) => setForm((f) => ({ ...f, start: v }))} hasPoint={!!point} hasDate={!!form.date} outOfArea={outOfArea} error={errors.start} />
                     </div>
                     <Field className="sm:col-span-2" label="Access notes (optional)" value={form.extra} onChange={setF('extra')} placeholder="e.g. Flat 4, buzzer 12, park at the back" />
                   </div>
@@ -481,7 +510,7 @@ export default function Booking() {
               {step === 3 && (
                 <div>
                   <h2 className="text-2xl font-extrabold tracking-[-0.02em]">Check and send</h2>
-                  <dl className="mt-5 divide-y divide-line rounded-[20px] border border-line text-[15px]">
+                  <dl className="mt-5 divide-y divide-line rounded-[10px] border border-line text-[15px]">
                     {[
                       ['Device', `${finalBrand} ${finalModel}`],
                       ['Problem', issues.length ? issues.map(issueLabel).join(', ') : note.trim() ? 'Described in your own words' : 'Shown in your photos / video'],
@@ -499,8 +528,9 @@ export default function Booking() {
                   </dl>
                   <p className="mt-4 rounded-2xl bg-tint p-4 text-sm text-body">
                     {estLabel ? <><b>Estimated price: {estLabel}.</b> </> : <b>Your price: </b>}
-                    We confirm the exact price with you before any work starts, and you pay after the repair. See the full <Link to="/prices" className="font-bold text-accent underline">price list</Link>.
+                    We confirm the exact price with you before any work starts, and you pay after the repair. See the full <Link to="/prices#price-table" className="font-bold text-accent underline">price list</Link>.
                   </p>
+                  {submitError && <p role="alert" className="mt-4 rounded-2xl bg-[#FDECEA] px-4 py-3 text-sm font-semibold text-danger">{submitError}</p>}
                   <div className="mt-8 flex justify-between gap-3">
                     <Button variant="secondary" onClick={() => go(2)}><ArrowLeft size={16} strokeWidth={2} /> Back</Button>
                     <Button variant="dark" onClick={submit} disabled={sending} className="disabled:opacity-60">{sending ? 'Sending…' : 'Send booking request'}</Button>
@@ -512,8 +542,8 @@ export default function Booking() {
         </div>
 
         {/* Summary */}
-        <aside className="rounded-[28px] border border-line bg-white p-6 lg:sticky lg:top-24" aria-label="Your booking so far">
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Your phone</p>
+        <aside className="rounded-xl border border-line bg-white p-6 lg:sticky lg:top-24" aria-label="Your booking so far">
+          <p className="text-[15px] font-bold">Your phone</p>
           {deviceReady ? (
             <>
               <div className="mt-3 flex items-center gap-3.5">
@@ -533,12 +563,12 @@ export default function Booking() {
             <p className="mt-3 text-sm text-muted">Choose your device to see its details here.</p>
           )}
           <hr className="my-5 border-line" />
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Problem</p>
+          <p className="text-[15px] font-bold">Problem</p>
           {issues.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2">{issues.map((i) => <li key={i} className="rounded-full bg-[#F6F7F9] px-3 py-1.5 text-xs font-semibold">{issueLabel(i)}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-2">{issues.map((i) => <li key={i} className="rounded-lg bg-[#F2EFE6] px-3 py-1.5 text-xs font-semibold">{issueLabel(i)}</li>)}</ul>
           ) : <p className="mt-3 text-sm text-muted">{note.trim() ? 'Described in your own words.' : files.length ? 'Shown in your photos / video.' : 'Not chosen yet.'}</p>}
           <hr className="my-5 border-line" />
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Price</p>
+          <p className="text-[15px] font-bold">Price</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.02em]">{estLabel || 'Quoted for you'}</p>
           <p className="mt-1 text-sm text-muted">
             {est ? 'Estimate from our price list. ' : 'We price this one for you after a quick look. '}
@@ -553,12 +583,14 @@ export default function Booking() {
 
 
 // Arrival times the technician can still make on the chosen day
-function TimeSlots({ slots, value, onChange, hasPoint, hasDate, outOfArea, error }) {
+function TimeSlots({ slots, loading, loadError, value, onChange, hasPoint, hasDate, outOfArea, error }) {
   const travel = slots[0]?.travel
   let msg = null
   if (outOfArea) msg = 'Times are only shown for addresses in our service area.'
   else if (!hasPoint) msg = 'Choose your address above (or enter your postcode) to see the times we can reach you.'
   else if (!hasDate) msg = 'Pick a day to see the free arrival times.'
+  else if (loading) msg = 'Checking the free times…'
+  else if (loadError) msg = loadError
   else if (!slots.length) msg = 'No free times on this day. Please choose another day.'
   return (
     <div role="group" aria-labelledby="slot-label">
@@ -567,7 +599,7 @@ function TimeSlots({ slots, value, onChange, hasPoint, hasDate, outOfArea, error
         One technician, working {timeLabel(toMin(SCHEDULE.dayStart))} – {timeLabel(toMin(SCHEDULE.dayEnd))}. Each repair takes about {SCHEDULE.serviceMin} minutes{travel ? `, and it is about ${travel} min to reach you` : ''}.
       </p>
       {msg ? (
-        <p className={`mt-2.5 rounded-[14px] border border-dashed px-4 py-3.5 text-sm ${error ? 'border-danger text-danger' : 'border-field text-muted'}`}>{error && !outOfArea ? error : msg}</p>
+        <p className={`mt-2.5 rounded-lg border border-dashed px-4 py-3.5 text-sm ${error ? 'border-danger text-danger' : 'border-field text-muted'}`}>{error && !outOfArea ? error : msg}</p>
       ) : (
         <ul className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {slots.map((s) => {
@@ -578,7 +610,7 @@ function TimeSlots({ slots, value, onChange, hasPoint, hasDate, outOfArea, error
                   type="button"
                   aria-pressed={on}
                   onClick={() => onChange(s.start)}
-                  className={`flex h-12 w-full flex-col items-center justify-center rounded-[14px] border text-[15px] font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white text-ink hover:border-accent hover:text-accent'}`}
+                  className={`flex h-12 w-full flex-col items-center justify-center rounded-lg border text-[15px] font-bold transition-colors ${on ? 'border-accent bg-accent text-white' : 'border-field bg-white text-ink hover:border-accent hover:text-accent'}`}
                 >
                   {s.label}
                 </button>
@@ -594,41 +626,5 @@ function TimeSlots({ slots, value, onChange, hasPoint, hasDate, outOfArea, error
         </p>
       )}
     </div>
-  )
-}
-
-// After a guest booking: save their details as an account with just a password.
-// Their orders show in "My repairs" because they match the phone number.
-function GuestAccount({ order }) {
-  const [email, setEmail] = useState(order.customer?.email || '')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [made, setMade] = useState(false)
-
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Please enter your email.')
-    if (password.length < 8) return setError('Use at least 8 characters for your password.')
-    setBusy(true); setError('')
-    try {
-      await signUp({ name: order.customer?.name || '', email, phone: order.customer?.phone || '', password })
-      setMade(true)
-    } catch (err) { setError(err.message) }
-    setBusy(false)
-  }
-
-  if (made) return <p className="mx-auto mt-8 max-w-[440px] rounded-2xl bg-success-tint px-5 py-4 text-sm font-semibold text-success">Account created. Your repairs are in <Link to="/my-bookings" className="underline">My repairs</Link>.</p>
-  return (
-    <form onSubmit={submit} noValidate className="mx-auto mt-8 max-w-[440px] rounded-[22px] border border-line bg-white p-5 text-left">
-      <p className="font-extrabold">Save your details for next time?</p>
-      <p className="mt-1 text-sm text-muted">Just add a password. You can then see all your repairs in one place.</p>
-      <div className="mt-4 space-y-3">
-        {!order.customer?.email && <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />}
-        <Field label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-      </div>
-      {error && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{error}</p>}
-      <Button type="submit" variant="dark" disabled={busy} className="mt-4 w-full">{busy ? 'Saving…' : 'Create account'}</Button>
-    </form>
   )
 }

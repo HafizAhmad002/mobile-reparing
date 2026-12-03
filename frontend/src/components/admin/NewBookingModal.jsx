@@ -9,12 +9,12 @@ import { toast } from '../ui/Toast'
 import { brands } from '../../data/catalog'
 import { services } from '../../data/services'
 import { OTHER } from '../../data/content'
-import { addOrder, getOrders, notifyCustomer } from '../../lib/store'
+import { getOrders } from '../../lib/store'
+import { createBooking } from '../../lib/orders'
 import { lookupPostcode } from '../../lib/geo'
 import { serviceStatus } from '../../lib/areaCheck'
 import { freeSlots, isWorkDay, timeLabel, timeOffOn, toHHMM } from '../../lib/schedule'
-import { estimate as getEstimate } from '../../lib/pricing'
-import { PHONE_ERROR, POSTCODE_ERROR, isUkPostcode, lastBookableDay, normalisePostcode, normaliseUkPhone } from '../../lib/format'
+import { PHONE_ERROR, POSTCODE_ERROR, isUkPostcode, lastBookableDay, normaliseUkPhone } from '../../lib/format'
 
 const BRAND_OPTIONS = brands.map((b) => ({ value: b.name, label: b.name, group: b.kind === 'tablet' ? 'Tablets' : 'Phones' }))
 const ISSUE_OPTIONS = [...services.map((s) => ({ value: s.id, label: s.name })), { value: 'unsure', label: 'Not sure (free check)' }, { value: OTHER, label: 'Other problem' }]
@@ -29,6 +29,7 @@ export default function NewBookingModal({ open, onClose, preset }) {
   const [spot, setSpot] = useState(null)
   const [pc, setPc] = useState(null)
   const [errors, setErrors] = useState({})
+  const [saving, setSaving] = useState(false)
   const set = (patch) => setF((x) => ({ ...x, ...patch }))
   // Start each opening fresh (a free slot from the sidebar can preset the date)
   const [openedWith, setOpenedWith] = useState(null)
@@ -48,7 +49,7 @@ export default function NewBookingModal({ open, onClose, preset }) {
   const slots = useMemo(() => (point && !out && f.date ? freeSlots({ orders: getOrders(), date: f.date, point }) : []), [point, out, f.date])
   const chosen = slots.find((s) => s.start === f.start)
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault()
     const err = {}
     if (!f.name.trim()) err.name = 'Enter the customer’s name.'
@@ -56,28 +57,25 @@ export default function NewBookingModal({ open, onClose, preset }) {
     if (!isUkPostcode(f.postcode)) err.postcode = POSTCODE_ERROR
     else if (pc?.status === 'notfound') err.postcode = 'That postcode does not exist.'
     if (out) err.postcode = 'This address is outside your service area.'
+    if (!f.address.trim()) err.address = 'Enter the address to visit.'
     if (!f.brand || !f.model) err.device = 'Choose the phone.'
     if (!f.issue) err.issue = 'Choose the problem.'
     if (!f.date) err.date = 'Choose a day.'
     else if (!chosen) err.start = 'Choose a time.'
     setErrors(err)
-    if (Object.keys(err).length) return
-    const est = getEstimate({ kind: brandObj?.kind || 'phone', brand: f.brand, model: f.model, issues: [f.issue] })
-    const order = addOrder({
-      type: 'repair',
-      source: 'phone',
-      status: 'confirmed',
-      customer: { name: f.name.trim(), phone: normaliseUkPhone(f.phone), email: '', address: f.address.trim(), postcode: pc?.status === 'ok' ? pc.postcode : normalisePostcode(f.postcode), district: pc?.district || '' },
-      manualCheck: pc?.status !== 'ok',
+    if (Object.keys(err).length || saving) return
+    setSaving(true)
+    const result = await createBooking({
+      customer: { name: f.name.trim(), phone: normaliseUkPhone(f.phone), email: '', address: f.address.trim(), postcode: f.postcode.trim() },
       location: point,
       device: { kind: brandObj?.kind || 'phone', brand: f.brand, model: f.model },
       issues: [f.issue],
       issueNote: f.note.trim(),
-      slot: { date: f.date, start: toHHMM(chosen.start), end: toHHMM(chosen.end), travelMin: chosen.travel, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.end)}` },
-      estimate: est ? { min: est.min, max: est.max } : null,
-      history: [{ at: new Date().toISOString(), by: 'admin', what: 'Booked by phone / WhatsApp' }],
+      slot: { date: f.date, start: toHHMM(chosen.start) },
     })
-    notifyCustomer(order, 'status', 'Booking confirmed', `Your repair ${order.id} is booked for ${order.slot.time}.`)
+    setSaving(false)
+    if (!result.ok) return
+    const { order } = result
     toast(`Booked ${order.id} · ${timeLabel(chosen.start)}`)
     onClose()
   }
@@ -95,6 +93,7 @@ export default function NewBookingModal({ open, onClose, preset }) {
             onPick={(p) => { set({ address: p.address || f.address, postcode: p.postcode || f.postcode }); if (p.lat != null) setSpot({ lat: p.lat, lon: p.lon }) }} />
           <div><Field label="Postcode" value={f.postcode} onChange={(e) => set({ postcode: e.target.value })} />{err('postcode')}</div>
         </div>
+        {err('address')}
         {out && <p className="text-xs font-semibold text-danger">Sorry, this address is outside your service area.</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <Select label="Brand" placeholder="Brand" value={f.brand} onChange={(v) => set({ brand: v, model: '' })} options={BRAND_OPTIONS} />

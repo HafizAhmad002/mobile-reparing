@@ -1,0 +1,11 @@
+fastapi>=0.121
+uvicorn[standard]>=0.34
+pymongo>=4.13
+pydantic>=2.11
+pydantic-settings>=2.8
+email-validator>=2.2
+pyjwt>=2.10
+pwdlib[argon2]>=0.2.1
+python-multipart>=0.0.20
+httpx>=0.28
+tzdata>=2025.2

@@ -43,16 +43,16 @@ export default function Orders({ orders, onOpen }) {
   return (
     <div>
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-[24px] border border-line bg-white p-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-3 lg:flex-row lg:items-center">
         <div className="relative min-w-0 flex-1">
           <label htmlFor="orders-q" className="sr-only">Search orders</label>
           <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input id="orders-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reference, name, phone, postcode or phone model"
-            className="h-11 w-full rounded-full bg-[#F6F7F9] pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
+            className="h-11 w-full rounded-full bg-[#F2EFE6] pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
         </div>
-        <div className="inline-flex shrink-0 rounded-full bg-[#F6F7F9] p-1" role="group" aria-label="Order type">
+        <div className="inline-flex shrink-0 rounded-lg bg-[#F2EFE6] p-1" role="group" aria-label="Order type">
           {TYPES.map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)} className={`h-9 flex-1 rounded-full px-4 text-sm font-bold transition-colors ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>
+            <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)} className={`h-9 flex-1 rounded-lg px-4 text-sm font-bold transition-colors ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2 lg:flex">
@@ -64,10 +64,10 @@ export default function Orders({ orders, onOpen }) {
 
       {/* Phones */}
       <ul className="mt-3 space-y-3 md:hidden">
-        {list.length === 0 && <li className="rounded-[24px] border border-line bg-white px-4 py-10 text-center text-sm text-muted">No orders match.</li>}
+        {list.length === 0 && <li className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">No orders match.</li>}
         {list.slice(0, 150).map((o) => (
           <li key={o.id}>
-            <button type="button" onClick={() => onOpen(o.id)} className="w-full rounded-[22px] border border-line bg-white p-4 text-left transition-colors hover:border-accent">
+            <button type="button" onClick={() => onOpen(o.id)} className="w-full rounded-[10px] border border-line bg-white p-4 text-left transition-colors hover:border-accent">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-extrabold">{o.id}{o.demo && <DemoTag />}</p>
@@ -87,17 +87,17 @@ export default function Orders({ orders, onOpen }) {
       </ul>
 
       {/* Desktop table */}
-      <div className="relative mt-3 hidden overflow-x-auto rounded-[24px] border border-line bg-white md:block">
+      <div className="relative mt-3 hidden overflow-x-auto rounded-xl border border-line bg-white md:block">
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead>
-            <tr className="border-b border-line bg-[#FAFBFC] text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+            <tr className="border-b border-line bg-[#FBFAF6] text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
               {['Order', 'Customer', 'Phone & problem', 'Visit', 'Status', 'Price', ''].map((h) => <th key={h} scope="col" className="px-4 py-3">{h || <span className="sr-only">Open</span>}</th>)}
             </tr>
           </thead>
           <tbody>
             {list.length === 0 && <tr><td colSpan={7} className="px-4 py-12 text-center text-muted">No orders match.</td></tr>}
             {list.slice(0, 150).map((o) => (
-              <tr key={o.id} onClick={() => onOpen(o.id)} className="cursor-pointer border-b border-line align-top transition-colors last:border-0 hover:bg-[#F8F9FC]">
+              <tr key={o.id} onClick={() => onOpen(o.id)} className="cursor-pointer border-b border-line align-top transition-colors last:border-0 hover:bg-[#F9F7F2]">
                 <td className="px-4 py-3.5">
                   <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(o.id) }} className="font-extrabold hover:text-accent">{o.id}</button>{o.demo && <DemoTag />}
                   <p className="text-xs text-muted">{formatDate(o.createdAt)}</p>

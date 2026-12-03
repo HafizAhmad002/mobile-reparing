@@ -62,7 +62,7 @@ export default function Popover({ anchorRef, open, onClose, children, width = 'a
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           style={{ position: 'fixed', left: pos.left, top: pos.top, bottom: pos.bottom, width: pos.width, maxHeight: pos.maxHeight, transformOrigin: pos.up ? 'bottom' : 'top' }}
-          className={`z-[200] flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-[18px] border border-line bg-white p-1.5 text-ink shadow-[0_24px_60px_-18px_rgba(14,15,19,0.35)] ${className}`}
+          className={`z-[200] flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-[10px] border border-line bg-white p-1.5 text-ink shadow-[0_24px_60px_-18px_rgba(14,15,19,0.35)] ${className}`}
         >
           {children}
         </motion.div>

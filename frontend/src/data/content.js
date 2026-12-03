@@ -14,31 +14,16 @@ export const issues = [
   OTHER,
 ]
 
-export const trustItems = [
-  { icon: 'ShieldCheck', title: '[X]-day warranty', text: 'Parts and labour covered' },
-  { icon: 'Zap', title: 'Same-day repair', text: 'Most jobs done in one visit' },
-  { icon: 'Cpu', title: 'Quality parts', text: 'Sourced locally, tested before fitting' },
-  { icon: 'Wallet', title: 'Pay after repair', text: 'Price agreed with you first' },
-]
-
 export const steps = [
-  { n: '01', title: 'Find your phone & problem', text: 'Find your phone or tablet, then tell us what’s wrong. You can describe it in your own words.' },
-  { n: '02', title: 'Book a time that suits you', text: 'Pick a day and time window. We come to your home, office or café in Manchester.' },
-  { n: '03', title: 'We fix it in front of you', text: 'Your price is agreed before any work starts. You pay once the repair works.' },
+  { n: '01', title: 'Book your repair', text: 'Choose your device and repair, see the price and pick a time that suits you.' },
+  { n: '02', title: 'We fix it at your door', text: 'A technician comes to your home, office or café and repairs it in front of you.' },
+  { n: '03', title: 'Test it, then pay', text: 'Check everything works. You pay once you’re happy — and nothing if we can’t fix it.' },
 ]
-
-export const reviews = [0, 1, 2].map((i) => ({
-  id: i,
-  text: '[Customer Google review goes here. Connect your Google Business profile to show real reviews automatically.]',
-  name: '[Customer name]',
-  detail: '[Phone model] • [Repair]',
-  initial: ['A', 'B', 'C'][i],
-}))
 
 export const faqs = [
   {
     q: 'How long does a repair take?',
-    a: 'Most screen and battery repairs are finished in one visit, usually within [time]. If a job needs more time, we tell you before we start.',
+    a: 'Most screen and battery repairs are finished in one visit. If a job needs more time, we tell you before we start.',
   },
   {
     q: 'Do I pay before or after the repair?',
@@ -46,7 +31,7 @@ export const faqs = [
   },
   {
     q: 'Is there a warranty?',
-    a: 'Yes. Every repair comes with a [X]-day warranty covering the replacement part and the work.',
+    a: 'Yes. Every repair comes with a warranty covering the replacement part and the work.',
   },
   {
     q: 'Do you use original parts?',
@@ -72,9 +57,9 @@ export const faqs = [
 
 // What a problem not in the list can be — used by the "Other" option
 export const contactTopics = [
+  'A price for a repair',
   'Booking a repair',
-  'Price question',
-  'Existing repair',
+  'My existing repair',
   'Accessories order',
   'Warranty',
   OTHER,

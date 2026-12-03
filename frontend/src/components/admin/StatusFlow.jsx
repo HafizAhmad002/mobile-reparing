@@ -6,10 +6,10 @@ import Select from '../ui/Select'
 import Field from '../ui/Field'
 import DatePicker, { todayISO } from '../ui/DatePicker'
 import { toast } from '../ui/Toast'
-import { STATUSES, getOrders, updateOrder, useStored } from '../../lib/store'
+import { STATUSES, getOrders, updateOrder } from '../../lib/store'
 import { BUSINESS } from '../../data/business'
 import { SCHEDULE } from '../../data/schedule'
-import { CANCEL_REASONS, FLOW, MESSAGES, TECH_KEY, UNDO_MIN, canCancel, canUndo, changeStatus, distanceKm, etaMinutes, nextStatus, startSharing, undoStatus, whatsappLink } from '../../lib/orders'
+import { CANCEL_REASONS, FLOW, MESSAGES, UNDO_MIN, canCancel, canUndo, changeStatus, distanceKm, etaMinutes, nextStatus, startSharing, undoStatus, useTechLocations, whatsappLink } from '../../lib/orders'
 import { useSharingState } from '../../lib/liveLocation'
 import { freeSlots, isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../../lib/schedule'
 import { formatDate, formatDateTime, lastBookableDay, timeAgo } from '../../lib/format'
@@ -33,15 +33,17 @@ function ConfirmModal({ o, onClose }) {
     return list.sort((a, b) => a.start - b.start)
   }, [slots, o.slot, date])
   const chosen = options.find((s) => s.start === start)
+  const [busy, setBusy] = useState(false)
 
-  const save = () => {
-    if (!chosen) return
+  const save = async () => {
+    if (!chosen || busy) return
+    setBusy(true)
     const end = chosen.start + SCHEDULE.serviceMin
     const slot = { ...o.slot, date, start: toHHMM(chosen.start), end: toHHMM(end), travelMin: chosen.travel ?? o.slot?.travelMin, time: `${timeLabel(chosen.start)} – ${timeLabel(end)}` }
-    const r = changeStatus(o, 'confirmed', { slot })
-    if (!r.ok) return toast(r.error, { tone: 'error' })
+    const r = await changeStatus(o, 'confirmed', { slot })
+    if (!r.ok) return setBusy(false)
     const wa = whatsappLink(r.order, MESSAGES.confirmed(r.order))
-    toast('Confirmed. The customer has been told.', { action: wa ? { label: 'WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') } : undefined })
+    toast('Confirmed. Let the customer know on WhatsApp.', { action: wa ? { label: 'WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') } : undefined })
     onClose()
   }
   return (
@@ -59,10 +61,10 @@ function ConfirmModal({ o, onClose }) {
             </div>
           )}
         </div>
-        {chosen && <p className="rounded-2xl bg-[#F6F7F9] p-3.5 text-sm text-body">Message: “{MESSAGES.confirmed({ ...o, slot: { date, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.start + SCHEDULE.serviceMin)}` } })}”</p>}
+        {chosen && <p className="rounded-2xl bg-[#F2EFE6] p-3.5 text-sm text-body">Message: “{MESSAGES.confirmed({ ...o, slot: { date, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.start + SCHEDULE.serviceMin)}` } })}”</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={!chosen}><Check size={16} /> Confirm visit</Button>
+          <Button onClick={save} disabled={!chosen || busy}><Check size={16} /> Confirm visit</Button>
         </div>
       </div>
     </Modal>
@@ -74,10 +76,13 @@ function CompleteModal({ o, onClose }) {
   const [f, setF] = useState({ price: o.price ?? o.estimate?.max ?? '', parts: '', partsCost: '', payment: 'cash', warrantyMonths: BUSINESS.warrantyMonths || 3, notes: '' })
   const [error, setError] = useState('')
   const set = (patch) => setF((x) => ({ ...x, ...patch }))
-  const save = () => {
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    if (busy) return
     if (f.price === '' || Number(f.price) < 0) return setError('Enter the final price.')
-    const r = changeStatus(o, 'completed', { completion: f })
-    if (!r.ok) return setError(r.error)
+    setBusy(true)
+    const r = await changeStatus(o, 'completed', { completion: f })
+    if (!r.ok) { setBusy(false); return setError(r.error) }
     const wa = whatsappLink(r.order, MESSAGES.completed(r.order))
     toast(`Completed. Receipt ${r.order.receipt.number}`, { action: wa ? { label: 'WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') } : undefined })
     onClose()
@@ -96,7 +101,7 @@ function CompleteModal({ o, onClose }) {
         {error && <p className="text-sm font-semibold text-danger">{error}</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Not yet</Button>
-          <Button onClick={save}><Check size={16} /> Complete</Button>
+          <Button onClick={save} disabled={busy}><Check size={16} /> Complete</Button>
         </div>
       </div>
     </Modal>
@@ -108,10 +113,10 @@ function CancelModal({ o, onClose }) {
   const [reason, setReason] = useState('')
   const [other, setOther] = useState('')
   const final = reason === 'Other' ? other.trim() : reason
-  const save = () => {
-    const r = changeStatus(o, 'cancelled', { reason: final })
-    if (!r.ok) return toast(r.error, { tone: 'error' })
-    toast('Order cancelled. The customer has been told.', { tone: 'info' })
+  const save = async () => {
+    const r = await changeStatus(o, 'cancelled', { reason: final })
+    if (!r.ok) return
+    toast('Order cancelled. Please tell the customer by WhatsApp or phone.', { tone: 'info' })
     onClose()
   }
   return (
@@ -131,7 +136,7 @@ function CancelModal({ o, onClose }) {
 /* ------------------------------ on the way box ----------------------------- */
 function OnTheWay({ o }) {
   const sharing = useSharingState()
-  const locations = useStored(TECH_KEY, {})
+  const locations = useTechLocations()
   const tech = locations[o.id] || null
   const home = o.location
   const mine = sharing.orderId === o.id
@@ -141,23 +146,23 @@ function OnTheWay({ o }) {
   return (
     <div className="mt-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        {mine && sharing.status === 'on' && <span className="inline-flex items-center gap-2 rounded-full bg-success-tint px-3 py-1.5 text-xs font-bold text-success"><span className="size-2 animate-pulse rounded-full bg-success" />Sharing live location</span>}
-        {mine && sharing.status === 'starting' && <span className="rounded-full bg-[#F1F3F7] px-3 py-1.5 text-xs font-bold text-muted">Starting location…</span>}
-        {mine && ['denied', 'error'].includes(sharing.status) && <span className="rounded-full bg-[#FDECEA] px-3 py-1.5 text-xs font-bold text-danger">Live location off</span>}
-        {mine && <button type="button" onClick={sharing.stop} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:border-danger hover:text-danger"><Square size={11} fill="currentColor" /> Stop</button>}
-        {(!mine || ['denied', 'error'].includes(sharing.status)) && <button type="button" onClick={() => startSharing(o.id)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-bold text-white"><Radio size={12} /> {mine ? 'Share again' : 'Share my live location'}</button>}
+        {mine && sharing.status === 'on' && <span className="inline-flex items-center gap-2 rounded-lg bg-success-tint px-3 py-1.5 text-xs font-bold text-success"><span className="size-2 animate-pulse rounded-full bg-success" />Sharing live location</span>}
+        {mine && sharing.status === 'starting' && <span className="rounded-lg bg-[#EEEAE0] px-3 py-1.5 text-xs font-bold text-muted">Starting location…</span>}
+        {mine && ['denied', 'error'].includes(sharing.status) && <span className="rounded-lg bg-[#FDECEA] px-3 py-1.5 text-xs font-bold text-danger">Live location off</span>}
+        {mine && <button type="button" onClick={sharing.stop} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-bold hover:border-danger hover:text-danger"><Square size={11} fill="currentColor" /> Stop</button>}
+        {(!mine || ['denied', 'error'].includes(sharing.status)) && <button type="button" onClick={() => startSharing(o.id)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-bold text-white"><Radio size={12} /> {mine ? 'Share again' : 'Share my live location'}</button>}
       </div>
       {mine && sharing.message && <p className="text-xs text-danger">{sharing.message}</p>}
       {home ? (
-        <Suspense fallback={<div className="h-[220px] animate-pulse rounded-[18px] bg-[#E9EDF2]" />}>
+        <Suspense fallback={<div className="h-[220px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
           <TrackMap home={home} tech={tech} className="h-[220px]" label="Map of you and the customer" />
         </Suspense>
       ) : <p className="text-xs text-muted">This order has no map pin.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted">{dist != null ? <>About <b className="text-ink">{dist.toFixed(1)} km</b> away · approx. <b className="text-ink">{etaMinutes(tech, home)} min</b></> : 'Distance shows once your location is shared.'}{tech && <span className="block text-xs">Updated {timeAgo(tech.at)}</span>}</span>
         <span className="flex gap-2">
-          {nav && <a href={nav} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-bold text-white"><Navigation size={14} /> Navigate</a>}
-          {waze && <a href={waze} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-full border border-field px-4 text-sm font-bold hover:border-accent">Waze</a>}
+          {nav && <a href={nav} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-bold text-white"><Navigation size={14} /> Navigate</a>}
+          {waze && <a href={waze} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-lg border border-field px-4 text-sm font-bold hover:border-accent">Waze</a>}
         </span>
       </div>
     </div>
@@ -173,11 +178,16 @@ export default function StatusFlow({ o }) {
   const msg = MESSAGES[o.status] && o.status !== 'new' ? MESSAGES[o.status](o) : null
   const wa = msg ? whatsappLink(o, msg) : null
 
-  const advance = () => {
+  const [busy, setBusy] = useState(false)
+
+  const advance = async () => {
     if (next === 'confirmed') return setModal('confirm')
     if (next === 'completed') return setModal('complete')
-    const r = changeStatus(o, next)
-    if (!r.ok) return toast(r.error, { tone: 'error' })
+    if (busy) return
+    setBusy(true)
+    const r = await changeStatus(o, next)
+    setBusy(false)
+    if (!r.ok) return
     if (next === 'on-the-way') { if (o.location) startSharing(o.id); toast('On the way. The customer can now track you.') }
     if (next === 'repairing') toast('Repair started. Location sharing stopped.')
   }
@@ -201,14 +211,14 @@ export default function StatusFlow({ o }) {
 
       {/* Only the next step can be pressed */}
       {next && !cancelled && (
-        <button type="button" onClick={advance} className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-base font-extrabold text-white shadow-[0_12px_28px_-14px_rgba(30,79,216,0.8)] transition-colors hover:bg-accent-dark">
+        <button type="button" onClick={advance} disabled={busy} className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-base font-extrabold text-white shadow-[0_12px_28px_-14px_rgba(30,79,216,0.8)] transition-colors hover:bg-accent-dark">
           {NEXT_TEXT[next]}
         </button>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {canUndo(o) && <button type="button" onClick={() => { undoStatus(o); toast('Last step undone', { tone: 'info' }) }} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:border-ink"><Undo2 size={13} /> Undo last step</button>}
-        {canCancel(o.status) && <button type="button" onClick={() => setModal('cancel')} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-danger hover:bg-[#FDECEA]"><X size={13} /> Cancel order</button>}
-        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={13} /> Send update on WhatsApp</a>}
+        {canUndo(o) && <button type="button" onClick={async () => { if ((await undoStatus(o)).ok) toast('Last step undone', { tone: 'info' }) }} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-bold hover:border-ink"><Undo2 size={13} /> Undo last step</button>}
+        {canCancel(o.status) && <button type="button" onClick={() => setModal('cancel')} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-danger hover:bg-[#FDECEA]"><X size={13} /> Cancel order</button>}
+        {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-bold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={13} /> Send update on WhatsApp</a>}
       </div>
       {canUndo(o) && <p className="mt-1 text-[11px] text-muted">You can undo for {UNDO_MIN} minutes after a change.</p>}
 
@@ -222,7 +232,7 @@ export default function StatusFlow({ o }) {
           {BUSINESS.reviewLink && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <a href={whatsappLink(o, `Hi ${o.customer?.name?.split(' ')[0] || ''}, thanks for choosing FixPoint! Could you leave us a quick review? ${BUSINESS.reviewLink}`) || BUSINESS.reviewLink} target="_blank" rel="noreferrer"
-                onClick={() => updateOrder(o.id, { reviewRequestedAt: new Date().toISOString() })} className="inline-flex h-8 items-center rounded-full bg-white px-3 text-xs font-bold text-ink hover:text-accent">Request review</a>
+                onClick={() => updateOrder(o.id, { reviewRequestedAt: new Date().toISOString() })} className="inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-bold text-ink hover:text-accent">Request review</a>
               {o.reviewRequestedAt && <span className="text-xs text-muted">Requested {formatDate(o.reviewRequestedAt)}</span>}
             </div>
           )}

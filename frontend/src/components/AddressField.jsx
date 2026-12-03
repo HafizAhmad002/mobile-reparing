@@ -103,7 +103,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
           aria-activedescendant={active >= 0 ? `${uid}-o${active}` : undefined}
           aria-invalid={invalid || undefined}
           placeholder="Start typing your street or postcode"
-          className={`min-h-12 w-full rounded-[14px] border bg-white pl-11 pr-11 text-[15px] text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent ${invalid ? 'border-danger' : 'border-field'}`}
+          className={`min-h-12 w-full rounded-lg border bg-white pl-11 pr-11 text-[15px] text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent ${invalid ? 'border-danger' : 'border-field'}`}
         />
         {loading && <Loader2 size={18} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-hidden="true" />}
       </div>
@@ -121,9 +121,9 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
               onPointerMove={() => active !== i && setActive(i)}
               onPointerDown={(e) => e.preventDefault()} // keep focus in the input
               onClick={() => pick({ ...r, source: 'address' })}
-              className={`flex cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5 ${i === active ? 'bg-tint' : ''}`}
+              className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 ${i === active ? 'bg-tint' : ''}`}
             >
-              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-[#F1F3F7] text-muted"><MapPin size={15} strokeWidth={2} aria-hidden="true" /></span>
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-[#EEEAE0] text-muted"><MapPin size={15} strokeWidth={2} aria-hidden="true" /></span>
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold text-ink">{r.title}</span>
                 {r.subtitle && <span className="block truncate text-[13px] text-muted">{r.subtitle}</span>}

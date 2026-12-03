@@ -10,7 +10,7 @@ const makePin = (color) => L.divIcon({
   iconSize: [30, 30],
   iconAnchor: [15, 30],
 })
-const PIN_IN = makePin('#1e4fd8')
+const PIN_IN = makePin('#183f35')
 const PIN_OUT = makePin('#b42318')
 
 /*
@@ -41,7 +41,7 @@ export default function LocationMap({ point, onMove, outOfArea = false, readOnly
     }).addTo(m)
     m.attributionControl.setPrefix(false) // keep only the required OpenStreetMap credit
     circle.current = L.circle([SERVICE_AREA.lat, SERVICE_AREA.lon], {
-      radius: SERVICE_AREA.radiusKm * 1000, color: '#1e4fd8', weight: 2, opacity: 0.6, fillColor: '#1e4fd8', fillOpacity: 0.06, interactive: false,
+      radius: SERVICE_AREA.radiusKm * 1000, color: '#183f35', weight: 2, opacity: 0.6, fillColor: '#183f35', fillOpacity: 0.06, interactive: false,
     }).addTo(m)
     m.fitBounds(circle.current.getBounds(), { padding: [12, 12] })
     map.current = m
@@ -110,10 +110,10 @@ export default function LocationMap({ point, onMove, outOfArea = false, readOnly
   useEffect(() => { marker.current?.setIcon(outOfArea ? PIN_OUT : PIN_IN) }, [outOfArea])
 
   return (
-    <div className={`relative z-0 overflow-hidden rounded-[18px] border ${outOfArea ? 'border-danger' : 'border-line'} ${className}`}>
-      <div ref={box} className="size-full bg-[#E9EDF2]" role="region" aria-label={label} />
+    <div className={`relative z-0 overflow-hidden rounded-[10px] border ${outOfArea ? 'border-danger' : 'border-line'} ${className}`}>
+      <div ref={box} className="size-full bg-[#EBE7DC]" role="region" aria-label={label} />
       {outOfArea && (
-        <p className="pointer-events-none absolute left-1/2 top-3 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-full bg-danger px-4 py-2 text-[13px] font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(180,35,24,0.7)]">
+        <p className="pointer-events-none absolute left-1/2 top-3 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-lg bg-danger px-4 py-2 text-[13px] font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(180,35,24,0.7)]">
           Service out of area
         </p>
       )}

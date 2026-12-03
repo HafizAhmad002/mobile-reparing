@@ -1,23 +1,27 @@
 @import "tailwindcss";
 
-/* FixPoint design tokens (exposed as Tailwind utilities: bg-ink, text-body, border-line ...) */
+/* FixPoint design tokens (exposed as Tailwind utilities: bg-ink, text-body, border-line ...)
+   "Forest" theme: cream page, forest green actions, a warm orange for highlights. */
 @theme {
-  --color-ink: #0e0f13;
-  --color-body: #3f4452;
-  --color-muted: #5a5f6e;
-  --color-page: #f3f4f7;
-  --color-line: #e4e6ec;
-  --color-field: #d5d8e0;
-  --color-accent: #1e4fd8;
-  --color-accent-dark: #163ba6;
-  --color-tint: #eaf0ff;
-  --color-sky: #9db5ff;
+  --color-ink: #232723;
+  --color-body: #414941;
+  --color-muted: #565e56;
+  --color-page: #f5f2ea;
+  --color-band: #ece8dc;
+  --color-line: #e0dbcf;
+  --color-field: #d2cdbf;
+  --color-accent: #183f35;
+  --color-accent-dark: #12302a;
+  --color-tint: #dbe5da;
+  --color-sky: #a9c7b0;
+  --color-orange: #d77a45;
+  --color-orange-dark: #b0582a; /* white text on it is readable */
   --color-success: #0f7a4a;
-  --color-success-tint: #e6f6ee;
+  --color-success-tint: #e6f4ea;
   --color-whatsapp: #128c4a;
   --color-star: #e8a317;
   --color-danger: #b42318;
-  --color-photo: #dde1e8;
+  --color-photo: #e3e6dd;
 
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 }
@@ -30,4 +34,12 @@
   body {
     @apply font-sans bg-page text-ink antialiased;
   }
+}
+
+/* The page width used by the header, the home page and the footer */
+@utility wrap {
+  width: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  padding-inline: 24px;
 }

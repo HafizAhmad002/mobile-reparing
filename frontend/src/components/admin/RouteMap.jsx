@@ -13,11 +13,11 @@ export default function RouteMap({ start, stops, className = '' }) {
     m.attributionControl.setPrefix(false)
     const pts = [[start.lat, start.lon], ...stops.map((s) => [s.lat, s.lon])]
     L.marker(pts[0], { icon: numbered('S', '#0e0f13'), title: 'Start' }).addTo(m)
-    stops.forEach((s, i) => L.marker([s.lat, s.lon], { icon: numbered(i + 1, '#1e4fd8'), title: s.title }).addTo(m))
-    L.polyline(pts, { color: '#1e4fd8', weight: 3, opacity: 0.7, dashArray: '6 8' }).addTo(m)
+    stops.forEach((s, i) => L.marker([s.lat, s.lon], { icon: numbered(i + 1, '#183f35'), title: s.title }).addTo(m))
+    L.polyline(pts, { color: '#183f35', weight: 3, opacity: 0.7, dashArray: '6 8' }).addTo(m)
     m.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 14 })
     const ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(box.current)
     return () => { ro.disconnect(); m.remove() }
   }, [start, stops])
-  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[18px] border border-line bg-[#E9EDF2] ${className}`} role="region" aria-label="Map of today’s route" />
+  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[10px] border border-line bg-[#EBE7DC] ${className}`} role="region" aria-label="Map of today’s route" />
 }

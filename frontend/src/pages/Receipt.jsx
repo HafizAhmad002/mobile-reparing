@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Printer, Smartphone } from 'lucide-react'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { isAdminUnlocked, useOrders, useSession } from '../lib/store'
+import { isAdminUnlocked, useMyOrders } from '../lib/store'
+import { api } from '../lib/api'
 import { warrantyUntil } from '../lib/orders'
-import { deviceLabel, formatDate, formatUkPhone, samePhone } from '../lib/format'
+import { deviceLabel, formatDate, formatUkPhone } from '../lib/format'
 import { issueName } from '../components/admin/shared'
 import { SITE } from '../data/site'
 
@@ -17,25 +19,46 @@ const gbp = (n) => `£${Number(n).toFixed(2)}`
 export default function Receipt() {
   const { id } = useParams()
   const [params] = useSearchParams()
-  const session = useSession()
-  const o = useOrders().find((x) => x.id === id)
+  const mine = useMyOrders()
+  // Customers need the phone digits (from the link, or remembered here). The admin is logged in.
+  const linked = params.get('p')?.length === 4 ? params.get('p') : ''
+  const phone = linked || mine.find((x) => x.id === id)?.phone || ''
+  const [state, setState] = useState({ loading: true, order: null, error: '' })
+  useEffect(() => {
+    let live = true
+    const asCustomer = async () => (phone ? (await api(`/orders/${id}`, { phone })).order : null)
+    const load = async () => {
+      if (!isAdminUnlocked()) return asCustomer()
+      try {
+        return await api(`/admin/orders/${id}`, { admin: true })
+      } catch (error) {
+        if (!phone) throw error
+        return asCustomer()
+      }
+    }
+    load()
+      .then((order) => live && setState({ loading: false, order, error: '' }))
+      .catch((error) => live && setState({ loading: false, order: null, error: error.status === 404 ? '' : error.message }))
+    return () => { live = false }
+  }, [id, phone])
+  const o = state.order
   useDocumentTitle(`Receipt ${o?.receipt?.number || ''} — FixPoint`, 'Repair receipt')
-  const allowed = o && (isAdminUnlocked() || (session && (o.userEmail === session.email || samePhone(o.customer?.phone, session.phone))) || (params.get('p') && String(o.customer?.phone || '').replace(/\D/g, '').endsWith(params.get('p'))))
 
-  if (!o?.receipt || !allowed) {
-    return <div className="grid min-h-screen place-items-center bg-page p-6 text-center"><p className="max-w-[360px] text-muted">This receipt is not available. Log in to your account or open the link from your messages.</p></div>
+  if (!o?.receipt) {
+    const text = state.loading ? 'Loading…' : state.error || 'This receipt is not available. Open it from the Track page with your booking reference and phone digits.'
+    return <div className="grid min-h-screen place-items-center bg-page p-6 text-center"><p className="max-w-[360px] text-muted">{text}</p></div>
   }
   const r = o.receipt
   const until = warrantyUntil(o)
   return (
     <div className="min-h-screen bg-page px-4 py-8 print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-[720px] justify-end print:hidden">
-        <button type="button" onClick={() => window.print()} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-white"><Printer size={16} /> Print or save as PDF</button>
+        <button type="button" onClick={() => window.print()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-bold text-white"><Printer size={16} /> Print or save as PDF</button>
       </div>
-      <article className="mx-auto max-w-[720px] rounded-[24px] border border-line bg-white p-8 print:rounded-none print:border-0">
+      <article className="mx-auto max-w-[720px] rounded-xl border border-line bg-white p-8 print:rounded-none print:border-0">
         <header className="flex items-start justify-between gap-4 border-b border-line pb-6">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-[12px] bg-ink text-white"><Smartphone size={20} /></span>
+            <span className="grid size-11 place-items-center rounded-lg bg-accent text-white"><Smartphone size={20} /></span>
             <div><p className="text-xl font-extrabold">FixPoint</p><p className="text-xs text-muted">Doorstep phone repair · Manchester</p></div>
           </div>
           <div className="text-right text-sm"><p className="text-lg font-extrabold">Receipt</p><p className="font-bold">{r.number}</p><p className="text-muted">{formatDate(r.issuedAt, { year: true })}</p></div>
@@ -51,7 +74,7 @@ export default function Receipt() {
           </tbody>
           <tfoot><tr><td className="pt-4 text-base font-extrabold">Total</td><td className="pt-4 text-right text-base font-extrabold">{gbp(o.price)}</td></tr></tfoot>
         </table>
-        <section className="mt-6 grid gap-2 rounded-2xl bg-[#F6F7F9] p-4 text-sm sm:grid-cols-2">
+        <section className="mt-6 grid gap-2 rounded-2xl bg-[#F2EFE6] p-4 text-sm sm:grid-cols-2">
           <p><span className="text-muted">Payment:</span> <b>{PAY[r.payment] || r.payment}</b></p>
           <p><span className="text-muted">Warranty:</span> <b>{r.warrantyMonths} months{until ? `, until ${formatDate(until, { year: true })}` : ''}</b></p>
         </section>
