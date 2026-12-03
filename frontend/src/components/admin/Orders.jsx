@@ -48,9 +48,9 @@ export default function Orders({ orders, onOpen }) {
           <label htmlFor="orders-q" className="sr-only">Search orders</label>
           <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input id="orders-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reference, name, phone, postcode or phone model"
-            className="h-11 w-full rounded-full bg-[#F2EFE6] pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
+            className="h-11 w-full rounded-full bg-page pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
         </div>
-        <div className="inline-flex shrink-0 rounded-lg bg-[#F2EFE6] p-1" role="group" aria-label="Order type">
+        <div className="inline-flex shrink-0 rounded-lg bg-page p-1" role="group" aria-label="Order type">
           {TYPES.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)} className={`h-9 flex-1 rounded-lg px-4 text-sm font-bold transition-colors ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>
           ))}

@@ -68,7 +68,7 @@ export default function Prices() {
           <h2 className={H2}>Our Repair Prices</h2>
           <Button to="/services">View Repair Services <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Prices include the part, fitting and the visit. Your exact price is confirmed for your model before any work starts.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Choose your device to see its price. Prices include the part, fitting and the visit, and are confirmed before any work starts.</p>
         <div className="mt-6"><PriceTable /></div>
         <div className="mt-5"><PricingWorks /></div>
       </div>

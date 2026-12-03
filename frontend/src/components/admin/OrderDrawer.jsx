@@ -121,7 +121,7 @@ export default function OrderDrawer({ order: o, onClose, onViewDay }) {
                 <h2 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-[-0.02em]">{o.id}{o.demo && <DemoTag />}</h2>
                 <div className="mt-2"><StatusBadge status={o.status} /></div>
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-[#EEEAE0] hover:text-ink"><X size={20} strokeWidth={2} /></button>
+              <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-band hover:text-ink"><X size={20} strokeWidth={2} /></button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -167,7 +167,7 @@ export default function OrderDrawer({ order: o, onClose, onViewDay }) {
                   <Row label="Address">{[o.customer?.address, o.customer?.postcode].filter(Boolean).join(', ') || '—'}</Row>
                 </dl>
                 {o.location ? (
-                  <Suspense fallback={<div className="mt-3 h-[200px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
+                  <Suspense fallback={<div className="mt-3 h-[200px] animate-pulse rounded-[10px] bg-band" />}>
                     <LocationMap point={o.location} readOnly label={`Map of ${o.customer?.name || 'the customer'}'s address`} className="mt-3 h-[200px]" />
                   </Suspense>
                 ) : <p className="mt-2 text-xs text-muted">No map pin for this order.</p>}
@@ -188,9 +188,9 @@ export default function OrderDrawer({ order: o, onClose, onViewDay }) {
                     {o.warrantyOf && <p className="mb-2 rounded-2xl bg-[#FFF4DB] px-4 py-2.5 text-sm text-[#7A5600]"><b>Warranty claim</b> for {o.warrantyOf}. No charge if the fault is covered.</p>}
                 <p className="text-base font-extrabold">{deviceLabel(o.device?.brand, o.device?.model)}</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {(o.issues || []).map((i) => <li key={i} className="rounded-lg bg-[#F2EFE6] px-3 py-1 text-xs font-semibold">{issueName(i)}</li>)}
+                    {(o.issues || []).map((i) => <li key={i} className="rounded-lg bg-page px-3 py-1 text-xs font-semibold">{issueName(i)}</li>)}
                   </ul>
-                  {o.issueNote && <blockquote className="mt-3 rounded-2xl bg-[#F2EFE6] px-4 py-3 text-sm leading-relaxed">“{o.issueNote}”</blockquote>}
+                  {o.issueNote && <blockquote className="mt-3 rounded-2xl bg-page px-4 py-3 text-sm leading-relaxed">“{o.issueNote}”</blockquote>}
                   {o.notes && <p className="mt-2 text-sm text-muted">Access notes: <span className="text-ink">{o.notes}</span></p>}
                   {o.attachments?.length > 0 && (
                     <>

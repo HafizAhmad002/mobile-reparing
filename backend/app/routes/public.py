@@ -43,9 +43,7 @@ async def estimate(data: schemas.Estimate):
     result = rules.estimate(prices, data.device.to_doc(), data.issues)
     if not result:
         return {"min": None, "max": None, "text": None}
-    low, high = result["min"], result["max"]
-    text = "FREE" if high == 0 else f"£{low:g}" if low == high else f"£{low:g} – £{high:g}"
-    return {**result, "text": text}
+    return {**result, "text": rules.estimate_text(result)}
 
 
 @router.post("/area-check")

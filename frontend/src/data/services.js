@@ -1,7 +1,11 @@
+import { lowestPhonePrice, money } from './prices'
+
 // The 8 repair services. `image` is a photo for the Services page (public/images/services). `icon` is a lucide-react icon name (see components/ui/Icon.jsx).
-// `price` is the lowest price on the client's list (data/prices.js has the full list).
+// `price` ("From £…") is the lowest phone price on the client's list, so it follows data/prices.js.
 // Speaker & mic has no listed price: the check is free and the repair is quoted.
 // Parts are replacement parts sourced locally (not original).
+
+const from = (issue) => money(lowestPhonePrice(issue) ?? 0)
 
 export const services = [
   {
@@ -11,7 +15,7 @@ export const services = [
     long: 'We replace cracked, flickering or unresponsive screens at your door and test the touch before we leave.',
     tags: ['Cracked screen', 'Touch issues', 'Display'],
     priceLabel: 'From',
-    price: '£25',
+    get price() { return from('screen') },
     icon: 'Smartphone',
     image: '/images/services/screen.webp',
   },
@@ -22,7 +26,7 @@ export const services = [
     long: 'A fresh battery brings back a full day of use. Swollen or fast-draining batteries are swapped on the spot.',
     tags: ['Battery drain', 'Swelling', 'Shutdowns'],
     priceLabel: 'From',
-    price: '£22',
+    get price() { return from('battery') },
     icon: 'BatteryCharging',
     image: '/images/services/battery.webp',
   },
@@ -33,7 +37,7 @@ export const services = [
     long: 'We clean or replace the charging port so your phone charges reliably again.',
     tags: ['Not charging', 'Loose cable', 'Slow charging'],
     priceLabel: 'From',
-    price: '£25',
+    get price() { return from('charging-port') },
     icon: 'PlugZap',
     image: '/images/services/charging-port.webp',
   },
@@ -44,7 +48,7 @@ export const services = [
     long: 'Front or rear camera faults fixed, including cracked lenses and focus problems.',
     tags: ['Blurry photos', 'Cracked lens', 'Black screen'],
     priceLabel: 'From',
-    price: '£30',
+    get price() { return from('camera') },
     icon: 'Camera',
     image: '/images/services/camera.webp',
   },
@@ -55,7 +59,7 @@ export const services = [
     long: 'Cracked back glass replaced so your phone looks tidy and the back is safe to hold again.',
     tags: ['Cracked back', 'Chipped glass'],
     priceLabel: 'From',
-    price: '£20',
+    get price() { return from('back-glass') },
     icon: 'Layers',
     image: '/images/services/back-glass.webp',
   },

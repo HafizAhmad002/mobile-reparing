@@ -93,7 +93,7 @@ export default function Reports({ orders }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Revenue" action={<div className="inline-flex rounded-lg bg-[#EEEAE0] p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-lg px-3 text-xs font-bold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
+        <Card title="Revenue" action={<div className="inline-flex rounded-lg bg-band p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-lg px-3 text-xs font-bold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
           <Bars rows={r.byPeriod} format={money} />
         </Card>
         <Card title="Jobs by problem"><Bars rows={r.byProblem} /></Card>

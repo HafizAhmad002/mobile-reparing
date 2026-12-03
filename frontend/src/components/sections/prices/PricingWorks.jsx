@@ -23,7 +23,7 @@ export default function PricingWorks() {
         <p className="mt-3 text-sm text-body">We believe in honest pricing. Here’s how it works:</p>
       </div>
       <ul className="grid gap-4 md:grid-cols-3">
-        <Card Icon={Scale} title="Ranges reflect the part">Newer models and higher-grade parts are at the top of the range. We tell you which before you agree.</Card>
+        <Card Icon={Scale} title="Priced for your device">Phones are priced model by model. Tablet prices are estimates, and we give you the exact figure before you agree.</Card>
         <Card Icon={Check} title="The visit is included">
           No call-out fee inside our {extraFee ? 'main area' : 'areas'}.<br />
           <Link to="/areas" className="font-bold text-accent underline underline-offset-4">Check your area.</Link>

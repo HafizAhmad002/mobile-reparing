@@ -99,6 +99,7 @@ export function deviceLabel(brand, model) {
   const m = String(model || '').trim()
   if (!b) return m
   if (!m) return b
+  if (/^other /i.test(b)) return m // "Other Android tablets" is a group, not a make
   const lower = m.toLowerCase()
   const lastWord = b.split(/\s+/).pop().toLowerCase()
   if (lower.startsWith(b.toLowerCase()) || lower.startsWith(`${lastWord} `) || lower === lastWord) return m
@@ -114,7 +115,8 @@ export function orderPriceLabel(o) {
   const e = o?.estimate
   if (!e) return '—'
   if (!e.max) return 'Free check'
-  return e.min === e.max ? `est. ${gbp(e.min)}` : `est. ${gbp(e.min)}–${gbp(e.max)}`
+  const more = e.plus ? '+' : ''
+  return e.min === e.max ? `est. ${gbp(e.min)}${more}` : `est. ${gbp(e.min)}–${gbp(e.max)}${more}`
 }
 
 // "just now", "2 min ago", "3 h ago", "yesterday", else the date

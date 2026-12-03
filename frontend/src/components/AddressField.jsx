@@ -123,7 +123,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
               onClick={() => pick({ ...r, source: 'address' })}
               className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 ${i === active ? 'bg-tint' : ''}`}
             >
-              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-[#EEEAE0] text-muted"><MapPin size={15} strokeWidth={2} aria-hidden="true" /></span>
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-band text-muted"><MapPin size={15} strokeWidth={2} aria-hidden="true" /></span>
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold text-ink">{r.title}</span>
                 {r.subtitle && <span className="block truncate text-[13px] text-muted">{r.subtitle}</span>}

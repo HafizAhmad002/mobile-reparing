@@ -11,7 +11,7 @@ const repair = (key, issue, Icon, name, more) => {
     issue,
     Icon,
     name,
-    price: service.priceLabel === 'From' ? `From ${service.price}` : 'Free check',
+    get price() { return service.priceLabel === 'From' ? `From ${service.price}` : 'Free check' },
     image: key === 'microphone' ? null : service.image,
     ...more,
   }

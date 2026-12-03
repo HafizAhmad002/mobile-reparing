@@ -27,7 +27,7 @@ const COLUMNS = [
   },
 ]
 
-const soft = 'text-[#D8E5D8]'
+const soft = 'text-tint'
 
 export default function Footer() {
   useSettings() // phone, email and hours come from Admin → Settings
@@ -68,7 +68,7 @@ export default function Footer() {
         <div>
           <h3 className="mb-3 text-sm font-bold">Contact</h3>
           <ul className={`space-y-2.5 text-sm ${soft}`}>
-            <li>Manchester, UK — doorstep service</li>
+            <li><a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-block max-w-[240px] leading-relaxed hover:text-white hover:underline">{SITE.address}</a></li>
             <li><a href={SITE.phoneLink} className="break-words hover:text-white">{SITE.phone}</a></li>
             <li><a href={SITE.emailLink} className="break-all hover:text-white">{SITE.email}</a></li>
             <li>{SITE.hours}</li>

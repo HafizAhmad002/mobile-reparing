@@ -52,7 +52,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         {/* Day plan */}
         <Card title={formatDate(date, { year: true })} className="order-2 lg:order-1">
-          {!open && <p className="mb-4 rounded-2xl bg-[#F2EFE6] px-4 py-3 text-sm text-body">{off ? <><b>Time off: {off.reason || 'blocked'}.</b> Customers can’t book this day.</> : <><b>Closed.</b> This is not a working day, so customers can’t book it. Change working days in Settings.</>}</p>}
+          {!open && <p className="mb-4 rounded-2xl bg-page px-4 py-3 text-sm text-body">{off ? <><b>Time off: {off.reason || 'blocked'}.</b> Customers can’t book this day.</> : <><b>Closed.</b> This is not a working day, so customers can’t book it. Change working days in Settings.</>}</p>}
           {plan.clash && (
             <p className="mb-4 flex items-start gap-2 rounded-2xl bg-[#FDECEA] px-4 py-3 text-sm text-danger" role="alert">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> Two visits are too close: there isn’t enough time to drive between them. Call one customer to move the time.
@@ -93,7 +93,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
               return (
                 <li key={`${s.kind}-${i}`} className="relative flex items-center gap-4 pb-4">
                   {line}
-                  <span className={`relative z-[1] grid size-10 shrink-0 place-items-center rounded-full ${s.late ? 'bg-[#FDECEA] text-danger' : s.kind === 'free' ? 'bg-success-tint text-success' : 'bg-[#EEEAE0] text-muted'}`}><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
+                  <span className={`relative z-[1] grid size-10 shrink-0 place-items-center rounded-full ${s.late ? 'bg-[#FDECEA] text-danger' : s.kind === 'free' ? 'bg-success-tint text-success' : 'bg-band text-muted'}`}><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
                   <p className={`text-sm ${s.late ? 'font-bold text-danger' : s.kind === 'free' ? 'font-semibold text-success' : 'text-muted'}`}>{text}{s.late ? ' (not enough time!)' : ''}</p>
                 </li>
               )
@@ -132,7 +132,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
                 ['Repairing', dur(plan.workMin), Clock],
                 ['Free time', open ? dur(plan.freeMin) : '—', Coffee],
               ].map(([label, value, Icon]) => (
-                <div key={label} className="rounded-2xl bg-[#F2EFE6] p-3.5">
+                <div key={label} className="rounded-2xl bg-page p-3.5">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-muted"><Icon size={13} aria-hidden="true" />{label}</dt>
                   <dd className="mt-1 text-lg font-extrabold">{value}</dd>
                 </div>

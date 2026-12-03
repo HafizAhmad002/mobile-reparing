@@ -69,7 +69,7 @@ export default function Modal({ open, onClose, title, text, children, width = 64
                 <h2 id={`${uid}-title`} className="text-2xl font-extrabold tracking-[-0.02em]">{title}</h2>
                 {text && <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{text}</p>}
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-[#EEEAE0] hover:text-ink">
+              <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-band hover:text-ink">
                 <X size={20} strokeWidth={2} />
               </button>
             </div>

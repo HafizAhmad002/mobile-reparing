@@ -170,7 +170,7 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
       <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
         <Card title="Today’s route" action={routeUrl && <a href={routeUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-accent hover:underline">Open full route in Google Maps</a>}>
           {stops.length === 0 ? <p className="rounded-2xl border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits left to drive to today.</p> : (
-            <Suspense fallback={<div className="h-[260px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
+            <Suspense fallback={<div className="h-[260px] animate-pulse rounded-[10px] bg-band" />}>
               <RouteMap start={SCHEDULE.BASE} stops={stops} className="h-[260px]" />
             </Suspense>
           )}
@@ -225,8 +225,8 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Repairs vs accessories">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#F2EFE6] p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
-            <div className="rounded-2xl bg-[#F2EFE6] p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
+            <div className="rounded-2xl bg-page p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
+            <div className="rounded-2xl bg-page p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
           </div>
           <p className="mt-4 text-sm text-muted">Accessory sales: <b className="text-ink">{money(s.accessoryRevenue)}</b></p>
         </Card>

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, Check, Mail, MessageCircle, Phone, X } from 'lucide-react'
+import { Camera, Check, Mail, MapPin, MessageCircle, Phone, X } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
 import Select from '../components/ui/Select'
@@ -14,6 +14,7 @@ import { addFiles, sizeText } from '../lib/attachments'
 import { addMessage } from '../lib/store'
 import { useSettings } from '../lib/settings'
 import { normaliseUkPhone } from '../lib/format'
+import { H1 } from '../components/sections/home/HomeHeading'
 
 const EMPTY = { name: '', contact: '', topic: contactTopics[0], otherTopic: '', phoneModel: '', message: '' }
 
@@ -62,7 +63,7 @@ function TrackBox() {
       <label htmlFor="contact-ref" className="mt-4 block text-sm text-muted">Booking reference (shown after you book)</label>
       <div className="mt-2 flex gap-2">
         <input id="contact-ref" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" maxLength={12}
-          className="h-12 min-w-0 flex-1 rounded-lg border border-field bg-white px-4 font-mono text-[15px] uppercase outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" />
+          className="h-12 min-w-0 flex-1 rounded-lg border border-field bg-white px-4 text-[15px] uppercase outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" />
         <Button type="submit">Track</Button>
       </div>
     </form>
@@ -154,9 +155,9 @@ export default function Contact() {
 
   return (
     <div className="wrap pt-10 lg:pt-[60px]">
-      <h1 className="text-[clamp(36px,4.6vw,58px)] font-extrabold leading-[1.06] tracking-[-0.035em]">Talk to a real person</h1>
+      <h1 className={H1}>Talk to a real person</h1>
       <p className="mt-4 max-w-[620px] text-[17px] leading-relaxed text-muted sm:text-lg">
-        No shop to visit — we come to you. WhatsApp is fastest; we reply during opening hours.
+        We come to you. WhatsApp is fastest; we reply during opening hours.
       </p>
 
       <div className="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
@@ -169,6 +170,9 @@ export default function Contact() {
               <a href={SITE.phoneLink} className="inline-flex min-h-11 shrink-0 items-center font-bold text-accent underline underline-offset-4">Call now</a>
             </Way>
             <Way Icon={Mail} title="Email" text={<a href={SITE.emailLink} className="hover:text-accent">{SITE.email}</a>} />
+            <Way Icon={MapPin} title="Address" text={SITE.address}>
+              <a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center font-bold text-accent underline underline-offset-4">Directions</a>
+            </Way>
           </ul>
 
           <h2 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">Opening hours</h2>
@@ -179,7 +183,7 @@ export default function Contact() {
               {weekRows().map((r) => (
                 <div key={r.days} className="flex justify-between gap-4 text-[15px]">
                   <dt>{r.days}</dt>
-                  <dd className="whitespace-nowrap font-mono">{r.time}</dd>
+                  <dd className="whitespace-nowrap tabular-nums">{r.time}</dd>
                 </div>
               ))}
             </dl>

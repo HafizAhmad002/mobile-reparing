@@ -15,6 +15,7 @@ import { FLOW, answerQuote, customerCanChange, distanceKm, etaMinutes, warrantyU
 import { deviceLabel, formatDate, formatDateTime, orderPriceLabel, timeAgo } from '../lib/format'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
+import { H1 } from '../components/sections/home/HomeHeading'
 
 const TrackMap = lazy(() => import('../components/TrackMap'))
 const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
@@ -63,7 +64,7 @@ function LiveMap({ o, tech }) {
         {tech && o.location ? <>About <b className="text-ink">{etaMinutes(tech, o.location)} min</b> away (approx., {distanceKm(tech, o.location).toFixed(1)} km). {stale ? `Last updated ${timeAgo(tech.at)}.` : `Updated ${timeAgo(tech.at)}.`}</> : 'The live location will show here in a moment.'}
       </p>
       {o.location && (
-        <Suspense fallback={<div className="mt-4 h-[280px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
+        <Suspense fallback={<div className="mt-4 h-[280px] animate-pulse rounded-[10px] bg-band" />}>
           <TrackMap home={o.location} tech={tech} className="mt-4 h-[280px] sm:h-[340px]" />
         </Suspense>
       )}
@@ -241,14 +242,14 @@ export default function Track() {
   const problem = error || loadError?.message
 
   return (
-    <div className="mx-auto max-w-[900px] px-6 py-12 md:py-16">
-      <h1 className="text-[clamp(34px,4.6vw,54px)] font-extrabold leading-[1.05] tracking-[-0.035em]">Where is my repair?</h1>
+    <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 md:pb-16 lg:pt-[60px]">
+      <h1 className={`${H1} ${order ? '' : 'text-center'}`}>Where is my repair?</h1>
       {loading && <p className="mt-8 text-muted" role="status">Loading your order…</p>}
       {!order && !loading && (
         <>
           {list.length > 0 && <MyOrders list={list} />}
           {failed && <p role="alert" className="mt-4 text-sm font-semibold text-danger">We couldn’t load your orders just now. Please try again in a moment.</p>}
-          <p className="mt-4 text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD) and the last 4 digits of the phone number you booked with. No account needed.</p>
+          <p className="mx-auto mt-4 max-w-[560px] text-center text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD) and the last 4 digits of the phone number you booked with. No account needed.</p>
           <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-6 sm:grid-cols-[1fr_180px_auto] sm:items-end">
             <Field label="Booking reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" />
             <Field label="Last 4 digits of phone" inputMode="numeric" maxLength={4} value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="0123" />

@@ -59,7 +59,7 @@ export default function Receipt() {
         <header className="flex items-start justify-between gap-4 border-b border-line pb-6">
           <div className="flex items-center gap-3">
             <span className="grid size-11 place-items-center rounded-lg bg-accent text-white"><Smartphone size={20} /></span>
-            <div><p className="text-xl font-extrabold">FixPoint</p><p className="text-xs text-muted">Doorstep phone repair · Manchester</p></div>
+            <div><p className="text-xl font-extrabold">FixPoint</p><p className="text-xs text-muted">Doorstep phone repair · Manchester</p><p className="text-xs text-muted">{SITE.address}</p></div>
           </div>
           <div className="text-right text-sm"><p className="text-lg font-extrabold">Receipt</p><p className="font-bold">{r.number}</p><p className="text-muted">{formatDate(r.issuedAt, { year: true })}</p></div>
         </header>
@@ -74,7 +74,7 @@ export default function Receipt() {
           </tbody>
           <tfoot><tr><td className="pt-4 text-base font-extrabold">Total</td><td className="pt-4 text-right text-base font-extrabold">{gbp(o.price)}</td></tr></tfoot>
         </table>
-        <section className="mt-6 grid gap-2 rounded-2xl bg-[#F2EFE6] p-4 text-sm sm:grid-cols-2">
+        <section className="mt-6 grid gap-2 rounded-2xl bg-page p-4 text-sm sm:grid-cols-2">
           <p><span className="text-muted">Payment:</span> <b>{PAY[r.payment] || r.payment}</b></p>
           <p><span className="text-muted">Warranty:</span> <b>{r.warrantyMonths} months{until ? `, until ${formatDate(until, { year: true })}` : ''}</b></p>
         </section>

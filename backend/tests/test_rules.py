@@ -42,10 +42,14 @@ def test_service_area():
 
 def test_estimates():
     iphone = rules.estimate(PRICE_GROUPS, device("Apple", "iPhone 13"), ["screen"])
-    assert iphone == {"min": 75, "max": 95}
+    assert iphone == {"min": 55, "max": 55}
     samsung = rules.estimate(PRICE_GROUPS, device("Samsung", "Galaxy S22"), ["screen", "battery"])
-    assert samsung == {"min": 82, "max": 175}
-    assert rules.estimate(PRICE_GROUPS, device("Apple", "iPad", "tablet"), ["screen"]) is None
+    assert samsung == {"min": 189, "max": 189}
+    pence = rules.estimate(PRICE_GROUPS, device("Apple", "iPhone 11"), ["screen", "battery"])
+    assert rules.estimate_text(pence) == "£74.99"
+    tablet = rules.estimate(PRICE_GROUPS, device("Apple", "iPad", "tablet"), ["screen"])
+    assert tablet == {"min": 55, "max": 280, "plus": True}
+    assert rules.estimate(PRICE_GROUPS, device("Apple", "iPad", "tablet"), ["speaker-mic"]) is None
 
 
 def slots(visits=(), now=EARLIER, **changes):

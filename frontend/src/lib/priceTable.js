@@ -1,86 +1,137 @@
-// Turns the price list (data/prices.js, editable in Admin → Settings) into the rows of the
-// Prices page table: { id, repair, model, price, free, category, issue }
+// The rows of the Prices page, from the price list (data/prices.js):
+// { id, repair, model, price, free, quote, category, issue }
 import { phoneBrands, tabletBrands } from '../data/catalog'
-import { androidRows, extraRows, iphoneRows, priceText } from '../data/prices'
+import { androidRows, extraRows, hasPrice, iphoneRows, phoneRows, priceText, tabletRows } from '../data/prices'
+import { findRow } from './pricing'
 
 export const CATEGORIES = [
   { id: 'all', label: 'All repairs' },
   { id: 'screen', label: 'Screen', repair: 'Screen replacement' },
   { id: 'battery', label: 'Battery', repair: 'Battery replacement' },
   { id: 'charging-port', label: 'Charging', repair: 'Charging port repair' },
-  { id: 'camera', label: 'Camera', repair: 'Camera repair' },
   { id: 'back-glass', label: 'Back glass', repair: 'Back glass replacement' },
-  { id: 'water-damage', label: 'Water damage', repair: 'Water damage diagnosis' },
+  { id: 'camera', label: 'Camera', repair: 'Camera repair' },
+  { id: 'water-damage', label: 'Water damage', repair: 'Water damage check' },
+  { id: 'speaker-mic', label: 'Speaker & mic', repair: 'Speaker & microphone repair' },
+  { id: 'software-data', label: 'Software', repair: 'Software & data' },
   { id: 'other', label: 'Other' },
 ]
 const MAIN = CATEGORIES.filter((c) => c.repair)
+const categoryOf = (issue) => (MAIN.some((c) => c.id === issue) ? issue : 'other')
 
+export const QUOTE = 'We’ll quote it'
 const lower = (s) => String(s || '').toLowerCase()
-const capital = (s) => (/^i[A-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1)) // not "IPhone"
-const money = (row) => (row.free ? 'Free' : priceText(row))
-
-// "Screen replacement — iPhone 8 / 8 Plus / X" -> repair + model
-function fromList(row, group) {
-  const [head, tail] = row.label.split(' — ')
-  const repair = head === 'Screen' ? 'Screen replacement' : head
-  let model = row.free || !row.issue ? 'All models' : `All ${group} models`
-  if (tail) model = tail === 'all models' ? `All ${group} models` : capital(tail.replaceAll(' / ', ' · '))
-  const category = MAIN.some((c) => c.id === row.issue) ? row.issue : 'other'
-  return { id: row.id, repair, model, price: money(row), free: Boolean(row.free), category, issue: row.issue }
-}
-
-// Does this price-list row apply to any of these models of this brand?
-function applies(row, brand, models) {
-  if (row.pattern) return brand === 'Samsung' && (!models || models.some((m) => new RegExp(row.pattern).test(m)))
-  if (row.brands && !row.brands.map(lower).includes(lower(brand))) return false
-  if (row.models && models) return models.some((m) => row.models.map(lower).includes(lower(m)))
-  return true
-}
+const shown = (row) => (row.free ? 'Free' : row && hasPrice(row) ? priceText(row) : QUOTE)
 
 const OTHER_PROBLEM = { id: 'other-problem', repair: 'Other problem', model: 'Any model', price: 'After free check', category: 'other', issue: 'Other' }
 
-// All rows for a device kind ('phone' | 'tablet') and brand. models: narrow to these (from the search).
-export function priceRows(kind, brand, models) {
-  const apple = kind === 'phone' && brand === 'Apple'
-  const source = kind === 'phone' ? (apple ? iphoneRows : androidRows) : []
-  const group = apple ? 'iPhone' : 'Android'
-  const rows = source.filter((r) => !r.hidden && applies(r, brand, models)).map((r) => fromList(r, group))
-  // Repairs with no listed price for this device: water damage is always a free check, the rest are quoted
-  MAIN.forEach((c) => {
-    if (rows.some((r) => r.category === c.id)) return
-    const free = c.id === 'water-damage'
-    const model = models?.length === 1 ? models[0] : free ? 'All models' : `Your ${kind} model`
-    rows.push({ id: `quote-${c.id}`, repair: c.repair, model, price: free ? 'Free' : 'Quoted on request', free, category: c.id, issue: c.id })
+const extras = () => extraRows.filter((r) => !r.hidden)
+  .map((r) => ({ id: r.id, repair: r.label, model: 'All models', price: shown(r), free: Boolean(r.free), category: 'other', issue: r.id, extra: true }))
+
+// Tablets have one price per repair, the same for every model
+function tablet(model) {
+  return tabletRows.filter((r) => !r.hidden).map((r) => ({
+    id: r.id,
+    repair: r.label,
+    model: model || 'All tablets',
+    price: shown(r),
+    free: Boolean(r.free),
+    quote: !hasPrice(r),
+    estimate: r.min != null,
+    category: categoryOf(r.issue),
+    issue: r.issue || 'Other',
+    note: r.issue ? '' : r.label,
+  }))
+}
+
+// One phone model: the exact price of every repair
+function phoneModel(brand, model) {
+  const rows = MAIN.map((c) => {
+    const row = findRow({ kind: 'phone', brand, model }, c.id)
+    return { id: `m-${c.id}`, repair: c.repair, model, price: row ? shown(row) : QUOTE, free: Boolean(row?.free), quote: !row, estimate: row?.min != null, category: c.id, issue: c.id }
   })
-  const extras = extraRows.filter((r) => !r.hidden).map((r) => ({ id: r.id, repair: r.label, model: 'All models', price: money(r), free: Boolean(r.free), category: 'other', issue: r.id, extra: true }))
-  // Free ones first, otherwise the owner's order
-  const ordered = [...rows.filter((r) => r.free), ...rows.filter((r) => !r.free)]
-  return { rows: ordered, extras, other: OTHER_PROBLEM }
+  // Listed first: what we can price, then what we quote
+  return [...rows.filter((r) => !r.quote), ...rows.filter((r) => r.quote)]
+}
+
+// "iPhone 16 · 16 Plus" reads better than the full names repeated
+function shortModels(models) {
+  const [first, ...rest] = models
+  const family = first.match(/^(iPhone|Galaxy|Pixel|OnePlus|Moto|Redmi|Poco|Xiaomi) /)?.[0]
+  return [first, ...rest.map((m) => (family && m.startsWith(family) ? m.slice(family.length) : m))].join(' · ')
+}
+
+// A whole phone brand (no model chosen yet): its price list, repair by repair
+function phoneBrand(brand, models) {
+  const name = lower(brand)
+  const mine = (r) => r.brands?.map(lower).includes(name)
+  const listed = phoneRows().filter((r) => r.models && mine(r))
+  const covered = new Set(listed.map((r) => r.issue))
+  const ours = (name === 'apple' ? iphoneRows : androidRows).filter((r) => !r.models && !covered.has(r.issue) && (!r.brands || mine(r)))
+  const wanted = models?.map(lower)
+
+  const rows = [...listed, ...ours].filter((r) => !r.hidden).flatMap((r) => {
+    let which = `All ${brand === 'Apple' ? 'iPhone' : brand} models`
+    if (r.models) {
+      const fit = wanted ? r.models.filter((m) => wanted.includes(lower(m))) : r.models
+      if (!fit.length) return []
+      which = shortModels(fit)
+    }
+    const category = categoryOf(r.issue)
+    const repair = MAIN.find((c) => c.id === category)?.repair || r.label
+    return [{ id: r.id, repair, model: which, price: shown(r), free: Boolean(r.free), quote: !hasPrice(r), estimate: r.min != null, category, issue: r.issue }]
+  })
+  // Repairs with nothing listed for this brand
+  MAIN.filter((c) => !rows.some((r) => r.category === c.id)).forEach((c) => {
+    const free = c.id === 'water-damage'
+    rows.push({ id: `quote-${c.id}`, repair: c.repair, model: models?.length === 1 ? models[0] : 'Your model', price: free ? 'Free' : QUOTE, free, quote: !free, category: c.id, issue: c.id })
+  })
+  // Priced repairs first, then the ones we quote; each in the order of the buttons above the table
+  const order = (r) => { const i = MAIN.findIndex((c) => c.id === r.category); return i < 0 ? MAIN.length : i }
+  return rows.sort((a, b) => Number(Boolean(a.quote)) - Number(Boolean(b.quote)) || order(a) - order(b))
+}
+
+/*
+  Everything for a device kind ('phone' | 'tablet') and brand.
+  model: one chosen model (exact prices). models: narrow a brand's list to these (from the search).
+*/
+export function priceRows(kind, brand, { model = '', models } = {}) {
+  const rows = kind === 'tablet' ? tablet(model) : model ? phoneModel(brand, model) : phoneBrand(brand, models)
+  return { rows, extras: extras(), other: OTHER_PROBLEM }
 }
 
 // Which rows to show for a chip: "All repairs" is the price list itself; "Other" adds the extra services
-export function pick({ rows, extras, other }, category) {
+export function pick({ rows, extras: more, other }, category) {
   if (category === 'all') return [...rows, other]
-  if (category === 'other') return [...rows.filter((r) => r.category === 'other'), ...extras, other]
+  if (category === 'other') return [...rows.filter((r) => r.category === 'other'), ...more, other]
   return rows.filter((r) => r.category === category)
 }
+
+const brandsOf = (kind) => (kind === 'phone' ? phoneBrands : tabletBrands)
 
 // Models matching what was typed. Prefers the chosen brand; otherwise the first brand that has a match.
 export function searchModels(kind, brand, query) {
   const words = lower(query).split(/\s+/).filter(Boolean)
-  const list = kind === 'phone' ? phoneBrands : tabletBrands
-  const hits = list
+  const hits = brandsOf(kind)
     .map((b) => ({ brand: b.name, models: b.models.map((m) => m.name).filter((m) => words.every((w) => lower(`${b.name} ${m}`).includes(w))) }))
     .filter((b) => b.models.length)
   const found = hits.find((b) => b.brand === brand) || hits[0]
   if (!found) return null
   // "iPhone 13" typed in full means just that model, not also the 13 Pro and 13 mini
   const exact = found.models.find((m) => lower(m) === lower(query.trim()) || lower(`${found.brand} ${m}`) === lower(query.trim()))
-  return exact ? { brand: found.brand, models: [exact] } : found
+  return { ...found, exact: exact || (found.models.length === 1 ? found.models[0] : '') }
+}
+
+// The models offered under the search box: the exact one first, then the closest matches
+export function suggestions(kind, brand, query, count = 8) {
+  const found = searchModels(kind, brand, query)
+  if (!found) return []
+  const first = found.exact ? [found.exact] : []
+  return [...first, ...found.models.filter((m) => m !== found.exact)].slice(0, count).map((model) => ({ brand: found.brand, model }))
 }
 
 export function bookUrl(kind, brand, row, model) {
   if (row.id === 'other-problem') return '/book?issue=Other'
   if (row.extra) return `/book?issue=${row.issue}`
-  return `/book?${new URLSearchParams({ kind, brand, ...(model && { model }), ...(row.issue && { issue: row.issue }) })}`
+  return `/book?${new URLSearchParams({ kind, brand, ...(model && { model }), ...(row.issue && { issue: row.issue }), ...(row.note && { note: row.note }) })}`
 }

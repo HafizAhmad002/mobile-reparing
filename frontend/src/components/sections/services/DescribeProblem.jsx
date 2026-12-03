@@ -39,7 +39,7 @@ export default function DescribeProblem({ note, onNote, files, onFiles, onClose 
       <div className="bg-accent p-6 text-white">
         <span className="grid size-11 place-items-center rounded-lg bg-white/15"><PenLine size={20} aria-hidden="true" /></span>
         <h3 id="describe-title" className="mt-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em]">Describe your problem</h3>
-        <p className="mt-2 text-sm leading-relaxed text-[#D8E5D8]">Tell us what is happening and add a photo or video if you can.</p>
+        <p className="mt-2 text-sm leading-relaxed text-tint">Tell us what is happening and add a photo or video if you can.</p>
         <ul className="mt-5 space-y-2.5">
           {PROMISES.map((t) => (
             <li key={t} className="flex items-center gap-2 text-sm font-semibold"><Check size={16} strokeWidth={2.5} className="shrink-0 text-sky" aria-hidden="true" />{t}</li>

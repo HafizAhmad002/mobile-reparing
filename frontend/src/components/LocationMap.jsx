@@ -111,7 +111,7 @@ export default function LocationMap({ point, onMove, outOfArea = false, readOnly
 
   return (
     <div className={`relative z-0 overflow-hidden rounded-[10px] border ${outOfArea ? 'border-danger' : 'border-line'} ${className}`}>
-      <div ref={box} className="size-full bg-[#EBE7DC]" role="region" aria-label={label} />
+      <div ref={box} className="fp-map size-full bg-band" role="region" aria-label={label} />
       {outOfArea && (
         <p className="pointer-events-none absolute left-1/2 top-3 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-lg bg-danger px-4 py-2 text-[13px] font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(180,35,24,0.7)]">
           Service out of area

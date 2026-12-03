@@ -107,7 +107,7 @@ function BookNow() {
         <img src="/images/services/camera.webp" alt="" loading="lazy" className="h-[150px] w-full rounded-lg object-cover md:w-[220px] md:shrink-0" />
         <div className="relative flex-1">
           <h2 className="text-[clamp(28px,3.2vw,38px)] font-extrabold leading-tight tracking-[-0.03em]">Need a Repair? Book Now!</h2>
-          <p className="mt-2 max-w-[400px] text-base text-[#D8E5D8]">Find your device and choose the repair service you need.</p>
+          <p className="mt-2 max-w-[400px] text-base text-tint">Find your device and choose the repair service you need.</p>
         </div>
         <div className="relative flex flex-wrap gap-3 md:pr-4">
           <Button to="/book" variant="orange" size="lg">Book a Repair <ArrowRight size={17} aria-hidden="true" /></Button>
@@ -210,7 +210,7 @@ export default function Services() {
         {!other && <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl bg-accent px-6 py-5 text-white sm:flex-row sm:items-center">
           <div>
             <h3 className="text-lg font-bold">Not sure what’s wrong?</h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#D8E5D8]">Describe the problem or send a photo — we’ll tell you the right repair and the price.</p>
+            <p className="mt-1 text-sm leading-relaxed text-tint">Describe the problem or send a photo — we’ll tell you the right repair and the price.</p>
           </div>
           <Button variant="orange" onClick={describe} className="shrink-0">Describe your issue <ArrowRight size={15} aria-hidden="true" /></Button>
         </div>}

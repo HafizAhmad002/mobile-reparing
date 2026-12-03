@@ -22,7 +22,7 @@ export default function FaqSection() {
           <h2 className={H2}>Frequently asked questions</h2>
           <div className="mt-6 rounded-xl bg-accent p-7 text-white sm:p-8">
             <h3 className="text-xl font-bold">Need help?</h3>
-            <p className="mt-3 text-[15px] text-[#D8E5D8]">Message us on WhatsApp or call — a real person will reply.</p>
+            <p className="mt-3 text-[15px] text-tint">Message us on WhatsApp or call — a real person will reply.</p>
             <Button to="/contact" variant="white" className="mt-5">Contact Us</Button>
           </div>
         </div>

@@ -13,8 +13,8 @@ from app.rules import utcnow
 from app.schemas import SettingsChange
 
 PRICE_GROUPS = {
-    "iphone": data.IPHONE_ROWS,
-    "android": data.ANDROID_ROWS,
+    **data.PHONE_GROUPS,
+    "tablet": data.TABLET_ROWS,
     "extras": data.EXTRA_ROWS,
 }
 

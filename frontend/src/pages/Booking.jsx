@@ -25,6 +25,7 @@ import { PHONE_ERROR, POSTCODE_ERROR, formatDate, isUkPostcode, lastBookableDay,
 import { SITE } from '../data/site'
 import { isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
 import { SCHEDULE } from '../data/schedule'
+import { H1 } from '../components/sections/home/HomeHeading'
 
 // The map (Leaflet) is only downloaded when the "Your details" step opens
 const LocationMap = lazy(() => import('../components/LocationMap'))
@@ -132,7 +133,7 @@ export default function Booking() {
     return (
       <button key={t.id} type="button" aria-pressed={on} onClick={() => toggleIssue(t.id)}
         className={`flex min-h-[72px] items-center gap-3.5 rounded-[10px] border-2 p-3.5 text-left transition-colors ${on ? 'border-accent bg-tint' : 'border-line bg-white hover:border-field'}`}>
-        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-accent text-white' : 'bg-[#F2EFE6] text-ink'}`}><Icon name={t.icon} size={20} /></span>
+        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-accent text-white' : 'bg-page text-ink'}`}><Icon name={t.icon} size={20} /></span>
         <span>
           <span className="block text-[15px] font-extrabold leading-tight tracking-[-0.02em]">{t.label}</span>
           <span className={`block text-xs ${t.free ? 'font-bold text-success' : 'text-muted'}`}>{t.text}</span>
@@ -332,7 +333,7 @@ export default function Booking() {
 
   return (
     <div className="wrap pb-4 pt-10 md:pt-14">
-      <h1 className="text-[clamp(32px,4.4vw,52px)] font-extrabold leading-[1.05] tracking-[-0.035em]">Tell us about your phone</h1>
+      <h1 className={H1}>Tell us about your phone</h1>
 
       {/* Progress */}
       {/* Steps: each one sits over its own quarter of the progress bar, and turns blue when reached */}
@@ -450,7 +451,7 @@ export default function Booking() {
                         }}
                       />
                       {errors.address && <p className="mt-1 text-xs font-semibold text-danger">{errors.address}</p>}
-                      <Suspense fallback={<div className="mt-3 h-[220px] animate-pulse rounded-[10px] bg-[#EBE7DC] sm:h-[260px]" />}>
+                      <Suspense fallback={<div className="mt-3 h-[220px] animate-pulse rounded-[10px] bg-band sm:h-[260px]" />}>
                         <LocationMap point={spot} outOfArea={outOfArea} className="mt-3 h-[220px] sm:h-[260px]" onMove={movePin} />
                       </Suspense>
                       {pinBusy && <p className="mt-1.5 text-xs font-semibold text-accent" role="status">Updating the address for the new pin…</p>}
@@ -565,7 +566,7 @@ export default function Booking() {
           <hr className="my-5 border-line" />
           <p className="text-[15px] font-bold">Problem</p>
           {issues.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2">{issues.map((i) => <li key={i} className="rounded-lg bg-[#F2EFE6] px-3 py-1.5 text-xs font-semibold">{issueLabel(i)}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-2">{issues.map((i) => <li key={i} className="rounded-lg bg-page px-3 py-1.5 text-xs font-semibold">{issueLabel(i)}</li>)}</ul>
           ) : <p className="mt-3 text-sm text-muted">{note.trim() ? 'Described in your own words.' : files.length ? 'Shown in your photos / video.' : 'Not chosen yet.'}</p>}
           <hr className="my-5 border-line" />
           <p className="text-[15px] font-bold">Price</p>

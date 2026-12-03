@@ -11,13 +11,21 @@ import { SERVICE_AREA } from '../data/areas'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
 import { formatUkPhone } from './format'
-import { androidRows, extraRows, iphoneRows } from '../data/prices'
+import { androidRows, extraRows, honorRows, iphoneRows, motorolaRows, oneplusRows, oppoRows, pixelRows, samsungRows, tabletRows, xiaomiRows } from '../data/prices'
 
 const PRICE_FIELDS = ['free', 'min', 'max', 'fixed', 'from', 'hidden'] // hidden: not shown on the website
 
 export const PRICE_GROUPS = [
   { id: 'iphone', label: 'iPhone', rows: iphoneRows },
-  { id: 'android', label: 'Samsung & Android', rows: androidRows },
+  { id: 'samsung', label: 'Samsung', rows: samsungRows },
+  { id: 'pixel', label: 'Google Pixel', rows: pixelRows },
+  { id: 'oneplus', label: 'OnePlus', rows: oneplusRows },
+  { id: 'oppo', label: 'Oppo', rows: oppoRows },
+  { id: 'motorola', label: 'Motorola', rows: motorolaRows },
+  { id: 'xiaomi', label: 'Xiaomi / Redmi / Poco', rows: xiaomiRows },
+  { id: 'honor', label: 'Honor / Huawei', rows: honorRows },
+  { id: 'tablet', label: 'Tablets', rows: tabletRows },
+  { id: 'android', label: 'Other Android', rows: androidRows },
   { id: 'extras', label: 'Extra services', rows: extraRows },
 ]
 const allRows = PRICE_GROUPS.flatMap((g) => g.rows)

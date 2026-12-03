@@ -57,5 +57,5 @@ export default function TrackMap({ home, tech, className = '', label = 'Map of t
     if (!m.getBounds().pad(-0.1).contains(to)) m.fitBounds(L.latLngBounds([to, [home.lat, home.lon]]), { padding: [40, 40], maxZoom: 16 })
   }, [tech?.lat, tech?.lon, home.lat, home.lon]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[10px] border border-line bg-[#EBE7DC] ${className}`} role="region" aria-label={label} />
+  return <div ref={box} className={`fp-map relative z-0 overflow-hidden rounded-[10px] border border-line bg-band ${className}`} role="region" aria-label={label} />
 }

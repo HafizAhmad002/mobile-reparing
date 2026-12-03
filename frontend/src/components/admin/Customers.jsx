@@ -173,7 +173,7 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
             </form>
             <ul className="mt-3 space-y-2">
               {c.notes.map((n) => (
-                <li key={n.id} className="rounded-2xl bg-[#F2EFE6] p-3 text-sm">
+                <li key={n.id} className="rounded-2xl bg-page p-3 text-sm">
                   {editing?.id === n.id ? (
                     <form onSubmit={(e) => { e.preventDefault(); editNote(n.id, editing.text); setEditing(null) }} className="space-y-2">
                       <textarea value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} rows={2} className="w-full rounded-xl border border-field px-3 py-2 text-sm outline-none focus:border-accent" aria-label="Edit note" />
@@ -266,7 +266,7 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
           <div className="relative min-w-0 flex-1">
             <label htmlFor="cust-q" className="sr-only">Search customers</label>
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <input id="cust-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or postcode" className="h-11 w-full rounded-full bg-[#F2EFE6] pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
+            <input id="cust-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or postcode" className="h-11 w-full rounded-full bg-page pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
           </div>
           <Button variant="secondary" onClick={exportCsv} className="!h-11 !text-sm"><Download size={15} /> Export CSV</Button>
         </div>
@@ -274,7 +274,7 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
           <Select variant="compact" ariaLabel="First booking" value={joined} onChange={setJoined} options={[{ value: 'all', label: 'First booking: any time' }, { value: 'today', label: 'Today' }, { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} />
           <Select variant="compact" ariaLabel="Tag" value={tag} onChange={setTag} options={[{ value: 'all', label: 'Tag: any' }, ...TAGS.map((t) => ({ value: t, label: t }))]} />
         </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-body"><input type="checkbox" checked={due} onChange={(e) => setDue(e.target.checked)} className="size-4 accent-[#183f35]" /><BellRing size={14} aria-hidden="true" /> Follow-up due</label>
+        <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-body"><input type="checkbox" checked={due} onChange={(e) => setDue(e.target.checked)} className="size-4 accent-accent" /><BellRing size={14} aria-hidden="true" /> Follow-up due</label>
       </div>
       <p className="px-1 text-sm text-muted" role="status">{list.length} customer{list.length === 1 ? '' : 's'}</p>
 

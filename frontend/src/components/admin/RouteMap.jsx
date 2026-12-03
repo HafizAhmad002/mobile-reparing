@@ -19,5 +19,5 @@ export default function RouteMap({ start, stops, className = '' }) {
     const ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(box.current)
     return () => { ro.disconnect(); m.remove() }
   }, [start, stops])
-  return <div ref={box} className={`relative z-0 overflow-hidden rounded-[10px] border border-line bg-[#EBE7DC] ${className}`} role="region" aria-label="Map of today’s route" />
+  return <div ref={box} className={`fp-map relative z-0 overflow-hidden rounded-[10px] border border-line bg-band ${className}`} role="region" aria-label="Map of today’s route" />
 }

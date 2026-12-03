@@ -1,33 +1,36 @@
-// Works out an ESTIMATE from the client's price list (data/prices.js) for a device + problems.
-// It is only an estimate: the final price is always confirmed with the customer before work starts.
-import { androidRows, extraRows, iphoneRows } from '../data/prices'
+// Works out the price from the client's price list (data/prices.js) for a device + problems.
+// It is shown as an estimate: the final price is always confirmed with the customer before work starts.
+// backend/app/rules.py follows the same steps.
+import { androidRows, extraRows, hasPrice, iphoneRows, money, phoneRows, tabletRows } from '../data/prices'
 
 const lower = (s) => String(s || '').trim().toLowerCase()
 
-// Find the price-list row that applies to one problem on one device (or null if we have no price)
-function findRow({ kind, brand, model }, issue) {
-  // Free checks apply to every device
-  if (issue === 'unsure' || issue === 'water-damage') return { free: true }
+// The price-list row for one repair on one device, or null when it has to be quoted
+export function findRow({ kind, brand, model }, issue) {
+  if (issue === 'unsure') return { free: true }
   // Extra services (data backup, unlocking...) have one price for every device
   const extra = extraRows.find((r) => r.id === issue)
   if (extra) return extra
-  if (kind !== 'phone') return null // tablets are quoted individually
 
-  const isApple = lower(brand) === 'apple'
-  const rows = isApple ? iphoneRows : androidRows
-  return (
-    rows.find((r) => {
-      if (r.hidden) return false
-      if (r.issue !== issue) return false
-      if (r.models) return r.models.map(lower).includes(lower(model))
-      if (r.pattern) return new RegExp(r.pattern).test(model) && lower(brand) === 'samsung'
-      if (r.brands) return r.brands.map(lower).includes(lower(brand))
-      return true
-    }) || null
-  )
+  // Tablets: one price per repair, whatever the model
+  if (kind !== 'phone') return tabletRows.find((r) => r.issue === issue && !r.hidden && hasPrice(r)) || null
+
+  if (issue === 'water-damage') return { free: true } // phones are checked for free
+
+  const name = lower(brand)
+  const mine = (r) => r.brands?.map(lower).includes(name)
+  // When the spreadsheet prices this repair for this brand, only the customer's model counts
+  const listed = phoneRows().filter((r) => r.models && r.issue === issue && mine(r))
+  if (listed.length) return listed.find((r) => !r.hidden && r.models.map(lower).includes(lower(model))) || null
+
+  const rows = name === 'apple' ? iphoneRows : androidRows
+  return rows.find((r) => !r.models && !r.hidden && r.issue === issue && (!r.brands || mine(r))) || null
 }
 
-// Returns { min, max, known, unknown } or null when none of the problems has a listed price.
+const amount = (row, key) => (row.free ? 0 : row[key] ?? row.fixed ?? row.from ?? 0)
+const round = (n) => Math.round(n * 100) / 100
+
+// Returns { min, max, plus, known, unknown } or null when none of the problems has a listed price.
 //   known   = [{ issue, row }]  problems that have a price
 //   unknown = [issue]           problems that will be quoted
 export function estimate({ kind, brand, model, issues }) {
@@ -39,13 +42,13 @@ export function estimate({ kind, brand, model, issues }) {
     else unknown.push(issue)
   })
   if (!known.length) return null
-  const min = known.reduce((n, k) => n + (k.row.free ? 0 : k.row.min ?? k.row.fixed ?? k.row.from ?? 0), 0)
-  const max = known.reduce((n, k) => n + (k.row.free ? 0 : k.row.max ?? k.row.fixed ?? k.row.from ?? 0), 0)
-  return { min, max, known, unknown }
+  const sum = (key) => round(known.reduce((n, k) => n + amount(k.row, key), 0))
+  return { min: sum('min'), max: sum('max'), plus: known.some((k) => k.row.plus), known, unknown }
 }
 
 export function estimateText(est) {
   if (!est) return null
   if (est.max === 0) return 'FREE'
-  return est.min === est.max ? `£${est.min}` : `£${est.min} – £${est.max}`
+  const more = est.plus ? '+' : ''
+  return est.min === est.max ? `${money(est.min)}${more}` : `${money(est.min)} – ${money(est.max)}${more}`
 }

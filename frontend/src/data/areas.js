@@ -26,6 +26,17 @@ export const areaGroups = [
 
 export const allAreas = areaGroups.flatMap((g) => g.areas)
 
+// The areas marked on the maps (Home and Areas pages), at their real positions
+export const mapAreas = [
+  { name: 'City Centre', lat: 53.4808, lon: -2.2426 },
+  { name: 'Salford Quays', lat: 53.4721, lon: -2.2935 },
+  { name: 'Chorlton', lat: 53.4424, lon: -2.2764 },
+  { name: 'Fallowfield', lat: 53.4420, lon: -2.2190 },
+  { name: 'Didsbury', lat: 53.4166, lon: -2.2313 },
+  { name: 'Stockport', lat: 53.4084, lon: -2.1494 },
+  { name: 'Sale', lat: 53.4245, lon: -2.3180 },
+]
+
 // Areas shown on the Home page (short list)
 export const featuredAreas = ['City Centre', 'Didsbury', 'Chorlton', 'Fallowfield', 'Salford Quays']
 

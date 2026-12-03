@@ -137,29 +137,54 @@ def service_status(area: dict, point: dict | None, postcode: str = "") -> str:
 # ---------------------------------------------------------------- price estimate
 
 
-def _matches(row: dict, issue: str, brand: str, model: str) -> bool:
-    if row.get("hidden") or row.get("issue") != issue:
-        return False
-    if "models" in row:
-        return model.strip().lower() in (m.lower() for m in row["models"])
-    if "pattern" in row:  # patterns are built in, never typed by a user
-        return brand == "samsung" and re.search(row["pattern"], model) is not None
-    if "brands" in row:
-        return brand in (b.lower() for b in row["brands"])
-    return True
+def _has_price(row: dict) -> bool:
+    return bool(row.get("free")) or any(row.get(k) is not None for k in ("fixed", "from", "min"))
+
+
+def _of_brand(row: dict, brand: str) -> bool:
+    return brand in (b.lower() for b in row.get("brands", []))
 
 
 def _price_row(prices: dict, kind: str, brand: str, model: str, issue: str) -> dict | None:
-    if issue in ("unsure", "water-damage"):
+    """The price-list row for one repair on one device, or None when it has to be quoted.
+
+    The same steps as frontend/src/lib/pricing.js.
+    """
+    if issue == "unsure":
         return {"free": True}
     extra = next((r for r in prices["extras"] if r["id"] == issue), None)
     if extra:
         return extra
-    if kind != "phone":  # tablets are quoted individually
-        return None
-    brand = brand.strip().lower()
-    rows = prices["iphone"] if brand == "apple" else prices["android"]
-    return next((r for r in rows if _matches(r, issue, brand, model)), None)
+
+    def usable(row: dict) -> bool:
+        return row.get("issue") == issue and not row.get("hidden")
+
+    if kind != "phone":  # tablets: one price per repair, whatever the model
+        return next((r for r in prices["tablet"] if usable(r) and _has_price(r)), None)
+    if issue == "water-damage":  # phones are checked for free
+        return {"free": True}
+
+    brand, model = brand.strip().lower(), model.strip().lower()
+    # When the spreadsheet prices this repair for this brand, only the customer's model counts
+    listed = [
+        row
+        for group in data.PHONE_GROUPS
+        for row in prices[group]
+        if "models" in row and row.get("issue") == issue and _of_brand(row, brand)
+    ]
+    if listed:
+        return next(
+            (r for r in listed if usable(r) and model in (m.lower() for m in r["models"])), None
+        )
+    rows = prices["iphone" if brand == "apple" else "android"]
+    return next(
+        (
+            r
+            for r in rows
+            if "models" not in r and usable(r) and ("brands" not in r or _of_brand(r, brand))
+        ),
+        None,
+    )
 
 
 def _amount(row: dict, key: str) -> float:
@@ -169,7 +194,7 @@ def _amount(row: dict, key: str) -> float:
 
 
 def estimate(prices: dict, device: dict, issues: list[str]) -> dict | None:
-    """{"min", "max"}, or None when none of the problems has a listed price."""
+    """{"min", "max"} (and "plus" for "£280+"), or None when no problem has a listed price."""
     rows = [
         row
         for issue in issues
@@ -177,7 +202,20 @@ def estimate(prices: dict, device: dict, issues: list[str]) -> dict | None:
     ]
     if not rows:
         return None
-    return {key: sum(_amount(r, key) for r in rows) for key in ("min", "max")}
+    result = {key: round(sum(_amount(r, key) for r in rows), 2) for key in ("min", "max")}
+    return {**result, "plus": True} if any(r.get("plus") for r in rows) else result
+
+
+def _money(amount: float) -> str:
+    return f"£{amount:.0f}" if amount == int(amount) else f"£{amount:.2f}"
+
+
+def estimate_text(result: dict) -> str:
+    low, high = result["min"], result["max"]
+    if high == 0:
+        return "FREE"
+    more = "+" if result.get("plus") else ""
+    return f"{_money(low)}{more}" if low == high else f"{_money(low)} – {_money(high)}{more}"
 
 
 # ---------------------------------------------------------------- free times (one technician)

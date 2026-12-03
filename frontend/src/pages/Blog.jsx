@@ -6,6 +6,7 @@ import Pill from '../components/ui/Pill'
 import Photo from '../components/ui/Photo'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { posts, postCategories } from '../data/posts'
+import { H1 } from '../components/sections/home/HomeHeading'
 
 export default function Blog() {
   useDocumentTitle('Repair Tips — FixPoint Manchester', 'Simple, honest tips on screens, batteries, water damage and keeping your phone healthy.')
@@ -15,8 +16,8 @@ export default function Blog() {
 
   return (
     <div className="wrap">
-      <section className="pt-12 text-center md:pt-16">
-        <h1 className="mx-auto max-w-[760px] text-[clamp(38px,5vw,60px)] font-extrabold leading-[1.04] tracking-[-0.035em]">Keep your phone healthy</h1>
+      <section className="pt-10 text-center lg:pt-[60px]">
+        <h1 className={`${H1} mx-auto max-w-[760px]`}>Keep your phone healthy</h1>
         <p className="mx-auto mt-5 max-w-[560px] text-[17px] leading-relaxed text-muted">Short, honest guides from the person who repairs phones every day.</p>
       </section>
 
@@ -26,7 +27,7 @@ export default function Blog() {
 
       {featured && (
         <Reveal className="mt-10">
-          <Link to={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-[#B7CBBB] md:grid-cols-[1.2fr_1fr]">
+          <Link to={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-sky md:grid-cols-[1.2fr_1fr]">
             <Photo src={featured.image} alt={featured.title} rounded="rounded-none" className="h-[240px] md:h-full md:min-h-[360px]" />
             <div className="flex flex-col justify-center p-7 md:p-10">
               <span className="w-fit rounded-lg bg-tint px-3 py-1 text-xs font-bold text-accent">{featured.category}</span>
@@ -41,7 +42,7 @@ export default function Blog() {
       <Stagger key={cat} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(cat === 'All' ? rest : list).map((p) => (
           <StaggerItem key={p.slug}>
-            <Link to={`/blog/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-[#B7CBBB]">
+            <Link to={`/blog/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-sky">
               <Photo src={p.image} alt={p.title} rounded="rounded-none" className="h-[200px]" />
               <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center gap-3 text-xs">

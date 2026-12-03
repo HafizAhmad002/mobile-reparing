@@ -30,7 +30,7 @@ export default function MediaUpload({ files, onChange }) {
       {files.length > 0 && (
         <ul className="mb-3 flex flex-wrap gap-2.5" aria-label="Files added">
           {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}`} className="relative size-[76px] overflow-hidden rounded-xl border border-line bg-[#F2EFE6]" title={`${f.name} · ${sizeText(f.size)}`}>
+            <li key={`${f.name}-${f.size}`} className="relative size-[76px] overflow-hidden rounded-xl border border-line bg-page" title={`${f.name} · ${sizeText(f.size)}`}>
               {isVideo(f)
                 ? <>
                     <video src={urls[i]} muted playsInline preload="metadata" className="size-full object-cover" />

@@ -3,6 +3,9 @@
 The owner changes them in Admin -> Settings; only the changes are saved in MongoDB.
 """
 
+import json
+from pathlib import Path
+
 SCHEDULE = {
     "dayStart": "08:00",
     "dayEnd": "17:00",
@@ -19,7 +22,7 @@ TRAVEL = {"roadFactor": 1.35, "speedKmh": 25, "parkMin": 10}
 SERVICE_AREA = {"lat": 53.4808, "lon": -2.2426, "radiusKm": 15, "districts": []}
 
 BUSINESS = {
-    "techName": "[Your first name]",
+    "techName": "Ali Azzad",
     "techPhoto": "",
     "warrantyMonths": 3,
     "reviewLink": "",
@@ -52,50 +55,36 @@ def _row(row_id: str, label: str, **fields) -> dict:
     return {"id": row_id, "label": label, **fields}
 
 
-def _screen(row_id: str, label: str, low: int, high: int, models: str) -> dict:
-    return _row(row_id, label, min=low, max=high, issue="screen", models=models.split("|"))
+# The client's price spreadsheets, written by tools/import_prices.py (the website has the same file)
+PRICE_LIST = json.loads(Path(__file__).with_name("price_list.json").read_text(encoding="utf-8"))
+_PHONES = PRICE_LIST["phone"]
 
-
+# Phone price groups: the spreadsheet's brands, plus the rows for repairs it doesn't list
 IPHONE_ROWS = [
-    _screen("ip-screen-8", "Screen replacement — iPhone 8 / 8 Plus / X", 35, 45,
-            "iPhone 8|iPhone 8 Plus|iPhone X"),
-    _screen("ip-screen-xr", "Screen replacement — iPhone XR / XS / XS Max", 45, 55,
-            "iPhone XR|iPhone XS|iPhone XS Max"),
-    _screen("ip-screen-11", "Screen replacement — iPhone 11 / 11 Pro / 11 Pro Max", 50, 65,
-            "iPhone 11|iPhone 11 Pro|iPhone 11 Pro Max"),
-    _screen("ip-screen-12",
-            "Screen replacement — iPhone 12 / 12 Mini / 12 Pro / 12 Pro Max", 60, 80,
-            "iPhone 12|iPhone 12 mini|iPhone 12 Pro|iPhone 12 Pro Max"),
-    _screen("ip-screen-13",
-            "Screen replacement — iPhone 13 / 13 Mini / 13 Pro / 13 Pro Max", 75, 95,
-            "iPhone 13|iPhone 13 mini|iPhone 13 Pro|iPhone 13 Pro Max"),
-    _screen("ip-screen-14",
-            "Screen replacement — iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max", 90, 130,
-            "iPhone 14|iPhone 14 Plus|iPhone 14 Pro|iPhone 14 Pro Max"),
-    _screen("ip-screen-15", "Screen replacement — iPhone 15 series", 110, 160,
-            "iPhone 15|iPhone 15 Plus|iPhone 15 Pro|iPhone 15 Pro Max"),
-    _row("ip-battery", "Battery replacement — all models", min=25, max=40, issue="battery"),
-    _row("ip-back", "Back glass replacement", min=40, max=85, issue="back-glass"),
-    _row("ip-port", "Charging port / audio jack", min=25, max=45, issue="charging-port"),
+    *_PHONES["iphone"],
     _row("ip-camera", "Camera lens / rear camera", min=30, max=60, issue="camera"),
     _row("ip-water", "Water damage diagnosis", free=True, issue="water-damage"),
     _row("ip-labour", "Labour only (no parts needed)", fixed=15),
 ]
 
+# Back glass and diagnosis for every Android; the rest only for brands with no list of their own
 ANDROID_ROWS = [
-    _row("an-screen-a", "Screen — Samsung A series (A1x–A5x)", min=35, max=60, issue="screen",
-         pattern=r"^Galaxy A\d"),
-    _row("an-screen-s", "Screen — Samsung S20 / S21 / S22 / S23 series", min=60, max=140,
-         issue="screen", pattern=r"^Galaxy S2[0-3]"),
-    _row("an-screen-note", "Screen — Samsung Note series", min=65, max=110, issue="screen",
-         pattern=r"^Galaxy Note"),
     _row("an-screen-budget", "Screen — budget Android phones", min=25, max=45, issue="screen",
-         brands=["Infinix", "Tecno", "Itel", "Redmi", "Realme", "Nokia"]),
+         brands=["Infinix", "Tecno", "Itel", "Realme", "Nokia"]),
     _row("an-battery", "Battery replacement", min=22, max=35, issue="battery"),
     _row("an-port", "Charging port", min=25, max=40, issue="charging-port"),
     _row("an-back", "Back cover / camera glass", min=20, max=45, issue="back-glass"),
     _row("an-diag", "Diagnosis & software update", free=True, issue="software-data"),
 ]
+
+TABLET_ROWS = PRICE_LIST["tablet"]
+
+PHONE_GROUPS = {
+    "iphone": IPHONE_ROWS,
+    **{name: _PHONES[name] for name in
+       ("samsung", "pixel", "oneplus", "oppo", "motorola", "xiaomi", "honor")},
+    "android": ANDROID_ROWS,
+}
 
 EXTRA_ROWS = [
     _row("ex-health", "Full phone health check", free=True),

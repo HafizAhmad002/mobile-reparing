@@ -46,7 +46,7 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
                     <div key={d.iso} className={`min-h-[124px] border-l border-line p-1.5 first:border-l-0 ${d.inMonth ? '' : 'bg-[#FBFAF6]'}`}
                       style={closed && d.inMonth ? { backgroundImage: 'repeating-linear-gradient(135deg, #FBFAF6 0 8px, #F5F2EA 8px 16px)' } : undefined}>
                       <button type="button" onClick={() => onDay(d.iso)} aria-label={`Open ${d.iso}`}
-                        className={`grid size-7 place-items-center rounded-full text-[13px] font-bold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-[#EEEAE0]' : 'text-[#B5BAC6] hover:bg-[#EEEAE0]'}`}>
+                        className={`grid size-7 place-items-center rounded-full text-[13px] font-bold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-band' : 'text-[#B5BAC6] hover:bg-band'}`}>
                         {d.num}
                       </button>
                       <div className={`space-y-1 ${bars.length ? 'mt-7' : 'mt-1'}`}>

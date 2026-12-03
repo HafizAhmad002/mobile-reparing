@@ -76,7 +76,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
   const monthName = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
   const tomorrow = addDays(today, 1)
 
-  const navBtn = 'grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-[#EEEAE0] disabled:pointer-events-none disabled:opacity-30'
+  const navBtn = 'grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-band disabled:pointer-events-none disabled:opacity-30'
 
   return (
     <div className={className}>

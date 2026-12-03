@@ -1,0 +1,2477 @@
+{
+ "phone": {
+  "iphone": [
+   {
+    "id": "iphone-screen-iphone-17-pro-max",
+    "label": "Screen replacement — iPhone 17 Pro Max / iPhone 17 Pro / iPhone Air / iPhone 17 / iPhone 17e / iPhone 16 Pro Max / iPhone 16 Pro / iPhone 16 Plus / iPhone 16 / iPhone 15 Pro Max / iPhone 15 Plus",
+    "issue": "screen",
+    "fixed": 70,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 17 Pro Max",
+     "iPhone 17 Pro",
+     "iPhone Air",
+     "iPhone 17",
+     "iPhone 17e",
+     "iPhone 16 Pro Max",
+     "iPhone 16 Pro",
+     "iPhone 16 Plus",
+     "iPhone 16",
+     "iPhone 15 Pro Max",
+     "iPhone 15 Plus"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-16e",
+    "label": "Screen replacement — iPhone 16e / iPhone 15 Pro / iPhone 14 Pro Max / iPhone 14 Pro / iPhone 14 Plus / iPhone 14",
+    "issue": "screen",
+    "fixed": 60,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 16e",
+     "iPhone 15 Pro",
+     "iPhone 14 Pro Max",
+     "iPhone 14 Pro",
+     "iPhone 14 Plus",
+     "iPhone 14"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-15",
+    "label": "Screen replacement — iPhone 15 / iPhone 13 Pro Max / iPhone 13 Pro / iPhone 13 mini / iPhone 13 / iPhone 12 Pro Max / iPhone 12 Pro / iPhone 12 mini / iPhone 12",
+    "issue": "screen",
+    "fixed": 55,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 15",
+     "iPhone 13 Pro Max",
+     "iPhone 13 Pro",
+     "iPhone 13 mini",
+     "iPhone 13",
+     "iPhone 12 Pro Max",
+     "iPhone 12 Pro",
+     "iPhone 12 mini",
+     "iPhone 12"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-11-pro-max",
+    "label": "Screen replacement — iPhone 11 Pro Max / iPhone 11 Pro / iPhone SE (2022) / iPhone XS Max",
+    "issue": "screen",
+    "fixed": 44.99,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 11 Pro Max",
+     "iPhone 11 Pro",
+     "iPhone SE (2022)",
+     "iPhone XS Max"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-11",
+    "label": "Screen replacement — iPhone 11 / iPhone XR",
+    "issue": "screen",
+    "fixed": 39.99,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 11",
+     "iPhone XR"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-se-2020",
+    "label": "Screen replacement — iPhone SE (2020)",
+    "issue": "screen",
+    "fixed": 29.99,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone SE (2020)"
+    ]
+   },
+   {
+    "id": "iphone-screen-iphone-xs",
+    "label": "Screen replacement — iPhone XS / iPhone X",
+    "issue": "screen",
+    "fixed": 34.99,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone XS",
+     "iPhone X"
+    ]
+   },
+   {
+    "id": "iphone-battery-iphone-17-pro-max",
+    "label": "Battery replacement — iPhone 17 Pro Max / iPhone 17 Pro / iPhone 17 / iPhone 16 Pro Max / iPhone 16 Pro / iPhone 16 Plus / iPhone 16 / iPhone 15 Pro Max / iPhone 15 Plus",
+    "issue": "battery",
+    "fixed": 70,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 17 Pro Max",
+     "iPhone 17 Pro",
+     "iPhone 17",
+     "iPhone 16 Pro Max",
+     "iPhone 16 Pro",
+     "iPhone 16 Plus",
+     "iPhone 16",
+     "iPhone 15 Pro Max",
+     "iPhone 15 Plus"
+    ]
+   },
+   {
+    "id": "iphone-battery-iphone-air",
+    "label": "Battery replacement — iPhone Air / iPhone 17e / iPhone 16e",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone Air",
+     "iPhone 17e",
+     "iPhone 16e"
+    ]
+   },
+   {
+    "id": "iphone-battery-iphone-15-pro",
+    "label": "Battery replacement — iPhone 15 Pro / iPhone 15 / iPhone 14 Pro Max / iPhone 14 Pro / iPhone 14 Plus / iPhone 14 / iPhone 13 Pro Max / iPhone 13 Pro / iPhone 13 / iPhone 12 Pro",
+    "issue": "battery",
+    "fixed": 60,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 15 Pro",
+     "iPhone 15",
+     "iPhone 14 Pro Max",
+     "iPhone 14 Pro",
+     "iPhone 14 Plus",
+     "iPhone 14",
+     "iPhone 13 Pro Max",
+     "iPhone 13 Pro",
+     "iPhone 13",
+     "iPhone 12 Pro"
+    ]
+   },
+   {
+    "id": "iphone-battery-iphone-13-mini",
+    "label": "Battery replacement — iPhone 13 mini / iPhone SE (2022)",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 13 mini",
+     "iPhone SE (2022)"
+    ]
+   },
+   {
+    "id": "iphone-battery-iphone-12-pro-max",
+    "label": "Battery replacement — iPhone 12 Pro Max / iPhone 12 mini / iPhone 12 / iPhone 11 Pro Max / iPhone 11 Pro / iPhone 11 / iPhone SE (2020) / iPhone XS Max / iPhone XS / iPhone XR / iPhone X",
+    "issue": "battery",
+    "fixed": 35,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 12 Pro Max",
+     "iPhone 12 mini",
+     "iPhone 12",
+     "iPhone 11 Pro Max",
+     "iPhone 11 Pro",
+     "iPhone 11",
+     "iPhone SE (2020)",
+     "iPhone XS Max",
+     "iPhone XS",
+     "iPhone XR",
+     "iPhone X"
+    ]
+   },
+   {
+    "id": "iphone-charging-port-iphone-17-pro-max",
+    "label": "Charging port repair — iPhone 17 Pro Max / iPhone 16 Pro Max / iPhone 15 Pro Max / iPhone 14 Pro Max / iPhone 14 Pro / iPhone 14 / iPhone 13 Pro Max / iPhone 13 Pro",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 17 Pro Max",
+     "iPhone 16 Pro Max",
+     "iPhone 15 Pro Max",
+     "iPhone 14 Pro Max",
+     "iPhone 14 Pro",
+     "iPhone 14",
+     "iPhone 13 Pro Max",
+     "iPhone 13 Pro"
+    ]
+   },
+   {
+    "id": "iphone-charging-port-iphone-17-pro",
+    "label": "Charging port repair — iPhone 17 Pro / iPhone Air / iPhone 17 / iPhone 17e / iPhone 16 Pro / iPhone 16 Plus / iPhone 16 / iPhone 16e / iPhone 15 Pro / iPhone 15 Plus / iPhone 15 / iPhone 13 mini / iPhone 13",
+    "issue": "charging-port",
+    "fixed": 55,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 17 Pro",
+     "iPhone Air",
+     "iPhone 17",
+     "iPhone 17e",
+     "iPhone 16 Pro",
+     "iPhone 16 Plus",
+     "iPhone 16",
+     "iPhone 16e",
+     "iPhone 15 Pro",
+     "iPhone 15 Plus",
+     "iPhone 15",
+     "iPhone 13 mini",
+     "iPhone 13"
+    ]
+   },
+   {
+    "id": "iphone-charging-port-iphone-14-plus",
+    "label": "Charging port repair — iPhone 14 Plus / iPhone 12 Pro Max / iPhone 12 Pro / iPhone 12 mini / iPhone 12",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 14 Plus",
+     "iPhone 12 Pro Max",
+     "iPhone 12 Pro",
+     "iPhone 12 mini",
+     "iPhone 12"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-17-pro-max",
+    "label": "Back glass replacement — iPhone 17 Pro Max / iPhone 17 Pro / iPhone Air / iPhone 17 / iPhone 17e / iPhone 16 Pro Max / iPhone 16 Pro / iPhone 16 Plus / iPhone 16 / iPhone 16e",
+    "issue": "back-glass",
+    "fixed": 120,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 17 Pro Max",
+     "iPhone 17 Pro",
+     "iPhone Air",
+     "iPhone 17",
+     "iPhone 17e",
+     "iPhone 16 Pro Max",
+     "iPhone 16 Pro",
+     "iPhone 16 Plus",
+     "iPhone 16",
+     "iPhone 16e"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-15-pro-max",
+    "label": "Back glass replacement — iPhone 15 Pro Max / iPhone 15 Pro",
+    "issue": "back-glass",
+    "fixed": 95,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 15 Pro Max",
+     "iPhone 15 Pro"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-15-plus",
+    "label": "Back glass replacement — iPhone 15 Plus / iPhone 15 / iPhone 14 Pro Max",
+    "issue": "back-glass",
+    "fixed": 85,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 15 Plus",
+     "iPhone 15",
+     "iPhone 14 Pro Max"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-14-pro",
+    "label": "Back glass replacement — iPhone 14 Pro",
+    "issue": "back-glass",
+    "fixed": 75,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 14 Pro"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-14-plus",
+    "label": "Back glass replacement — iPhone 14 Plus / iPhone 14 / iPhone 13 Pro Max",
+    "issue": "back-glass",
+    "fixed": 65,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 14 Plus",
+     "iPhone 14",
+     "iPhone 13 Pro Max"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-13-pro",
+    "label": "Back glass replacement — iPhone 13 Pro",
+    "issue": "back-glass",
+    "fixed": 60,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 13 Pro"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-13-mini",
+    "label": "Back glass replacement — iPhone 13 mini",
+    "issue": "back-glass",
+    "fixed": 50,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 13 mini"
+    ]
+   },
+   {
+    "id": "iphone-back-glass-iphone-13",
+    "label": "Back glass replacement — iPhone 13 / iPhone 12 Pro Max / iPhone 12 Pro / iPhone 12 mini / iPhone 12",
+    "issue": "back-glass",
+    "fixed": 55,
+    "brands": [
+     "Apple"
+    ],
+    "models": [
+     "iPhone 13",
+     "iPhone 12 Pro Max",
+     "iPhone 12 Pro",
+     "iPhone 12 mini",
+     "iPhone 12"
+    ]
+   }
+  ],
+  "samsung": [
+   {
+    "id": "samsung-screen-galaxy-s26-ultra",
+    "label": "Screen replacement — Galaxy S26 Ultra",
+    "issue": "screen",
+    "fixed": 176,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26 Ultra"
+    ]
+   },
+   {
+    "id": "samsung-battery-galaxy-s26-ultra",
+    "label": "Battery replacement — Galaxy S26 Ultra / Galaxy S26 / Galaxy A57 / Galaxy A37 / Galaxy A17",
+    "issue": "battery",
+    "fixed": 85,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26 Ultra",
+     "Galaxy S26",
+     "Galaxy A57",
+     "Galaxy A37",
+     "Galaxy A17"
+    ]
+   },
+   {
+    "id": "samsung-charging-port-galaxy-s26-ultra",
+    "label": "Charging port repair — Galaxy S26 Ultra / Galaxy S26+ / Galaxy S26 / Galaxy S25 Ultra / Galaxy S25+ / Galaxy S25 / Galaxy S25 FE / Galaxy S24 Ultra / Galaxy S24+ / Galaxy S24 / Galaxy S24 FE / Galaxy A57 / Galaxy A56 / Galaxy A55 / Galaxy A37 / Galaxy A36 / Galaxy A35 / Galaxy A26 / Galaxy A17 / Galaxy A16 5G / Galaxy A16",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26 Ultra",
+     "Galaxy S26+",
+     "Galaxy S26",
+     "Galaxy S25 Ultra",
+     "Galaxy S25+",
+     "Galaxy S25",
+     "Galaxy S25 FE",
+     "Galaxy S24 Ultra",
+     "Galaxy S24+",
+     "Galaxy S24",
+     "Galaxy S24 FE",
+     "Galaxy A57",
+     "Galaxy A56",
+     "Galaxy A55",
+     "Galaxy A37",
+     "Galaxy A36",
+     "Galaxy A35",
+     "Galaxy A26",
+     "Galaxy A17",
+     "Galaxy A16 5G",
+     "Galaxy A16"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s26-plus",
+    "label": "Screen replacement — Galaxy S26+",
+    "issue": "screen",
+    "fixed": 134,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26+"
+    ]
+   },
+   {
+    "id": "samsung-battery-galaxy-s26-plus",
+    "label": "Battery replacement — Galaxy S26+ / Galaxy S25 Ultra / Galaxy S25+ / Galaxy S25 / Galaxy S25 FE / Galaxy S24 Ultra / Galaxy S24+ / Galaxy S24 / Galaxy S24 FE / Galaxy A56 / Galaxy A55 / Galaxy A36 / Galaxy A35 / Galaxy A26 / Galaxy A16 5G / Galaxy A16",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26+",
+     "Galaxy S25 Ultra",
+     "Galaxy S25+",
+     "Galaxy S25",
+     "Galaxy S25 FE",
+     "Galaxy S24 Ultra",
+     "Galaxy S24+",
+     "Galaxy S24",
+     "Galaxy S24 FE",
+     "Galaxy A56",
+     "Galaxy A55",
+     "Galaxy A36",
+     "Galaxy A35",
+     "Galaxy A26",
+     "Galaxy A16 5G",
+     "Galaxy A16"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s26",
+    "label": "Screen replacement — Galaxy S26",
+    "issue": "screen",
+    "fixed": 103,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S26"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s25-ultra",
+    "label": "Screen replacement — Galaxy S25 Ultra",
+    "issue": "screen",
+    "fixed": 162,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S25 Ultra"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s25-plus",
+    "label": "Screen replacement — Galaxy S25+",
+    "issue": "screen",
+    "fixed": 122,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S25+"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s25",
+    "label": "Screen replacement — Galaxy S25",
+    "issue": "screen",
+    "fixed": 93,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S25"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s25-fe",
+    "label": "Screen replacement — Galaxy S25 FE",
+    "issue": "screen",
+    "fixed": 74,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S25 FE"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s24-ultra",
+    "label": "Screen replacement — Galaxy S24 Ultra / Galaxy S23+ / Galaxy S22",
+    "issue": "screen",
+    "fixed": 144,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S24 Ultra",
+     "Galaxy S23+",
+     "Galaxy S22"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s24-plus",
+    "label": "Screen replacement — Galaxy S24+",
+    "issue": "screen",
+    "fixed": 119,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S24+"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s24",
+    "label": "Screen replacement — Galaxy S24",
+    "issue": "screen",
+    "fixed": 99,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S24"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s24-fe",
+    "label": "Screen replacement — Galaxy S24 FE / Galaxy S23 FE / Galaxy A56 / Galaxy A16 5G / Galaxy A16 / Galaxy A15 5G / Galaxy A15",
+    "issue": "screen",
+    "fixed": 69,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S24 FE",
+     "Galaxy S23 FE",
+     "Galaxy A56",
+     "Galaxy A16 5G",
+     "Galaxy A16",
+     "Galaxy A15 5G",
+     "Galaxy A15"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s23-ultra",
+    "label": "Screen replacement — Galaxy S23 Ultra",
+    "issue": "screen",
+    "fixed": 157,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S23 Ultra"
+    ]
+   },
+   {
+    "id": "samsung-battery-galaxy-s23-ultra",
+    "label": "Battery replacement — Galaxy S23 Ultra / Galaxy S23+ / Galaxy S23 / Galaxy S23 FE / Galaxy S22 Ultra / Galaxy S22+ / Galaxy S22 / Galaxy S21 Ultra / Galaxy S21+ / Galaxy S21 FE / Galaxy S21 / Galaxy S20 Ultra / Galaxy S20+ / Galaxy S20 / Galaxy A54 / Galaxy A53 / Galaxy A52 5G / Galaxy A52 / Galaxy A51 / Galaxy A34 / Galaxy A33 / Galaxy A15 5G / Galaxy A15 / Galaxy A14 5G / Galaxy A14 / Galaxy A13 / Galaxy A12",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S23 Ultra",
+     "Galaxy S23+",
+     "Galaxy S23",
+     "Galaxy S23 FE",
+     "Galaxy S22 Ultra",
+     "Galaxy S22+",
+     "Galaxy S22",
+     "Galaxy S21 Ultra",
+     "Galaxy S21+",
+     "Galaxy S21 FE",
+     "Galaxy S21",
+     "Galaxy S20 Ultra",
+     "Galaxy S20+",
+     "Galaxy S20",
+     "Galaxy A54",
+     "Galaxy A53",
+     "Galaxy A52 5G",
+     "Galaxy A52",
+     "Galaxy A51",
+     "Galaxy A34",
+     "Galaxy A33",
+     "Galaxy A15 5G",
+     "Galaxy A15",
+     "Galaxy A14 5G",
+     "Galaxy A14",
+     "Galaxy A13",
+     "Galaxy A12"
+    ]
+   },
+   {
+    "id": "samsung-charging-port-galaxy-s23-ultra",
+    "label": "Charging port repair — Galaxy S23 Ultra / Galaxy S23+ / Galaxy S23 / Galaxy S23 FE / Galaxy S22 Ultra / Galaxy S22+ / Galaxy S22 / Galaxy S21 Ultra / Galaxy S21+ / Galaxy S21 FE / Galaxy S21 / Galaxy S20 Ultra / Galaxy S20+ / Galaxy S20 / Galaxy A54 / Galaxy A53 / Galaxy A52 5G / Galaxy A52 / Galaxy A51 / Galaxy A34 / Galaxy A33 / Galaxy A15 5G / Galaxy A15 / Galaxy A14 5G / Galaxy A14 / Galaxy A13 / Galaxy A12",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S23 Ultra",
+     "Galaxy S23+",
+     "Galaxy S23",
+     "Galaxy S23 FE",
+     "Galaxy S22 Ultra",
+     "Galaxy S22+",
+     "Galaxy S22",
+     "Galaxy S21 Ultra",
+     "Galaxy S21+",
+     "Galaxy S21 FE",
+     "Galaxy S21",
+     "Galaxy S20 Ultra",
+     "Galaxy S20+",
+     "Galaxy S20",
+     "Galaxy A54",
+     "Galaxy A53",
+     "Galaxy A52 5G",
+     "Galaxy A52",
+     "Galaxy A51",
+     "Galaxy A34",
+     "Galaxy A33",
+     "Galaxy A15 5G",
+     "Galaxy A15",
+     "Galaxy A14 5G",
+     "Galaxy A14",
+     "Galaxy A13",
+     "Galaxy A12"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s23",
+    "label": "Screen replacement — Galaxy S23",
+    "issue": "screen",
+    "fixed": 149,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S23"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s22-ultra",
+    "label": "Screen replacement — Galaxy S22 Ultra",
+    "issue": "screen",
+    "fixed": 210,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S22 Ultra"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s22-plus",
+    "label": "Screen replacement — Galaxy S22+ / Galaxy S20+",
+    "issue": "screen",
+    "fixed": 160,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S22+",
+     "Galaxy S20+"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s21-ultra",
+    "label": "Screen replacement — Galaxy S21 Ultra / Galaxy S21+",
+    "issue": "screen",
+    "fixed": 240,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S21 Ultra",
+     "Galaxy S21+"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s21-fe",
+    "label": "Screen replacement — Galaxy S21 FE",
+    "issue": "screen",
+    "fixed": 114,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S21 FE"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s21",
+    "label": "Screen replacement — Galaxy S21",
+    "issue": "screen",
+    "fixed": 170,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S21"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s20-ultra",
+    "label": "Screen replacement — Galaxy S20 Ultra",
+    "issue": "screen",
+    "fixed": 220,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S20 Ultra"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-s20",
+    "label": "Screen replacement — Galaxy S20",
+    "issue": "screen",
+    "fixed": 164,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy S20"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a57",
+    "label": "Screen replacement — Galaxy A57 / Galaxy A37",
+    "issue": "screen",
+    "fixed": 200,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A57",
+     "Galaxy A37"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a55",
+    "label": "Screen replacement — Galaxy A55 / Galaxy A34",
+    "issue": "screen",
+    "fixed": 95,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A55",
+     "Galaxy A34"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a54",
+    "label": "Screen replacement — Galaxy A54 / Galaxy A52 5G",
+    "issue": "screen",
+    "fixed": 89,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A54",
+     "Galaxy A52 5G"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a53",
+    "label": "Screen replacement — Galaxy A53 / Galaxy A51 / Galaxy A33 / Galaxy A14 5G / Galaxy A14 / Galaxy A13 / Galaxy A12",
+    "issue": "screen",
+    "fixed": 75,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A53",
+     "Galaxy A51",
+     "Galaxy A33",
+     "Galaxy A14 5G",
+     "Galaxy A14",
+     "Galaxy A13",
+     "Galaxy A12"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a52",
+    "label": "Screen replacement — Galaxy A52",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A52"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a36",
+    "label": "Screen replacement — Galaxy A36",
+    "issue": "screen",
+    "fixed": 110,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A36"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a35",
+    "label": "Screen replacement — Galaxy A35",
+    "issue": "screen",
+    "fixed": 105,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A35"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a26",
+    "label": "Screen replacement — Galaxy A26",
+    "issue": "screen",
+    "fixed": 85,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A26"
+    ]
+   },
+   {
+    "id": "samsung-screen-galaxy-a17",
+    "label": "Screen replacement — Galaxy A17",
+    "issue": "screen",
+    "fixed": 150,
+    "brands": [
+     "Samsung"
+    ],
+    "models": [
+     "Galaxy A17"
+    ]
+   }
+  ],
+  "pixel": [
+   {
+    "id": "pixel-screen-pixel-9-pro-xl",
+    "label": "Screen replacement — Pixel 9 Pro XL",
+    "issue": "screen",
+    "fixed": 230,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9 Pro XL"
+    ]
+   },
+   {
+    "id": "pixel-battery-pixel-9-pro-xl",
+    "label": "Battery replacement — Pixel 9 Pro XL / Pixel 9 Pro / Pixel 9a / Pixel 9 / Pixel 8 Pro / Pixel 8a / Pixel 8",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9 Pro XL",
+     "Pixel 9 Pro",
+     "Pixel 9a",
+     "Pixel 9",
+     "Pixel 8 Pro",
+     "Pixel 8a",
+     "Pixel 8"
+    ]
+   },
+   {
+    "id": "pixel-charging-port-pixel-9-pro-xl",
+    "label": "Charging port repair — Pixel 9 Pro XL / Pixel 9 Pro / Pixel 9a / Pixel 9 / Pixel 8a",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9 Pro XL",
+     "Pixel 9 Pro",
+     "Pixel 9a",
+     "Pixel 9",
+     "Pixel 8a"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-9-pro",
+    "label": "Screen replacement — Pixel 9 Pro / Pixel 8 Pro",
+    "issue": "screen",
+    "fixed": 194,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9 Pro",
+     "Pixel 8 Pro"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-9a",
+    "label": "Screen replacement — Pixel 9a",
+    "issue": "screen",
+    "fixed": 144,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9a"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-9",
+    "label": "Screen replacement — Pixel 9 / Pixel 8 / Pixel 7",
+    "issue": "screen",
+    "fixed": 174,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 9",
+     "Pixel 8",
+     "Pixel 7"
+    ]
+   },
+   {
+    "id": "pixel-charging-port-pixel-8-pro",
+    "label": "Charging port repair — Pixel 8 Pro / Pixel 8 / Pixel Fold / Pixel 7 Pro / Pixel 7a / Pixel 7 / Pixel 6 Pro / Pixel 6a / Pixel 6 / Pixel 5",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 8 Pro",
+     "Pixel 8",
+     "Pixel Fold",
+     "Pixel 7 Pro",
+     "Pixel 7a",
+     "Pixel 7",
+     "Pixel 6 Pro",
+     "Pixel 6a",
+     "Pixel 6",
+     "Pixel 5"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-8a",
+    "label": "Screen replacement — Pixel 8a",
+    "issue": "screen",
+    "fixed": 129,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 8a"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-fold",
+    "label": "Screen replacement — Pixel Fold",
+    "issue": "screen",
+    "fixed": 399,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel Fold"
+    ]
+   },
+   {
+    "id": "pixel-battery-pixel-fold",
+    "label": "Battery replacement — Pixel Fold / Pixel 7 Pro / Pixel 7a / Pixel 7 / Pixel 6 Pro / Pixel 6a / Pixel 6 / Pixel 5",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel Fold",
+     "Pixel 7 Pro",
+     "Pixel 7a",
+     "Pixel 7",
+     "Pixel 6 Pro",
+     "Pixel 6a",
+     "Pixel 6",
+     "Pixel 5"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-7-pro",
+    "label": "Screen replacement — Pixel 7 Pro",
+    "issue": "screen",
+    "fixed": 195,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 7 Pro"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-7a",
+    "label": "Screen replacement — Pixel 7a / Pixel 6a",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 7a",
+     "Pixel 6a"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-6-pro",
+    "label": "Screen replacement — Pixel 6 Pro",
+    "issue": "screen",
+    "fixed": 180,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 6 Pro"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-6",
+    "label": "Screen replacement — Pixel 6",
+    "issue": "screen",
+    "fixed": 149,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 6"
+    ]
+   },
+   {
+    "id": "pixel-screen-pixel-5",
+    "label": "Screen replacement — Pixel 5",
+    "issue": "screen",
+    "fixed": 160,
+    "brands": [
+     "Google Pixel"
+    ],
+    "models": [
+     "Pixel 5"
+    ]
+   }
+  ],
+  "oneplus": [
+   {
+    "id": "oneplus-screen-oneplus-13t",
+    "label": "Screen replacement — OnePlus 13T",
+    "issue": "screen",
+    "fixed": 170,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13T"
+    ]
+   },
+   {
+    "id": "oneplus-battery-oneplus-13t",
+    "label": "Battery replacement — OnePlus 13T / OnePlus 13s / OnePlus 13R / OnePlus 13 / OnePlus 12R / OnePlus 12 / OnePlus 11",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13T",
+     "OnePlus 13s",
+     "OnePlus 13R",
+     "OnePlus 13",
+     "OnePlus 12R",
+     "OnePlus 12",
+     "OnePlus 11"
+    ]
+   },
+   {
+    "id": "oneplus-charging-port-oneplus-13t",
+    "label": "Charging port repair — OnePlus 13T / OnePlus 13s / OnePlus 13R / OnePlus 13 / OnePlus 12R / OnePlus 12 / OnePlus 11",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13T",
+     "OnePlus 13s",
+     "OnePlus 13R",
+     "OnePlus 13",
+     "OnePlus 12R",
+     "OnePlus 12",
+     "OnePlus 11"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-13s",
+    "label": "Screen replacement — OnePlus 13s",
+    "issue": "screen",
+    "fixed": 165,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13s"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-13r",
+    "label": "Screen replacement — OnePlus 13R / OnePlus 12",
+    "issue": "screen",
+    "fixed": 150,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13R",
+     "OnePlus 12"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-13",
+    "label": "Screen replacement — OnePlus 13",
+    "issue": "screen",
+    "fixed": 160,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 13"
+    ]
+   },
+   {
+    "id": "oneplus-screen-nord-ce-4",
+    "label": "Screen replacement — Nord CE 4 / Nord 3 / OnePlus 8 Pro",
+    "issue": "screen",
+    "fixed": 110,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord CE 4",
+     "Nord 3",
+     "OnePlus 8 Pro"
+    ]
+   },
+   {
+    "id": "oneplus-battery-nord-ce-4",
+    "label": "Battery replacement — Nord CE 4 / Nord 4 / Nord 3 / OnePlus 11R / OnePlus 10T / OnePlus 10 Pro",
+    "issue": "battery",
+    "fixed": 55,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord CE 4",
+     "Nord 4",
+     "Nord 3",
+     "OnePlus 11R",
+     "OnePlus 10T",
+     "OnePlus 10 Pro"
+    ]
+   },
+   {
+    "id": "oneplus-charging-port-nord-ce-4",
+    "label": "Charging port repair — Nord CE 4 / Nord 4 / Nord 3 / OnePlus 11R / OnePlus 10T / OnePlus 10 Pro",
+    "issue": "charging-port",
+    "fixed": 55,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord CE 4",
+     "Nord 4",
+     "Nord 3",
+     "OnePlus 11R",
+     "OnePlus 10T",
+     "OnePlus 10 Pro"
+    ]
+   },
+   {
+    "id": "oneplus-screen-nord-4",
+    "label": "Screen replacement — Nord 4 / OnePlus 10T",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord 4",
+     "OnePlus 10T"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-12r",
+    "label": "Screen replacement — OnePlus 12R / OnePlus 11",
+    "issue": "screen",
+    "fixed": 140,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 12R",
+     "OnePlus 11"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-11r",
+    "label": "Screen replacement — OnePlus 11R / OnePlus 10 Pro",
+    "issue": "screen",
+    "fixed": 130,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 11R",
+     "OnePlus 10 Pro"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-8t",
+    "label": "Screen replacement — OnePlus 8T / OnePlus 8 5G",
+    "issue": "screen",
+    "fixed": 100,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 8T",
+     "OnePlus 8 5G"
+    ]
+   },
+   {
+    "id": "oneplus-battery-oneplus-8t",
+    "label": "Battery replacement — OnePlus 8T / OnePlus 8 Pro / OnePlus 8 5G / OnePlus 8",
+    "issue": "battery",
+    "fixed": 50,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 8T",
+     "OnePlus 8 Pro",
+     "OnePlus 8 5G",
+     "OnePlus 8"
+    ]
+   },
+   {
+    "id": "oneplus-charging-port-oneplus-8t",
+    "label": "Charging port repair — OnePlus 8T / OnePlus 8 Pro / OnePlus 8 5G / OnePlus 8",
+    "issue": "charging-port",
+    "fixed": 50,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 8T",
+     "OnePlus 8 Pro",
+     "OnePlus 8 5G",
+     "OnePlus 8"
+    ]
+   },
+   {
+    "id": "oneplus-screen-nord",
+    "label": "Screen replacement — Nord",
+    "issue": "screen",
+    "fixed": 90,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord"
+    ]
+   },
+   {
+    "id": "oneplus-battery-nord",
+    "label": "Battery replacement — Nord",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord"
+    ]
+   },
+   {
+    "id": "oneplus-charging-port-nord",
+    "label": "Charging port repair — Nord",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "Nord"
+    ]
+   },
+   {
+    "id": "oneplus-screen-oneplus-8",
+    "label": "Screen replacement — OnePlus 8",
+    "issue": "screen",
+    "fixed": 95,
+    "brands": [
+     "OnePlus"
+    ],
+    "models": [
+     "OnePlus 8"
+    ]
+   }
+  ],
+  "oppo": [
+   {
+    "id": "oppo-screen-find-x5-pro",
+    "label": "Screen replacement — Find X5 Pro",
+    "issue": "screen",
+    "fixed": 175,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Find X5 Pro"
+    ]
+   },
+   {
+    "id": "oppo-battery-find-x5-pro",
+    "label": "Battery replacement — Find X5 Pro / Find X5",
+    "issue": "battery",
+    "fixed": 50,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Find X5 Pro",
+     "Find X5"
+    ]
+   },
+   {
+    "id": "oppo-charging-port-find-x5-pro",
+    "label": "Charging port repair — Find X5 Pro / Find X5 / Reno 11 / Reno 10 / Reno 8",
+    "issue": "charging-port",
+    "fixed": 30,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Find X5 Pro",
+     "Find X5",
+     "Reno 11",
+     "Reno 10",
+     "Reno 8"
+    ]
+   },
+   {
+    "id": "oppo-screen-find-x5",
+    "label": "Screen replacement — Find X5",
+    "issue": "screen",
+    "fixed": 155,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Find X5"
+    ]
+   },
+   {
+    "id": "oppo-screen-reno-11",
+    "label": "Screen replacement — Reno 11",
+    "issue": "screen",
+    "fixed": 130,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Reno 11"
+    ]
+   },
+   {
+    "id": "oppo-battery-reno-11",
+    "label": "Battery replacement — Reno 11 / Reno 10 / Reno 8 / A79 / A78 / A57",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Reno 11",
+     "Reno 10",
+     "Reno 8",
+     "A79",
+     "A78",
+     "A57"
+    ]
+   },
+   {
+    "id": "oppo-screen-reno-10",
+    "label": "Screen replacement — Reno 10",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Reno 10"
+    ]
+   },
+   {
+    "id": "oppo-screen-reno-8",
+    "label": "Screen replacement — Reno 8",
+    "issue": "screen",
+    "fixed": 100,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "Reno 8"
+    ]
+   },
+   {
+    "id": "oppo-screen-a79",
+    "label": "Screen replacement — A79",
+    "issue": "screen",
+    "fixed": 80,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "A79"
+    ]
+   },
+   {
+    "id": "oppo-charging-port-a79",
+    "label": "Charging port repair — A79 / A78 / A57",
+    "issue": "charging-port",
+    "fixed": 25,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "A79",
+     "A78",
+     "A57"
+    ]
+   },
+   {
+    "id": "oppo-screen-a78",
+    "label": "Screen replacement — A78",
+    "issue": "screen",
+    "fixed": 75,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "A78"
+    ]
+   },
+   {
+    "id": "oppo-screen-a57",
+    "label": "Screen replacement — A57",
+    "issue": "screen",
+    "fixed": 65,
+    "brands": [
+     "Oppo"
+    ],
+    "models": [
+     "A57"
+    ]
+   }
+  ],
+  "motorola": [
+   {
+    "id": "motorola-screen-edge-50-fusion",
+    "label": "Screen replacement — Edge 50 Fusion",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 50 Fusion"
+    ]
+   },
+   {
+    "id": "motorola-battery-edge-50-fusion",
+    "label": "Battery replacement — Edge 50 Fusion / Edge 40",
+    "issue": "battery",
+    "fixed": 50,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 50 Fusion",
+     "Edge 40"
+    ]
+   },
+   {
+    "id": "motorola-charging-port-edge-50-fusion",
+    "label": "Charging port repair — Edge 50 Fusion / Edge 40 / Edge 40 Neo",
+    "issue": "charging-port",
+    "fixed": 30,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 50 Fusion",
+     "Edge 40",
+     "Edge 40 Neo"
+    ]
+   },
+   {
+    "id": "motorola-screen-edge-40",
+    "label": "Screen replacement — Edge 40",
+    "issue": "screen",
+    "fixed": 130,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 40"
+    ]
+   },
+   {
+    "id": "motorola-screen-edge-40-neo",
+    "label": "Screen replacement — Edge 40 Neo",
+    "issue": "screen",
+    "fixed": 110,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 40 Neo"
+    ]
+   },
+   {
+    "id": "motorola-battery-edge-40-neo",
+    "label": "Battery replacement — Edge 40 Neo / Moto G84 / Moto G54 / Moto G34 / Moto G23 / Moto G14 / Moto E13",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Edge 40 Neo",
+     "Moto G84",
+     "Moto G54",
+     "Moto G34",
+     "Moto G23",
+     "Moto G14",
+     "Moto E13"
+    ]
+   },
+   {
+    "id": "motorola-screen-moto-g84",
+    "label": "Screen replacement — Moto G84",
+    "issue": "screen",
+    "fixed": 95,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Moto G84"
+    ]
+   },
+   {
+    "id": "motorola-charging-port-moto-g84",
+    "label": "Charging port repair — Moto G84 / Moto G54 / Moto G34 / Moto G23 / Moto G14 / Moto E13",
+    "issue": "charging-port",
+    "fixed": 25,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Moto G84",
+     "Moto G54",
+     "Moto G34",
+     "Moto G23",
+     "Moto G14",
+     "Moto E13"
+    ]
+   },
+   {
+    "id": "motorola-screen-moto-g54",
+    "label": "Screen replacement — Moto G54",
+    "issue": "screen",
+    "fixed": 70,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Moto G54"
+    ]
+   },
+   {
+    "id": "motorola-screen-moto-g34",
+    "label": "Screen replacement — Moto G34 / Moto G23 / Moto G14",
+    "issue": "screen",
+    "fixed": 65,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Moto G34",
+     "Moto G23",
+     "Moto G14"
+    ]
+   },
+   {
+    "id": "motorola-screen-moto-e13",
+    "label": "Screen replacement — Moto E13",
+    "issue": "screen",
+    "fixed": 55,
+    "brands": [
+     "Motorola"
+    ],
+    "models": [
+     "Moto E13"
+    ]
+   }
+  ],
+  "xiaomi": [
+   {
+    "id": "xiaomi-screen-xiaomi-15-ultra",
+    "label": "Screen replacement — Xiaomi 15 Ultra",
+    "issue": "screen",
+    "fixed": 220,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 15 Ultra"
+    ]
+   },
+   {
+    "id": "xiaomi-battery-xiaomi-15-ultra",
+    "label": "Battery replacement — Xiaomi 15 Ultra / Xiaomi 15 Pro / Xiaomi 15 / Xiaomi 14 Ultra / Xiaomi 14 Pro / Xiaomi 14 / Xiaomi 13 Ultra / Xiaomi 13 Pro",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 15 Ultra",
+     "Xiaomi 15 Pro",
+     "Xiaomi 15",
+     "Xiaomi 14 Ultra",
+     "Xiaomi 14 Pro",
+     "Xiaomi 14",
+     "Xiaomi 13 Ultra",
+     "Xiaomi 13 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-charging-port-xiaomi-15-ultra",
+    "label": "Charging port repair — Xiaomi 15 Ultra / Xiaomi 15 Pro / Xiaomi 15 / Xiaomi 14 Ultra / Xiaomi 14 Pro / Xiaomi 14 / Xiaomi 13 Ultra / Xiaomi 13 Pro",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 15 Ultra",
+     "Xiaomi 15 Pro",
+     "Xiaomi 15",
+     "Xiaomi 14 Ultra",
+     "Xiaomi 14 Pro",
+     "Xiaomi 14",
+     "Xiaomi 13 Ultra",
+     "Xiaomi 13 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-15-pro",
+    "label": "Screen replacement — Xiaomi 15 Pro",
+    "issue": "screen",
+    "fixed": 190,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 15 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-15",
+    "label": "Screen replacement — Xiaomi 15",
+    "issue": "screen",
+    "fixed": 170,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 15"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-14-ultra",
+    "label": "Screen replacement — Xiaomi 14 Ultra",
+    "issue": "screen",
+    "fixed": 200,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 14 Ultra"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-14-pro",
+    "label": "Screen replacement — Xiaomi 14 Pro",
+    "issue": "screen",
+    "fixed": 175,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 14 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-14",
+    "label": "Screen replacement — Xiaomi 14",
+    "issue": "screen",
+    "fixed": 155,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 14"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-13-ultra",
+    "label": "Screen replacement — Xiaomi 13 Ultra",
+    "issue": "screen",
+    "fixed": 180,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 13 Ultra"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-13-pro",
+    "label": "Screen replacement — Xiaomi 13 Pro",
+    "issue": "screen",
+    "fixed": 160,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 13 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-xiaomi-13",
+    "label": "Screen replacement — Xiaomi 13",
+    "issue": "screen",
+    "fixed": 140,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 13"
+    ]
+   },
+   {
+    "id": "xiaomi-battery-xiaomi-13",
+    "label": "Battery replacement — Xiaomi 13 / Redmi Note 13 Pro+ / Poco X6 Pro / Poco F5",
+    "issue": "battery",
+    "fixed": 55,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 13",
+     "Redmi Note 13 Pro+",
+     "Poco X6 Pro",
+     "Poco F5"
+    ]
+   },
+   {
+    "id": "xiaomi-charging-port-xiaomi-13",
+    "label": "Charging port repair — Xiaomi 13 / Redmi Note 13 Pro+ / Poco X6 Pro / Poco F5",
+    "issue": "charging-port",
+    "fixed": 55,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Xiaomi 13",
+     "Redmi Note 13 Pro+",
+     "Poco X6 Pro",
+     "Poco F5"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-note-13-pro-plus",
+    "label": "Screen replacement — Redmi Note 13 Pro+ / Poco X6 Pro",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13 Pro+",
+     "Poco X6 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-note-13-pro",
+    "label": "Screen replacement — Redmi Note 13 Pro / Poco X6",
+    "issue": "screen",
+    "fixed": 110,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13 Pro",
+     "Poco X6"
+    ]
+   },
+   {
+    "id": "xiaomi-battery-redmi-note-13-pro",
+    "label": "Battery replacement — Redmi Note 13 Pro / Redmi Note 12 Pro / Poco X6 / Poco X5 Pro",
+    "issue": "battery",
+    "fixed": 50,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13 Pro",
+     "Redmi Note 12 Pro",
+     "Poco X6",
+     "Poco X5 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-charging-port-redmi-note-13-pro",
+    "label": "Charging port repair — Redmi Note 13 Pro / Redmi Note 12 Pro / Poco X6 / Poco X5 Pro",
+    "issue": "charging-port",
+    "fixed": 50,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13 Pro",
+     "Redmi Note 12 Pro",
+     "Poco X6",
+     "Poco X5 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-note-13",
+    "label": "Screen replacement — Redmi Note 13",
+    "issue": "screen",
+    "fixed": 90,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13"
+    ]
+   },
+   {
+    "id": "xiaomi-battery-redmi-note-13",
+    "label": "Battery replacement — Redmi Note 13 / Redmi Note 12",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13",
+     "Redmi Note 12"
+    ]
+   },
+   {
+    "id": "xiaomi-charging-port-redmi-note-13",
+    "label": "Charging port repair — Redmi Note 13 / Redmi Note 12",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 13",
+     "Redmi Note 12"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-note-12-pro",
+    "label": "Screen replacement — Redmi Note 12 Pro / Poco X5 Pro",
+    "issue": "screen",
+    "fixed": 100,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 12 Pro",
+     "Poco X5 Pro"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-note-12",
+    "label": "Screen replacement — Redmi Note 12",
+    "issue": "screen",
+    "fixed": 85,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi Note 12"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-redmi-13c",
+    "label": "Screen replacement — Redmi 13C",
+    "issue": "screen",
+    "fixed": 65,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi 13C"
+    ]
+   },
+   {
+    "id": "xiaomi-battery-redmi-13c",
+    "label": "Battery replacement — Redmi 13C",
+    "issue": "battery",
+    "fixed": 40,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi 13C"
+    ]
+   },
+   {
+    "id": "xiaomi-charging-port-redmi-13c",
+    "label": "Charging port repair — Redmi 13C",
+    "issue": "charging-port",
+    "fixed": 40,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Redmi 13C"
+    ]
+   },
+   {
+    "id": "xiaomi-screen-poco-f5",
+    "label": "Screen replacement — Poco F5",
+    "issue": "screen",
+    "fixed": 115,
+    "brands": [
+     "Xiaomi",
+     "Redmi",
+     "Poco"
+    ],
+    "models": [
+     "Poco F5"
+    ]
+   }
+  ],
+  "honor": [
+   {
+    "id": "honor-screen-200-pro",
+    "label": "Screen replacement — 200 Pro",
+    "issue": "screen",
+    "fixed": 120,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Pro"
+    ]
+   },
+   {
+    "id": "honor-battery-200-pro",
+    "label": "Battery replacement — 200 Pro / P40 Pro",
+    "issue": "battery",
+    "fixed": 55,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Pro",
+     "P40 Pro"
+    ]
+   },
+   {
+    "id": "honor-charging-port-200-pro",
+    "label": "Charging port repair — 200 Pro / P40 Pro",
+    "issue": "charging-port",
+    "fixed": 55,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Pro",
+     "P40 Pro"
+    ]
+   },
+   {
+    "id": "honor-screen-200",
+    "label": "Screen replacement — 200",
+    "issue": "screen",
+    "fixed": 100,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200"
+    ]
+   },
+   {
+    "id": "honor-battery-200",
+    "label": "Battery replacement — 200",
+    "issue": "battery",
+    "fixed": 50,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200"
+    ]
+   },
+   {
+    "id": "honor-charging-port-200",
+    "label": "Charging port repair — 200",
+    "issue": "charging-port",
+    "fixed": 50,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200"
+    ]
+   },
+   {
+    "id": "honor-screen-200-lite",
+    "label": "Screen replacement — 200 Lite",
+    "issue": "screen",
+    "fixed": 80,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Lite"
+    ]
+   },
+   {
+    "id": "honor-battery-200-lite",
+    "label": "Battery replacement — 200 Lite / P30 Pro / P30",
+    "issue": "battery",
+    "fixed": 45,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Lite",
+     "P30 Pro",
+     "P30"
+    ]
+   },
+   {
+    "id": "honor-charging-port-200-lite",
+    "label": "Charging port repair — 200 Lite / P30 Pro / P30",
+    "issue": "charging-port",
+    "fixed": 45,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Lite",
+     "P30 Pro",
+     "P30"
+    ]
+   },
+   {
+    "id": "honor-screen-200-smart",
+    "label": "Screen replacement — 200 Smart",
+    "issue": "screen",
+    "fixed": 70,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Smart"
+    ]
+   },
+   {
+    "id": "honor-battery-200-smart",
+    "label": "Battery replacement — 200 Smart / P20 Pro",
+    "issue": "battery",
+    "fixed": 40,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Smart",
+     "P20 Pro"
+    ]
+   },
+   {
+    "id": "honor-charging-port-200-smart",
+    "label": "Charging port repair — 200 Smart / P20 Pro",
+    "issue": "charging-port",
+    "fixed": 40,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "200 Smart",
+     "P20 Pro"
+    ]
+   },
+   {
+    "id": "honor-screen-mate-xs-2",
+    "label": "Screen replacement — Mate Xs 2",
+    "issue": "screen",
+    "fixed": 200,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "Mate Xs 2"
+    ]
+   },
+   {
+    "id": "honor-battery-mate-xs-2",
+    "label": "Battery replacement — Mate Xs 2",
+    "issue": "battery",
+    "fixed": 65,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "Mate Xs 2"
+    ]
+   },
+   {
+    "id": "honor-charging-port-mate-xs-2",
+    "label": "Charging port repair — Mate Xs 2",
+    "issue": "charging-port",
+    "fixed": 65,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "Mate Xs 2"
+    ]
+   },
+   {
+    "id": "honor-screen-p40-pro",
+    "label": "Screen replacement — P40 Pro",
+    "issue": "screen",
+    "fixed": 150,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P40 Pro"
+    ]
+   },
+   {
+    "id": "honor-screen-p30-pro",
+    "label": "Screen replacement — P30 Pro",
+    "issue": "screen",
+    "fixed": 140,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P30 Pro"
+    ]
+   },
+   {
+    "id": "honor-screen-p30",
+    "label": "Screen replacement — P30",
+    "issue": "screen",
+    "fixed": 110,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P30"
+    ]
+   },
+   {
+    "id": "honor-screen-p20-pro",
+    "label": "Screen replacement — P20 Pro",
+    "issue": "screen",
+    "fixed": 85,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P20 Pro"
+    ]
+   },
+   {
+    "id": "honor-screen-p20",
+    "label": "Screen replacement — P20",
+    "issue": "screen",
+    "fixed": 75,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P20"
+    ]
+   },
+   {
+    "id": "honor-battery-p20",
+    "label": "Battery replacement — P20 / P20 Lite / Y6",
+    "issue": "battery",
+    "fixed": 35,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P20",
+     "P20 Lite",
+     "Y6"
+    ]
+   },
+   {
+    "id": "honor-charging-port-p20",
+    "label": "Charging port repair — P20 / P20 Lite / Y6",
+    "issue": "charging-port",
+    "fixed": 35,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P20",
+     "P20 Lite",
+     "Y6"
+    ]
+   },
+   {
+    "id": "honor-screen-p20-lite",
+    "label": "Screen replacement — P20 Lite",
+    "issue": "screen",
+    "fixed": 65,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "P20 Lite"
+    ]
+   },
+   {
+    "id": "honor-screen-y6",
+    "label": "Screen replacement — Y6",
+    "issue": "screen",
+    "fixed": 55,
+    "brands": [
+     "Honor",
+     "Huawei"
+    ],
+    "models": [
+     "Y6"
+    ]
+   }
+  ]
+ },
+ "tablet": [
+  {
+   "id": "tab-screen",
+   "label": "Screen replacement",
+   "min": 55,
+   "max": 280,
+   "plus": true,
+   "issue": "screen"
+  },
+  {
+   "id": "tab-battery",
+   "label": "Battery replacement",
+   "min": 45,
+   "max": 140,
+   "issue": "battery"
+  },
+  {
+   "id": "tab-port",
+   "label": "Charging port repair",
+   "min": 40,
+   "max": 110,
+   "issue": "charging-port"
+  },
+  {
+   "id": "tab-liquid",
+   "label": "Liquid damage check & treatment",
+   "min": 25,
+   "max": 75,
+   "issue": "water-damage"
+  },
+  {
+   "id": "tab-camera",
+   "label": "Camera repair",
+   "min": 50,
+   "max": 150,
+   "issue": "camera"
+  },
+  {
+   "id": "tab-software",
+   "label": "Software diagnosis & repair",
+   "min": 30,
+   "max": 80,
+   "issue": "software-data"
+  },
+  {
+   "id": "tab-speaker",
+   "label": "Speaker / audio repair",
+   "issue": "speaker-mic"
+  },
+  {
+   "id": "tab-mic",
+   "label": "Microphone repair",
+   "issue": "speaker-mic"
+  },
+  {
+   "id": "tab-back",
+   "label": "Back glass / housing repair",
+   "issue": "back-glass"
+  },
+  {
+   "id": "tab-buttons",
+   "label": "Power / volume button repair"
+  },
+  {
+   "id": "tab-wifi",
+   "label": "Wi-Fi / connectivity repair"
+  }
+ ]
+}

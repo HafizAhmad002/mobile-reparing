@@ -112,7 +112,7 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
             [CalendarCheck, stats.free, 'Free days in the next 7'],
           ].map(([Icon, n, text]) => (
             <div key={text} className={tile}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEEAE0] text-ink"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-band text-ink"><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
               <div className="min-w-0"><dd className="text-xl font-extrabold leading-tight">{n}</dd><dt className="truncate text-xs text-muted">{text}</dt></div>
             </div>
           ))}
@@ -121,7 +121,7 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
       {/* Toolbar */}
       <div className="rounded-xl border border-line bg-white p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative inline-flex rounded-lg bg-[#EEEAE0] p-1" role="group" aria-label="Calendar view">
+          <div className="relative inline-flex rounded-lg bg-band p-1" role="group" aria-label="Calendar view">
             {VIEWS.map(([k, text]) => (
               <button key={k} type="button" aria-pressed={view === k} onClick={() => onView(k)}
                 className={`relative h-9 flex-1 rounded-lg px-4 text-sm font-bold transition-colors sm:flex-none ${view === k ? 'text-ink' : 'text-muted hover:text-ink'}`}>
@@ -154,7 +154,7 @@ export default function Schedule({ orders, date, view, onDate, onView, onOpen })
               ))}
             </div>
             <div className="flex gap-2 lg:ml-auto">
-              <div className="inline-flex rounded-lg bg-[#EEEAE0] p-1" role="group" aria-label="Order type">
+              <div className="inline-flex rounded-lg bg-band p-1" role="group" aria-label="Order type">
                 {[['repairs', 'Repairs'], ['accessories', 'Accessories']].map(([k, text]) => (
                   <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)}
                     className={`h-8 rounded-lg px-3 text-[13px] font-bold ${type === k ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}>{text}</button>

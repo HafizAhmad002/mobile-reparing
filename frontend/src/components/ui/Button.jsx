@@ -14,7 +14,7 @@ const VARIANTS = {
 }
 const SIZES = { md: 'h-12 px-6 text-[15px]', lg: 'h-[52px] px-7 text-base' }
 // Disabled buttons are grey (never the brand colour), so it is clear they can't be pressed yet
-const DISABLED = 'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#CFCABB] disabled:text-white disabled:hover:bg-[#CFCABB]'
+const DISABLED = 'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-field disabled:text-white disabled:hover:bg-field'
 
 // Renders <Link> with "to", <a> with "href", otherwise <button>.
 export default function Button({

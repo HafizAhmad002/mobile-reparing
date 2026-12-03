@@ -50,6 +50,30 @@ def race(client, requests):
     return sorted(r.status_code for r in client.portal.call(send))
 
 
+def test_prices_follow_the_price_list(client):
+    def price(brand, model, issue, kind="phone"):
+        body = {"device": {"kind": kind, "brand": brand, "model": model}, "issues": [issue]}
+        return client.post(f"{API}/estimate", json=body).json()["text"]
+
+    # the client's spreadsheets: one price per model
+    assert price("Apple", "iPhone SE (2020)", "screen") == "£29.99"
+    assert price("Apple", "iphone 13", "back-glass") == "£55"
+    assert price("Samsung", "Galaxy A52", "screen") == "£120"
+    assert price("Samsung", "Galaxy A52 5G", "screen") == "£89"
+    # a brand with its own list: a model that isn't on it is quoted, not guessed
+    assert price("Samsung", "Galaxy Note 8", "screen") is None
+    assert price("Apple", "iPhone 18 Pro", "battery") is None
+    # repairs and brands the spreadsheets don't list keep their earlier prices
+    assert price("Apple", "iPhone 13", "camera") == "£30 – £60"
+    assert price("Vivo", "V50", "battery") == "£22 – £35"
+    assert price("Samsung", "Galaxy S24", "back-glass") == "£20 – £45"
+    assert price("Apple", "iPhone 13", "water-damage") == "FREE"
+    # tablets: one estimate per repair
+    assert price("Apple iPad", "iPad Air (2022)", "screen", "tablet") == "£55 – £280+"
+    assert price("Samsung Galaxy Tab", "Galaxy Tab S9", "water-damage", "tablet") == "£25 – £75"
+    assert price("Apple iPad", "iPad Air (2022)", "speaker-mic", "tablet") is None
+
+
 def test_health_and_public_information(client):
     assert client.get("/health").json() == {"status": "ok"}
     settings = client.get(f"{API}/settings").json()
@@ -60,7 +84,7 @@ def test_health_and_public_information(client):
 def test_booking_is_priced_by_the_server(client):
     order = book(client, price=1, status="completed")["order"]
     assert order["status"] == "new" and order["price"] is None
-    assert order["estimate"] == {"min": 75, "max": 95}
+    assert order["estimate"] == {"min": 55, "max": 55}
     assert order["customer"]["phone"] == "+447700900123"
     for private in ("adminNote", "version", "techLocation", "uploadHash"):
         assert private not in order
@@ -528,7 +552,7 @@ def test_settings_change_prices_and_working_days(client, admin):
         f"{API}/admin/settings",
         json={
             "schedule": {**schedule, "workDays": []},
-            "prices": {"ip-screen-13": {"fixed": 99}},
+            "prices": {"iphone-screen-iphone-15": {"fixed": 99}},
         },
         headers=admin,
     )

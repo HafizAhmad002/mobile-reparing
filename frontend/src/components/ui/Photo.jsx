@@ -7,7 +7,7 @@ import { Image as ImageIcon } from 'lucide-react'
 export default function Photo({ src, alt, className = '', rounded = 'rounded-xl', fit = 'object-cover', product = false }) {
   const [state, setState] = useState('loading') // loading | loaded | error
   return (
-    <div className={`relative overflow-hidden ${product ? 'bg-[#F2EFE6] p-1.5' : 'bg-photo'} ${rounded} ${className}`}>
+    <div className={`relative overflow-hidden ${product ? 'bg-page p-1.5' : 'bg-photo'} ${rounded} ${className}`}>
       {state === 'error' ? (
         <div className="grid h-full w-full place-items-center p-4 text-center text-[13px] text-muted">
           <div>

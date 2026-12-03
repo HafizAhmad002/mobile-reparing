@@ -27,7 +27,7 @@ function Item({ n, onGo }) {
   const { icon: Icon, cls } = styleOf(n.type)
   return (
     <li>
-      <button type="button" onClick={() => onGo(n)} className={`flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#F2EFE6] ${n.read ? '' : 'bg-tint/40'}`}>
+      <button type="button" onClick={() => onGo(n)} className={`flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-page ${n.read ? '' : 'bg-tint/40'}`}>
         <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-full ${cls}`}><Icon size={16} aria-hidden="true" /></span>
         <span className="min-w-0 flex-1">
           <span className={`block truncate text-sm ${n.read ? 'font-semibold text-body' : 'font-extrabold text-ink'}`}>{n.title}</span>
@@ -147,7 +147,7 @@ export default function NotificationBell({ onViewAll }) {
             </div>
           ))}
         </div>
-        <button type="button" onClick={() => { setOpen(false); onViewAll() }} className="shrink-0 border-t border-line py-3 text-sm font-bold text-accent hover:bg-[#F2EFE6]">View all</button>
+        <button type="button" onClick={() => { setOpen(false); onViewAll() }} className="shrink-0 border-t border-line py-3 text-sm font-bold text-accent hover:bg-page">View all</button>
       </Popover>
     </div>
   )
@@ -203,17 +203,17 @@ export function NotificationSettings({ prefs, onChange }) {
     onChange({ desktop: p === 'granted' })
   }
   const Toggle = ({ k, label, text }) => (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl bg-[#F2EFE6] p-4">
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl bg-page p-4">
       <span className="text-sm"><b className="block text-ink">{label}</b><span className="text-xs text-muted">{text}</span></span>
-      <input type="checkbox" role="switch" checked={Boolean(prefs[k])} onChange={(e) => onChange({ [k]: e.target.checked })} className="mt-1 size-5 shrink-0 accent-[#183f35]" />
+      <input type="checkbox" role="switch" checked={Boolean(prefs[k])} onChange={(e) => onChange({ [k]: e.target.checked })} className="mt-1 size-5 shrink-0 accent-accent" />
     </label>
   )
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 rounded-2xl bg-[#F2EFE6] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl bg-page p-4 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-sm"><b className="block text-ink">Desktop notifications</b><span className="text-xs text-muted">{perm === 'granted' ? 'Allowed. You get a notification when this tab is in the background.' : perm === 'denied' ? 'Blocked in your browser settings. Allow notifications for this site there.' : perm === 'unsupported' ? 'This browser does not support notifications.' : 'Get a notification on your computer or phone when the tab is hidden.'}</span></span>
         {perm === 'default' && <button type="button" onClick={allow} className="h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-white">Allow desktop notifications</button>}
-        {perm === 'granted' && <input type="checkbox" role="switch" aria-label="Desktop notifications" checked={Boolean(prefs.desktop)} onChange={(e) => onChange({ desktop: e.target.checked })} className="size-5 accent-[#183f35]" />}
+        {perm === 'granted' && <input type="checkbox" role="switch" aria-label="Desktop notifications" checked={Boolean(prefs.desktop)} onChange={(e) => onChange({ desktop: e.target.checked })} className="size-5 accent-accent" />}
       </div>
       <Toggle k="sound" label="Play a sound" text="A short ping when something new arrives." />
       <Toggle k="emailOrders" label="Email me for new orders" text={prefs.emailReady ? 'An email to your admin address for every new booking, order or warranty claim.' : 'Not set up yet: add the email (SMTP) settings to backend/.env. See the backend README.'} />

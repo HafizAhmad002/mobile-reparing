@@ -86,7 +86,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
               const isToday = d.iso === today
               return (
                 <button key={d.iso} type="button" onClick={() => onDay(d.iso)} title="Open this day’s plan"
-                  className={`border-l border-line px-2 py-3 text-center transition-colors hover:bg-[#F2EFE6] ${d.iso === date ? 'bg-tint/60' : ''}`}>
+                  className={`border-l border-line px-2 py-3 text-center transition-colors hover:bg-page ${d.iso === date ? 'bg-tint/60' : ''}`}>
                   <span className={`block text-[11px] font-bold uppercase tracking-[0.06em] ${isToday ? 'text-accent' : 'text-muted'}`}>{d.name}</span>
                   <span className={`mx-auto mt-1 grid size-9 place-items-center rounded-full text-lg font-extrabold ${isToday ? 'bg-accent text-white' : 'text-ink'}`}>{d.num}</span>
                   <span className={`mt-1 block text-[11px] font-semibold ${d.off || !d.open ? 'text-muted' : d.count ? 'text-accent' : 'text-success'}`}>
@@ -147,8 +147,8 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
                       : `linear-gradient(to bottom, #ECE8DE 1px, transparent 1px), linear-gradient(to bottom, transparent ${HOUR / 2}px, #F4F2EA ${HOUR / 2}px, #F4F2EA ${HOUR / 2 + 1}px, transparent ${HOUR / 2 + 1}px)`,
                     backgroundSize: closed ? 'auto' : `100% ${HOUR}px`,
                   }}>
-                  {!closed && workFrom > from && <div className="absolute inset-x-0 top-0 bg-[#F2EFE6]/80" style={{ height: y(workFrom) }} aria-hidden="true" />}
-                  {!closed && workTo < to && <div className="absolute inset-x-0 bg-[#F2EFE6]/80" style={{ top: y(workTo), bottom: 0 }} aria-hidden="true" />}
+                  {!closed && workFrom > from && <div className="absolute inset-x-0 top-0 bg-page/80" style={{ height: y(workFrom) }} aria-hidden="true" />}
+                  {!closed && workTo < to && <div className="absolute inset-x-0 bg-page/80" style={{ top: y(workTo), bottom: 0 }} aria-hidden="true" />}
                   {closed && <p className="absolute inset-x-0 top-4 text-center text-xs font-bold text-muted">{d.off ? 'Time off' : 'Closed'}</p>}
 
                   {d.plan.steps.map((s, i) => {

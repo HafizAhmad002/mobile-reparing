@@ -67,7 +67,7 @@ function MessageCard({ m }) {
       <div className="mt-3 flex flex-wrap gap-2">
         {isEmail && <a href={`mailto:${m.contact}?subject=${encodeURIComponent(`Re: ${m.topic}`)}`} className="inline-flex h-10 items-center gap-2 rounded-lg border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent"><Mail size={15} aria-hidden="true" /> Email</a>}
         {digits.length >= 9 && <a href={`https://wa.me/${digits.startsWith('0') ? `44${digits.slice(1)}` : digits}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-field px-4 text-sm font-bold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={15} aria-hidden="true" /> WhatsApp</a>}
-        {!m.read && <button type="button" onClick={() => setMessageRead(m.id)} className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-bold text-muted hover:bg-[#F2EFE6]">Mark as read</button>}
+        {!m.read && <button type="button" onClick={() => setMessageRead(m.id)} className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-bold text-muted hover:bg-page">Mark as read</button>}
         <button type="button" onClick={() => window.confirm(`Delete the message from ${m.name}?`) && deleteMessage(m.id)} className="ml-auto inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]"><Trash2 size={15} aria-hidden="true" /> Delete</button>
       </div>
     </li>
@@ -206,7 +206,7 @@ function Dashboard() {
       <button key={s.id} type="button" onClick={() => go(s.id)} aria-current={on ? 'page' : undefined}
         className={mobile
           ? `inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-bold ${on ? 'bg-accent text-white' : 'bg-white text-body'}`
-          : `flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-bold transition-colors ${on ? 'bg-white text-ink shadow-[0_6px_20px_-12px_rgba(14,15,19,0.4)]' : 'text-[#CDD9CF] hover:bg-white/10 hover:text-white'}`}>
+          : `flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-bold transition-colors ${on ? 'bg-white text-ink shadow-[0_6px_20px_-12px_rgba(14,15,19,0.4)]' : 'text-tint hover:bg-white/10 hover:text-white'}`}>
         <Icon size={18} strokeWidth={2} aria-hidden="true" className={!mobile && on ? 'text-accent' : ''} />
         <span className="flex-1 text-left">{s.label}</span>
         {badges[s.id] > 0 && <span className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${on ? 'bg-accent text-white' : mobile ? 'bg-tint text-accent' : 'bg-white/15 text-white'}`}>{badges[s.id]}</span>}
@@ -225,8 +225,8 @@ function Dashboard() {
         </div>
         <nav className="mt-8 space-y-1" aria-label="Admin sections">{SECTIONS.map((s) => navItem(s, false))}</nav>
         <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
-          <Link to="/" className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-[#CDD9CF] hover:bg-white/10 hover:text-white"><ExternalLink size={18} aria-hidden="true" /> View website</Link>
-          <button type="button" onClick={lock} className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-[#CDD9CF] hover:bg-white/10 hover:text-white"><Lock size={18} aria-hidden="true" /> Lock admin</button>
+          <Link to="/" className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-tint hover:bg-white/10 hover:text-white"><ExternalLink size={18} aria-hidden="true" /> View website</Link>
+          <button type="button" onClick={lock} className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-tint hover:bg-white/10 hover:text-white"><Lock size={18} aria-hidden="true" /> Lock admin</button>
         </div>
       </aside>
 

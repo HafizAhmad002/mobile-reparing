@@ -27,8 +27,9 @@ const KINDS = [
   { value: 'fixed', label: 'Fixed price' },
   { value: 'from', label: 'From (starting price)' },
   { value: 'free', label: 'Free' },
+  { value: 'quote', label: 'Quoted for the customer' },
 ]
-const kindOf = (p) => (p.free ? 'free' : p.from != null ? 'from' : p.fixed != null ? 'fixed' : 'range')
+const kindOf = (p) => (p.free ? 'free' : p.from != null ? 'from' : p.fixed != null ? 'fixed' : p.min != null ? 'range' : 'quote')
 
 const Help = ({ children }) => <p className="mt-1.5 text-xs leading-relaxed text-muted">{children}</p>
 const numCls = 'h-11 w-full rounded-xl border border-field bg-white px-3 text-sm font-semibold outline-none focus:border-accent focus:ring-2 focus:ring-accent'
@@ -39,11 +40,11 @@ function PriceRow({ row, value, onChange }) {
   const setKind = (k) => {
     const n = value.min ?? value.fixed ?? value.from ?? 0
     const keep = value.hidden ? { hidden: true } : {}
-    onChange(k === 'free' ? { free: true, ...keep } : k === 'fixed' ? { fixed: n, ...keep } : k === 'from' ? { from: n, ...keep } : { min: n, max: value.max ?? n, ...keep })
+    onChange(k === 'quote' ? keep : k === 'free' ? { free: true, ...keep } : k === 'fixed' ? { fixed: n, ...keep } : k === 'from' ? { from: n, ...keep } : { min: n, max: value.max ?? n, ...keep })
   }
   const num = (field) => (
     <input
-      type="number" min="0" step="1" inputMode="numeric" aria-label={`${row.label}: ${field}`}
+      type="number" min="0" step="0.01" inputMode="decimal" aria-label={`${row.label}: ${field}`}
       value={value[field] ?? ''}
       onChange={(e) => onChange({ ...value, [field]: e.target.value === '' ? 0 : Number(e.target.value) })}
       className={numCls}
@@ -56,11 +57,12 @@ function PriceRow({ row, value, onChange }) {
       <Select variant="compact" ariaLabel={`${row.label}: price type`} value={kind} onChange={setKind} options={KINDS} />
       <div className="flex items-center gap-2">
         {kind === 'free' && <span className="text-sm font-extrabold text-success">FREE</span>}
+        {kind === 'quote' && <span className="text-sm text-muted">No price shown</span>}
         {kind === 'fixed' && <><span className="text-sm text-muted">£</span>{num('fixed')}</>}
         {kind === 'from' && <><span className="whitespace-nowrap text-sm text-muted">From £</span>{num('from')}</>}
         {kind === 'range' && <><span className="text-sm text-muted">£</span>{num('min')}<span className="text-sm text-muted">to</span>{num('max')}</>}
       </div>
-      <label className="flex items-center gap-1.5 text-xs font-semibold text-muted"><input type="checkbox" checked={Boolean(value.hidden)} onChange={(e) => { const { hidden: _h, ...rest } = value; onChange(e.target.checked ? { ...rest, hidden: true } : rest) }} className="size-4 accent-[#183f35]" />Hide</label>
+      <label className="flex items-center gap-1.5 text-xs font-semibold text-muted"><input type="checkbox" checked={Boolean(value.hidden)} onChange={(e) => { const { hidden: _h, ...rest } = value; onChange(e.target.checked ? { ...rest, hidden: true } : rest) }} className="size-4 accent-accent" />Hide</label>
     </li>
   )
 }
@@ -177,7 +179,7 @@ export default function Settings() {
               <label htmlFor="radius" className="flex items-center justify-between text-[13px] font-bold text-body">
                 Service area size <span className="text-base font-extrabold text-accent">{form.area.radiusKm} km</span>
               </label>
-              <input id="radius" type="range" min="3" max="40" step="1" value={form.area.radiusKm} onChange={(e) => setArea({ radiusKm: Number(e.target.value) })} className="mt-3 w-full accent-[#183f35]" />
+              <input id="radius" type="range" min="3" max="40" step="1" value={form.area.radiusKm} onChange={(e) => setArea({ radiusKm: Number(e.target.value) })} className="mt-3 w-full accent-accent" />
               <div className="flex justify-between text-[11px] text-muted"><span>3 km</span><span>40 km</span></div>
               <Help>Customers outside the blue circle see “Service out of area” and can’t book.</Help>
             </div>
@@ -190,7 +192,7 @@ export default function Settings() {
               />
             </div>
           </div>
-          <Suspense fallback={<div className="h-[340px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
+          <Suspense fallback={<div className="h-[340px] animate-pulse rounded-[10px] bg-band" />}>
             <LocationMap point={{ lat: s.BASE.lat, lon: s.BASE.lon }} area={form.area} fitArea onMove={dragBase} label="Map of your start location and service area" className="h-[340px] lg:h-full lg:min-h-[340px]" />
           </Suspense>
         </div>
@@ -223,7 +225,7 @@ export default function Settings() {
           <div><Field label="Email address" type="email" value={form.business.email} onChange={(e) => setBusiness({ email: e.target.value })} placeholder="hello@example.com" /><Help>Shown on the Contact page.</Help></div>
           <div><Field label="Opening hours" value={form.business.hours} onChange={(e) => setBusiness({ hours: e.target.value })} placeholder="Mon – Sat, 9am – 6pm" /><Help>Shown on the Contact page and at the bottom of the website.</Help></div>
           <div className="flex items-center gap-4 sm:col-span-2">
-            {form.business.techPhoto ? <img src={form.business.techPhoto} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-[#EEEAE0] text-xs text-muted">Photo</span>}
+            {form.business.techPhoto ? <img src={form.business.techPhoto} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-band text-xs text-muted">Photo</span>}
             <label className="inline-flex h-10 cursor-pointer items-center rounded-lg border border-field px-4 text-sm font-bold hover:border-accent hover:text-accent">
               Upload technician photo
               <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { const img = await photoPreview(f, 240, 0.82); if (img) setBusiness({ techPhoto: img }) } }} />
@@ -238,11 +240,11 @@ export default function Settings() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="Price list">
           {PRICE_GROUPS.map((g) => (
             <button key={g.id} type="button" aria-pressed={priceTab === g.id} onClick={() => setPriceTab(g.id)}
-              className={`h-10 rounded-lg px-4 text-sm font-bold transition-colors ${priceTab === g.id ? 'bg-accent text-white' : 'bg-[#F2EFE6] text-body hover:bg-line'}`}>{g.label}</button>
+              className={`h-10 rounded-lg px-4 text-sm font-bold transition-colors ${priceTab === g.id ? 'bg-accent text-white' : 'bg-page text-body hover:bg-line'}`}>{g.label}</button>
           ))}
         </div>
         {/* Bulk change for this list */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[#F2EFE6] px-4 py-3 text-sm">
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-page px-4 py-3 text-sm">
           <span className="font-semibold text-body">Change all {group.label} prices:</span>
           {[-10, -5, 5, 10].map((p) => (
             <button key={p} type="button" onClick={() => group.rows.forEach((row) => {

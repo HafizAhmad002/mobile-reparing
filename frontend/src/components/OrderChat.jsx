@@ -45,7 +45,7 @@ export default function OrderChat({ order, side }) {
 
   return (
     <div>
-      <div className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-[#F2EFE6] p-3 [scrollbar-width:thin]">
+      <div className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-page p-3 [scrollbar-width:thin]">
         {list.length === 0 && <p className="py-6 text-center text-sm text-muted">{side === 'customer' ? 'Questions about this repair? Send a message.' : 'No messages about this order yet.'}</p>}
         {list.map((m) => {
           const mine = m.from === side
@@ -73,7 +73,7 @@ export default function OrderChat({ order, side }) {
         <button type="button" onClick={() => file.current.click()} aria-label="Add a photo" className="grid size-11 shrink-0 place-items-center rounded-full border border-field text-muted hover:border-accent hover:text-accent"><ImagePlus size={18} /></button>
         <label htmlFor={`chat-${order.id}-${side}`} className="sr-only">Message</label>
         <input id={`chat-${order.id}-${side}`} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-lg border border-field px-4 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
-        <button type="submit" disabled={sending || (!text.trim() && !photo)} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white disabled:bg-[#CFCABB]"><Send size={17} /></button>
+        <button type="submit" disabled={sending || (!text.trim() && !photo)} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-white disabled:bg-field"><Send size={17} /></button>
       </form>
     </div>
   )

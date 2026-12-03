@@ -2,38 +2,9 @@ import { Link } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import { H2 } from './HomeHeading'
 import PostcodeCheck from '../../PostcodeCheck'
+import MapCard from '../../MapCard'
 
 const CHIPS = ['City Centre', 'Didsbury', 'Chorlton', 'Fallowfield', 'Salford Quays', 'Stockport', 'Sale']
-const label = { fill: '#414941', fontSize: 15 }
-
-// A simple drawing of the area we cover, with a photo of Manchester
-function AreaMap() {
-  return (
-    <div className="relative overflow-hidden rounded-xl bg-[#E2EBDF]">
-      <svg viewBox="0 0 600 480" className="block h-auto w-full" role="img" aria-label="Map showing Manchester city centre and the areas we cover">
-        <path d="M0 330 C90 300 190 345 290 325 S480 235 600 255" fill="none" stroke="#B6C8B2" strokeWidth="18" />
-        <g stroke="#fff" strokeWidth="7" fill="none">
-          <path d="M0 158 L600 204" />
-          <path d="M0 395 L600 338" />
-          <path d="M76 0 L260 480" />
-          <path d="M430 0 L326 480" />
-        </g>
-        <circle cx="314" cy="228" r="180" fill="#183F35" fillOpacity="0.07" stroke="#183F35" strokeWidth="2" strokeDasharray="8 7" />
-        <circle cx="314" cy="228" r="9.5" fill="#183F35" />
-        <text x="334" y="222" fill="#183F35" fontSize="18" fontWeight="800">City Centre</text>
-        <text x="132" y="135" {...label}>Salford Quays</text>
-        <text x="116" y="278" {...label}>Chorlton</text>
-        <text x="236" y="382" {...label}>Didsbury</text>
-        <text x="48" y="432" {...label}>Sale</text>
-      </svg>
-      <figure className="absolute bottom-3 right-3 w-[38%] max-w-[216px] rounded-lg bg-white p-1.5 shadow-[0_18px_36px_-18px_rgba(24,63,53,0.5)]">
-        <img src="/images/home/manchester-town-hall.webp" alt="Manchester Town Hall" loading="lazy" className="aspect-[4/3] w-full rounded-md object-cover" />
-        <figcaption className="px-1 pb-0.5 pt-1.5 text-xs font-semibold">Manchester, UK</figcaption>
-      </figure>
-    </div>
-  )
-}
-
 export default function ServiceAreas() {
   return (
     <section className="wrap py-16 lg:py-[100px]">
@@ -55,7 +26,7 @@ export default function ServiceAreas() {
             Not sure if we cover you? <Link to="/contact" className="font-bold text-accent underline underline-offset-4">Contact us</Link> · <Link to="/areas" className="font-bold text-accent underline underline-offset-4">See all areas</Link>
           </p>
         </div>
-        <AreaMap />
+        <MapCard />
       </div>
     </section>
   )

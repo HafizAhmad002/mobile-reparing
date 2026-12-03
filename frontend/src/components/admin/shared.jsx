@@ -20,7 +20,7 @@ export const STATUS_TONE = {
   'on-the-way': { dot: 'bg-[#D97706]', soft: 'bg-[#FFF4DB] text-[#9A6A00]', bar: 'border-l-[#D97706]' },
   repairing: { dot: 'bg-[#0E7490]', soft: 'bg-[#E3F4F8] text-[#0E6178]', bar: 'border-l-[#0E7490]' },
   completed: { dot: 'bg-success', soft: 'bg-success-tint text-success', bar: 'border-l-success' },
-  cancelled: { dot: 'bg-[#9AA1AF]', soft: 'bg-[#EEEAE0] text-muted', bar: 'border-l-[#C3C7D1]' },
+  cancelled: { dot: 'bg-[#9AA1AF]', soft: 'bg-band text-muted', bar: 'border-l-[#C3C7D1]' },
 }
 
 export function StatusBadge({ status }) {
@@ -76,7 +76,7 @@ export function Attachments({ list, size = 'sm' }) {
           )
         }
         return (
-          <a key={i} href={a.url} target="_blank" rel="noreferrer" title={a.name} className={`grid place-items-center border border-line bg-[#F2EFE6] text-muted hover:text-accent ${box}`}>
+          <a key={i} href={a.url} target="_blank" rel="noreferrer" title={a.name} className={`grid place-items-center border border-line bg-page text-muted hover:text-accent ${box}`}>
             {video ? <Play size={size === 'lg' ? 22 : 14} aria-hidden="true" /> : <ImageOff size={size === 'lg' ? 22 : 14} aria-hidden="true" />}
             <span className="sr-only">{video ? 'Video' : 'File'}: {a.name}</span>
           </a>

@@ -28,7 +28,7 @@ export default function TemplatesCard() {
   return (
     <Card title="Message templates" action={!edit && <Button onClick={() => setEdit(EMPTY)} className="!h-9 !px-4 !text-sm"><Plus size={14} /> New</Button>}>
       {edit && (
-        <form onSubmit={save} className="mb-5 space-y-3 rounded-2xl bg-[#F2EFE6] p-4">
+        <form onSubmit={save} className="mb-5 space-y-3 rounded-2xl bg-page p-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
             <Field label="Name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
             <Select label="Type" value={edit.type} onChange={(v) => setEdit({ ...edit, type: v })} options={[{ value: 'service', label: 'Service (anyone)' }, { value: 'marketing', label: 'Marketing (consent only)' }]} />
@@ -50,7 +50,7 @@ export default function TemplatesCard() {
               <p className="text-sm font-bold">{t.name} <span className={`ml-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase ${t.type === 'marketing' ? 'bg-[#FFF4DB] text-[#9A6A00]' : 'bg-success-tint text-success'}`}>{t.type}</span></p>
               <p className="mt-0.5 line-clamp-2 text-xs text-muted">{t.text}</p>
             </div>
-            <button type="button" onClick={() => setEdit(t)} aria-label={`Edit ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-[#EEEAE0] hover:text-ink"><Pencil size={14} /></button>
+            <button type="button" onClick={() => setEdit(t)} aria-label={`Edit ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-band hover:text-ink"><Pencil size={14} /></button>
             <button type="button" onClick={() => remove(t.id)} aria-label={`Delete ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-[#FDECEA] hover:text-danger"><Trash2 size={14} /></button>
           </li>
         ))}

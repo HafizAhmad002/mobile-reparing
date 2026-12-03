@@ -39,7 +39,7 @@ export default function Toaster() {
               <Icon size={19} className={`mt-0.5 shrink-0 ${cls}`} aria-hidden="true" />
               <p className="min-w-0 flex-1 text-sm font-semibold text-ink">{t.message}</p>
               {t.action && <button type="button" onClick={() => { t.action.onClick(); close(t.id) }} className="shrink-0 text-sm font-bold text-accent hover:underline">{t.action.label}</button>}
-              <button type="button" onClick={() => close(t.id)} aria-label="Close" className="-mr-1 grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-[#EEEAE0]"><X size={14} /></button>
+              <button type="button" onClick={() => close(t.id)} aria-label="Close" className="-mr-1 grid size-6 shrink-0 place-items-center rounded-full text-muted hover:bg-band"><X size={14} /></button>
             </motion.div>
           )
         })}

@@ -61,7 +61,7 @@ function ConfirmModal({ o, onClose }) {
             </div>
           )}
         </div>
-        {chosen && <p className="rounded-2xl bg-[#F2EFE6] p-3.5 text-sm text-body">Message: “{MESSAGES.confirmed({ ...o, slot: { date, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.start + SCHEDULE.serviceMin)}` } })}”</p>}
+        {chosen && <p className="rounded-2xl bg-page p-3.5 text-sm text-body">Message: “{MESSAGES.confirmed({ ...o, slot: { date, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.start + SCHEDULE.serviceMin)}` } })}”</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
           <Button onClick={save} disabled={!chosen || busy}><Check size={16} /> Confirm visit</Button>
@@ -147,14 +147,14 @@ function OnTheWay({ o }) {
     <div className="mt-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {mine && sharing.status === 'on' && <span className="inline-flex items-center gap-2 rounded-lg bg-success-tint px-3 py-1.5 text-xs font-bold text-success"><span className="size-2 animate-pulse rounded-full bg-success" />Sharing live location</span>}
-        {mine && sharing.status === 'starting' && <span className="rounded-lg bg-[#EEEAE0] px-3 py-1.5 text-xs font-bold text-muted">Starting location…</span>}
+        {mine && sharing.status === 'starting' && <span className="rounded-lg bg-band px-3 py-1.5 text-xs font-bold text-muted">Starting location…</span>}
         {mine && ['denied', 'error'].includes(sharing.status) && <span className="rounded-lg bg-[#FDECEA] px-3 py-1.5 text-xs font-bold text-danger">Live location off</span>}
         {mine && <button type="button" onClick={sharing.stop} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-bold hover:border-danger hover:text-danger"><Square size={11} fill="currentColor" /> Stop</button>}
         {(!mine || ['denied', 'error'].includes(sharing.status)) && <button type="button" onClick={() => startSharing(o.id)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-bold text-white"><Radio size={12} /> {mine ? 'Share again' : 'Share my live location'}</button>}
       </div>
       {mine && sharing.message && <p className="text-xs text-danger">{sharing.message}</p>}
       {home ? (
-        <Suspense fallback={<div className="h-[220px] animate-pulse rounded-[10px] bg-[#EBE7DC]" />}>
+        <Suspense fallback={<div className="h-[220px] animate-pulse rounded-[10px] bg-band" />}>
           <TrackMap home={home} tech={tech} className="h-[220px]" label="Map of you and the customer" />
         </Suspense>
       ) : <p className="text-xs text-muted">This order has no map pin.</p>}
