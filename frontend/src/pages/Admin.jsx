@@ -10,6 +10,7 @@ import Schedule from '../components/admin/Schedule'
 import Settings from '../components/admin/Settings'
 import Customers from '../components/admin/Customers'
 import Warranty from '../components/admin/Warranty'
+import PastCustomers, { pastCustomers } from '../components/admin/PastCustomers'
 import Reports from '../components/admin/Reports'
 import NotificationBell, { NotificationsPage, useAdminNotificationWatcher } from '../components/admin/Notifications'
 import { customersResource, templatesResource, useCustomers } from '../lib/customers'
@@ -34,7 +35,7 @@ const SECTIONS = [
   { id: 'warranty', label: 'Warranty claims', icon: ShieldCheck, text: 'Customers who say a repair went wrong again. Read what they wrote, choose a time and confirm.' },
   { id: 'customers', label: 'Customers', icon: Users, text: 'Everyone who has booked. Notes and follow-ups.' },
   { id: 'reports', label: 'Reports', icon: BarChart3, text: 'Money, jobs and the activity log for any dates.' },
-  { id: 'messages', label: 'Messages', icon: Mail, text: 'Messages sent from the Contact page.' },
+  { id: 'messages', label: 'Messages', icon: Mail, text: 'Messages from the Contact page, and customers you have already served (name, email, service).' },
   { id: 'settings', label: 'Settings', icon: SettingsIcon, text: 'Working hours, start location, service area, prices, templates and notifications.' },
 ]
 // Pages that are not in the menu
@@ -79,10 +80,28 @@ function MessageCard({ m }) {
   )
 }
 
+// Two lists: what people wrote on the Contact page, and customers we have already served
 function Messages() {
   const messages = useMessages()
-  if (!messages.length) return <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">No messages yet.</p>
-  return <ul className="space-y-3">{messages.map((m) => <MessageCard key={m.id} m={m} />)}</ul>
+  const orders = useOrders()
+  const [view, setView] = useState('inbox')
+  const served = pastCustomers(orders).length
+  const unread = messages.filter((m) => !m.read).length
+  const tabs = [['inbox', 'Contact messages', unread], ['served', 'Past customers', served]]
+  return (
+    <div className="space-y-4">
+      <div role="tablist" aria-label="Messages" className="inline-flex rounded-xl border border-line bg-white p-1">
+        {tabs.map(([id, label, count]) => (
+          <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold ${view === id ? 'bg-ink text-white' : 'text-body hover:bg-page'}`}>
+            {label}{count > 0 && <span className={`rounded-md px-1.5 text-xs ${view === id ? 'bg-white/20' : 'bg-page'}`}>{count}</span>}
+          </button>
+        ))}
+      </div>
+      {view === 'served' ? <PastCustomers orders={orders} />
+        : !messages.length ? <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">No messages yet.</p>
+          : <ul className="space-y-3">{messages.map((m) => <MessageCard key={m.id} m={m} />)}</ul>}
+    </div>
+  )
 }
 
 // Runs the notification watcher once for the whole admin panel

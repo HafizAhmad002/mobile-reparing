@@ -112,7 +112,22 @@ test('after logging out the admin screens need a password', async ({ page }) => 
   await expect(page.locator('input[type="password"]')).toBeVisible()
 })
 
-test('a warranty claim shows on the Warranty page with what the customer wrote', async ({ page, request }) => {
+test('Messages has a Past customers tab with name, email and the service done', async ({ page }) => {
+  await openAdmin(page, 'messages')
+  await page.getByRole('tab', { name: /Past customers/ }).click()
+  const card = page.getByRole('listitem').filter({ hasText: 'Sam Taylor' }).first()
+  await expect(card).toContainText('sam@example.com')
+  await expect(card).toContainText('iPhone 13')
+  await expect(card.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:sam@example\.com/)
+  // an order that is not finished yet is not listed
+  await expect(page.getByText('Aisha Khan')).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Search past customers' }).fill('zzzz')
+  await expect(page.getByText(/Nobody matches/)).toBeVisible()
+  const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+  expect(brief(axe.violations)).toEqual([])
+})
+
+test('a warranty claim shows on the Warranty page with what the customer wrote',async ({ page, request }) => {
   const done = (await orders(request)).find((o) => o.status === 'completed' && !o.warrantyOf)
   const sent = await request.post(`${API}/api/orders/${done.id}/warranty-claim`, {
     headers: { 'X-Order-Phone': lastFour(done) },
