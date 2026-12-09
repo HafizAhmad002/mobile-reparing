@@ -346,14 +346,20 @@ test.describe('admin address', () => {
     await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
   })
 
-  test('at the admin address there is a button, and it asks for the password', async ({ page }) => {
+  test('the admin address opens the admin panel itself and asks for the password', async ({ page }) => {
     await page.goto(ADMIN_SITE)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
-    await page.getByRole('link', { name: 'Admin panel' }).click()
     await page.locator('input[type="email"]').fill(ADMIN.email)
     await page.locator('input[type="password"]').fill(ADMIN.password)
     await page.locator('form button[type="submit"]').click()
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+  })
+
+  test('the admin address has no public pages', async ({ page }) => {
+    await page.goto(`${ADMIN_SITE}/services`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
+    await page.goto(`${ADMIN_SITE}/admin`)
+    await expect(page.locator('input[type="email"]')).toBeVisible() // /admin still works there
   })
 })
 

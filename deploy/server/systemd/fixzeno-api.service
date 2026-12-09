@@ -1,0 +1,41 @@
+[Unit]
+Description=FixZeno API (FastAPI / uvicorn)
+After=network-online.target mongod.service
+Wants=network-online.target mongod.service
+
+[Service]
+Type=simple
+User=fixzeno
+Group=fixzeno
+WorkingDirectory=/srv/apps/fixzeno/current/backend
+EnvironmentFile=/etc/fixzeno/fixzeno.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+# ONE worker on purpose: the app keeps its "too many tries" limits in memory.
+# 127.0.0.1 only: nginx is the only thing that may talk to it.
+ExecStart=/srv/apps/fixzeno/venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8000 --workers 1 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+    --no-server-header --timeout-keep-alive 30
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# ---- sandbox: the API can only write to its upload folder ----
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/fixzeno
+UMask=0027
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target

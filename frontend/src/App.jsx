@@ -5,7 +5,7 @@ import Layout from './components/Layout'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import { useSettings } from './lib/settings'
-import { adminOpensHere } from './lib/adminSite'
+import { adminOpensHere, isAdminSite } from './lib/adminSite'
 
 // Every other page is its own file, downloaded when it is first opened.
 // (So customers never download the admin code.)
@@ -35,24 +35,31 @@ export default function App() {
       <Routes>
         {/* Pages with the shared header + footer */}
         <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/prices" element={<Prices />} />
-          <Route path="/book" element={<Booking />} />
-          <Route path="/track" element={<Track />} />
-          <Route path="/track/:ref" element={<Track />} />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/areas" element={<Areas />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
+          {/* The admin's own address shows only the admin panel (below), not the public pages */}
+          {!isAdminSite && (
+            <>
+              <Route path="/" element={<Home />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/prices" element={<Prices />} />
+              <Route path="/book" element={<Booking />} />
+              <Route path="/track" element={<Track />} />
+              <Route path="/track/:ref" element={<Track />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/areas" element={<Areas />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/blog" element={<Blog />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
+            </>
+          )}
           <Route path="*" element={<NotFound />} />
         </Route>
         {/* Pages with their own layout */}
+        {/* admin.<domain> opens the panel at "/". /admin also works there and on your own computer, never on the public site. */}
+        {isAdminSite && <Route path="/" element={alone(<Admin />)} />}
         {adminOpensHere && <Route path="/admin" element={alone(<Admin />)} />}
         <Route path="/receipt/:id" element={alone(<Receipt />)} />
       </Routes>

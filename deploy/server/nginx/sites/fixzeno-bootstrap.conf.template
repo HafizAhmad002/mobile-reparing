@@ -1,0 +1,11 @@
+# TEMPORARY, HTTP only. Used once, to prove the domain points here and to get the SSL
+# certificate. setup-ssl.sh replaces it with fixzeno.conf as soon as the certificate exists.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{DOMAIN}} www.{{DOMAIN}} admin.{{DOMAIN}} api.{{DOMAIN}};
+
+    location /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+    location / { return 200 "FixZeno server is ready; waiting for SSL.\n"; add_header Content-Type text/plain; }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=FixZeno: deploy the newest commit from GitHub (if there is one)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fixzeno-autodeploy
+Nice=10
+TimeoutStartSec=15min
