@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import Popover from './Popover'
+import Star from './Star'
 
 /*
   Custom date picker (replaces <input type="date">).
@@ -26,7 +27,7 @@ const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.get
 const long = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
 
 // isDisabled(date) -> true greys out a day (e.g. fully booked); disabledText is read out for it.
-export default function DatePicker({ label, value, onChange, min, max, isDisabled, disabledText = 'not available', placeholder = 'Choose a day', invalid = false, className = '' }) {
+export default function DatePicker({ label, value, onChange, min, max, isDisabled, disabledText = 'not available', placeholder = 'Choose a day', invalid = false, required = false, className = '' }) {
   const uid = useId()
   const trigger = useRef(null)
   const gridRef = useRef(null)
@@ -80,7 +81,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
 
   return (
     <div className={className}>
-      {label && <span id={`${uid}-label`} className="mb-1.5 block text-[13px] font-bold text-body">{label}</span>}
+      {label && <span id={`${uid}-label`} className="mb-1.5 block text-[13px] font-semibold text-body">{label}{required && <Star />}</span>}
       <button
         ref={trigger}
         type="button"
@@ -100,11 +101,11 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
       <Popover anchorRef={trigger} open={open} onClose={() => close(false)} width={312} maxHeight={400} role="dialog" aria-label={`Choose ${label || 'a date'}`} className="!p-3">
         <div className="flex items-center justify-between">
           <button type="button" className={navBtn} onClick={() => setCursor(clamp(addMonths(cursor, -1)))} disabled={prevOff} aria-label="Previous month"><ChevronLeft size={18} strokeWidth={2} /></button>
-          <p className="text-[15px] font-extrabold tracking-[-0.01em]" aria-live="polite">{monthName}</p>
+          <p className="text-[15px] font-bold tracking-[-0.01em]" aria-live="polite">{monthName}</p>
           <button type="button" className={navBtn} onClick={() => setCursor(clamp(addMonths(cursor, 1)))} disabled={nextOff} aria-label="Next month"><ChevronRight size={18} strokeWidth={2} /></button>
         </div>
         <div ref={gridRef} role="grid" aria-label={monthName} onKeyDown={onKey} className="mt-1.5 grid grid-cols-7 gap-y-0.5 text-center">
-          {WEEKDAYS.map((w) => <span key={w} role="columnheader" className="pb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{w}</span>)}
+          {WEEKDAYS.map((w) => <span key={w} role="columnheader" className="pb-1 text-sm font-semibold text-muted">{w}</span>)}
           {cells.map((d, i) => {
             if (!d) return <span key={`b${i}`} />
             const off = isOff(d)
@@ -124,7 +125,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
                 title={off && !isPast(d) ? (typeof reasonFor(d) === 'string' ? reasonFor(d) : disabledText) : undefined}
                 onClick={() => pick(d)}
                 className={`relative mx-auto grid size-9 place-items-center rounded-full text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
-                  sel ? 'bg-accent font-bold text-white' : off ? `cursor-not-allowed text-[#C3C7D1] ${isPast(d) ? '' : 'line-through'}` : 'font-semibold text-ink hover:bg-tint'
+                  sel ? 'bg-accent font-semibold text-white' : off ? `cursor-not-allowed text-[#C3C7D1] ${isPast(d) ? '' : 'line-through'}` : 'font-semibold text-ink hover:bg-tint'
                 } ${isCursor && !sel ? 'ring-1 ring-field' : ''}`}
               >
                 {d.getDate()}
@@ -136,7 +137,7 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
         <div className="mt-2.5 flex shrink-0 gap-2 border-t border-line pt-2.5">
           {[['Today', today], ['Tomorrow', tomorrow]].map(([t, d]) => (
             <button key={t} type="button" disabled={isOff(new Date(d.getFullYear(), d.getMonth(), d.getDate()))} onClick={() => pick(new Date(d.getFullYear(), d.getMonth(), d.getDate()))}
-              className="h-9 flex-1 rounded-full border border-line text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-40">
+              className="h-9 flex-1 rounded-lg border border-line text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-40">
               {t}
             </button>
           ))}

@@ -102,7 +102,7 @@ export default function Select({
   return (
     <div className={className}>
       {!quote && label && (
-        <span id={ids.label} className={hideLabel ? 'sr-only' : 'mb-1.5 block text-[13px] font-bold text-body'}>{label}</span>
+        <span id={ids.label} className={hideLabel ? 'sr-only' : 'mb-1.5 block text-[13px] font-semibold text-body'}>{label}</span>
       )}
       <button
         ref={trigger}
@@ -121,8 +121,8 @@ export default function Select({
         className={`flex items-center gap-2 text-left text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 ${TRIGGER[variant]} ${quote ? (open ? 'ring-2 ring-accent' : 'hover:bg-band') : stateCls}`}
       >
         <span className="min-w-0 flex-1">
-          {quote && <span id={ids.label} className="block text-xs font-bold text-muted">{label}</span>}
-          <span className={`block truncate ${quote ? 'mt-0.5 text-[15px] font-bold leading-8' : ''} ${selected ? '' : 'text-muted'}`}>
+          {quote && <span id={ids.label} className="block text-xs font-semibold text-muted">{label}</span>}
+          <span className={`block truncate ${quote ? 'mt-0.5 text-[15px] font-semibold leading-8' : ''} ${selected ? '' : 'text-muted'}`}>
             {selected ? selected.label : placeholder}
           </span>
         </span>
@@ -164,7 +164,7 @@ export default function Select({
             const isSel = o.value === value
             return [
               heading && (
-                <li key={`g-${heading}`} role="presentation" className="px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-muted first:pt-1">{heading}</li>
+                <li key={`g-${heading}`} role="presentation" className="px-3 pb-1 pt-2.5 text-sm font-semibold text-muted first:pt-1">{heading}</li>
               ),
               <li
                 key={`o-${o.value}`}
@@ -173,7 +173,7 @@ export default function Select({
                 aria-selected={isSel}
                 onPointerMove={() => active !== i && setActive(i)}
                 onClick={() => choose(o)}
-                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] ${i === active ? 'bg-tint' : ''} ${isSel ? 'font-bold text-accent' : 'text-ink'}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[15px] ${i === active ? 'bg-tint' : ''} ${isSel ? 'font-semibold text-accent' : 'text-ink'}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{o.label}</span>

@@ -1,12 +1,13 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, Check, CircleAlert, CircleDollarSign, MoreHorizontal, ScanSearch, Smartphone, Tablet, Tag, Zap,
+  ArrowLeft, ArrowRight, Check, MoreHorizontal, Smartphone, Tablet,
 } from 'lucide-react'
 import Button from '../../ui/Button'
 import Icon from '../../ui/Icon'
 import Select from '../../ui/Select'
+import { H2 } from './HomeHeading'
 import { phoneBrands, tabletBrands } from '../../../data/catalog'
 import { PHONE_TILES, TABLET_TILES } from '../../../data/deviceBrands'
 import { services } from '../../../data/services'
@@ -14,13 +15,7 @@ import { estimate, estimateText } from '../../../lib/pricing'
 import { useSettings } from '../../../lib/settings'
 
 // "Get a repair quote": Device → Brand → Model → Problem → Price, then on to booking
-const STEPS = [
-  { name: 'Device', Icon: Smartphone },
-  { name: 'Brand', Icon: Tag },
-  { name: 'Model', Icon: ScanSearch },
-  { name: 'Problem', Icon: CircleAlert },
-  { name: 'Price', Icon: CircleDollarSign },
-]
+const STEPS = ['Device', 'Brand', 'Model', 'Problem', 'Price']
 const NOT_LISTED = '__other__'
 const PROBLEMS = [
   ...services.map((s) => ({ id: s.id, label: s.name, icon: s.icon })),
@@ -32,31 +27,8 @@ const DEVICES = [
 ]
 const TOP = 7 // brand tiles shown before "More brands"
 
-const tile = (on) => `group flex flex-col items-center justify-center gap-1.5 rounded-xl border bg-white text-center transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_14px_26px_-18px_rgba(24,63,53,0.6)] ${on ? 'border-accent bg-tint/60 ring-1 ring-accent' : 'border-line'}`
-const heading = 'mb-3.5 text-lg font-extrabold tracking-[-0.02em]'
-
-// Numbered circles joined by a line that fills up as the customer goes
-function Steps({ step }) {
-  return (
-    <ol className="flex items-start" aria-label="Quote progress">
-      {STEPS.map(({ name, Icon: StepIcon }, i) => {
-        const done = i < step
-        const now = i === step
-        return (
-          <Fragment key={name}>
-            {i > 0 && <li aria-hidden="true" className={`mt-[19px] h-0.5 flex-1 rounded-full transition-colors duration-300 ${i <= step ? 'bg-accent' : 'bg-line'}`} />}
-            <li aria-current={now ? 'step' : undefined} className="flex w-11 shrink-0 flex-col items-center gap-1.5 sm:w-16">
-              <span className={`grid size-10 place-items-center rounded-full transition-all duration-300 ${done ? 'bg-accent text-white' : now ? 'bg-accent text-white ring-4 ring-tint' : 'bg-band text-muted'}`}>
-                {done ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <StepIcon size={18} strokeWidth={2.2} aria-hidden="true" />}
-              </span>
-              <span className={`text-[11px] font-bold sm:text-xs ${now ? 'text-accent' : done ? 'text-ink' : 'text-muted'}`}>{name}</span>
-            </li>
-          </Fragment>
-        )
-      })}
-    </ol>
-  )
-}
+const tile = (on) => `group flex flex-col items-center justify-center gap-1.5 rounded-lg border bg-white text-center transition-colors hover:border-accent ${on ? 'border-accent bg-tint/60 ring-1 ring-accent' : 'border-line'}`
+const heading = 'mb-4 text-lg font-semibold'
 
 export default function QuickQuote() {
   useSettings() // prices can be changed in Admin → Settings
@@ -109,41 +81,45 @@ export default function QuickQuote() {
   const brandListShown = allBrands || (brand && !logos.some((t) => t.brand === brand))
 
   return (
-    <div id="quote" className="w-full overflow-hidden rounded-2xl bg-white text-left text-ink shadow-[0_30px_60px_-22px_rgba(10,30,24,0.55)] ring-1 ring-black/5">
-      {/* Header */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-accent to-[#2a5e4e] px-5 py-4 text-white sm:px-7 sm:py-5">
-        <span className="pointer-events-none absolute -right-10 -top-16 size-40 rounded-full bg-white/10" aria-hidden="true" />
-        <span className="pointer-events-none absolute -bottom-20 right-24 size-32 rounded-full bg-white/[0.06]" aria-hidden="true" />
-        <div className="relative flex items-center gap-3.5">
-          <span className="hidden size-11 shrink-0 place-items-center rounded-xl bg-white text-accent min-[400px]:grid sm:size-12"><Zap size={22} strokeWidth={2.4} className="fill-orange text-orange" aria-hidden="true" /></span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-extrabold leading-tight tracking-[-0.02em] sm:text-2xl">Get a repair quote</h2>
-            <p className="text-[13px] text-white/80">Five quick steps to your price</p>
-          </div>
-          <p className="shrink-0 rounded-full bg-white/15 px-2.5 py-1.5 text-xs font-bold sm:px-3">Step {step + 1} of {STEPS.length}</p>
+    <section id="quote" className="wrap section scroll-mt-[72px]" aria-labelledby="quote-title">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <div>
+          <h2 id="quote-title" className={H2}>Get a repair quote</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted">Choose your device and the problem. See the price from our list, then book if it suits you.</p>
+          <ul className="mt-5 space-y-2">
+            {['Free to check', 'No payment now', 'Pay after the repair'].map((t) => (
+              <li key={t} className="flex items-center gap-2 text-[15px] font-medium text-body"><Check size={17} strokeWidth={2.5} className="text-accent" aria-hidden="true" />{t}</li>
+            ))}
+          </ul>
         </div>
-      </div>
-      <div className="h-1 bg-band" aria-hidden="true">
-        <div className="h-full bg-orange transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
-      </div>
 
-      <div className="px-4 pb-5 pt-5 sm:px-7">
-        <Steps step={step} />
+        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white">
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
+            <p className="text-sm font-semibold">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+                <ArrowLeft size={15} aria-hidden="true" /> Back
+              </button>
+            )}
+          </div>
+          <div className="h-1 bg-band" role="progressbar" aria-label="Quote progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+          </div>
 
-        <motion.div key={step} className="mt-6" aria-live="polite"
-          initial={reduce ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+          <div className="p-4 sm:p-6">
+        <motion.div key={step} aria-live="polite" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
           {step === 0 && (
             <fieldset>
               <legend className={heading}>What needs fixing?</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {DEVICES.map(({ kind: k, label, text, Icon: DeviceIcon }) => (
                   <button key={k} type="button" onClick={() => pickKind(k)} className={`${tile(kind === k)} !flex-row !justify-start !gap-4 p-4 !text-left`}>
-                    <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-tint text-accent transition-colors group-hover:bg-accent group-hover:text-white"><DeviceIcon size={28} strokeWidth={1.8} aria-hidden="true" /></span>
+                    <DeviceIcon size={28} strokeWidth={1.8} className="shrink-0 text-accent" aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-extrabold">{label}</span>
+                      <span className="block text-base font-semibold">{label}</span>
                       <span className="block text-[13px] text-muted">{text}</span>
                     </span>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-accent transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-white" aria-hidden="true"><ArrowRight size={16} /></span>
+                    <ArrowRight size={18} className="shrink-0 text-accent" aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -157,12 +133,12 @@ export default function QuickQuote() {
                 {logos.map((t) => (
                   <button key={t.brand} type="button" aria-pressed={brand === t.brand} onClick={() => pickBrand(t.brand)} className={`${tile(brand === t.brand)} h-[78px] px-1`}>
                     <img src={t.logo} alt="" className="h-8 w-full object-contain sm:h-9" />
-                    <span className="text-[11px] font-bold sm:text-xs">{t.name}</span>
+                    <span className="text-xs font-semibold sm:text-xs">{t.name}</span>
                   </button>
                 ))}
                 <button type="button" aria-expanded={Boolean(brandListShown)} onClick={() => setAllBrands((v) => !v)} className={`${tile(false)} h-[78px] border-dashed px-1 text-accent`}>
                   <MoreHorizontal size={26} aria-hidden="true" />
-                  <span className="text-[11px] font-bold sm:text-xs">More brands</span>
+                  <span className="text-xs font-semibold sm:text-xs">More brands</span>
                 </button>
               </div>
               {brandListShown && (
@@ -187,7 +163,7 @@ export default function QuickQuote() {
                 <>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5" role="group" aria-label="Popular models">
                     {found.models.slice(0, 6).map((m) => (
-                      <button key={m.id} type="button" aria-pressed={model === m.name} onClick={() => pickModel(m.name)} className={`${tile(model === m.name)} min-h-11 px-2 py-1.5 text-[13px] font-bold leading-tight`}>{m.name}</button>
+                      <button key={m.id} type="button" aria-pressed={model === m.name} onClick={() => pickModel(m.name)} className={`${tile(model === m.name)} min-h-11 px-2 py-1.5 text-[13px] font-semibold leading-tight`}>{m.name}</button>
                     ))}
                   </div>
                   <Select label="All models" placeholder="Choose your model" value={model} onChange={pickModel}
@@ -205,8 +181,8 @@ export default function QuickQuote() {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
                 {PROBLEMS.map((p) => (
                   <button key={p.id} type="button" onClick={() => { setProblem(p.id); setStep(4) }} className={`${tile(problem === p.id)} !gap-2 p-2.5 last:col-span-2 sm:last:col-span-1 min-[420px]:!flex-row min-[420px]:!justify-start min-[420px]:!text-left`}>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-tint text-accent transition-colors group-hover:bg-accent group-hover:text-white"><Icon name={p.icon} size={18} /></span>
-                    <span className="text-[13px] font-bold leading-tight">{p.label}</span>
+                    <span className="shrink-0 text-accent"><Icon name={p.icon} size={18} /></span>
+                    <span className="text-[13px] font-semibold leading-tight">{p.label}</span>
                   </button>
                 ))}
               </div>
@@ -215,12 +191,12 @@ export default function QuickQuote() {
 
           {step === 4 && (
             <div>
-              <div className="rounded-xl bg-gradient-to-br from-tint to-[#eef3ea] px-4 py-5 text-center">
+              <div className="rounded-lg bg-tint px-4 py-5 text-center">
                 <p className="text-[13px] font-semibold text-body">{price ? 'Your estimate' : 'Your price'}</p>
-                <p className="mt-1 text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-accent sm:text-[40px]">{price || 'We’ll quote this one'}</p>
+                <p className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.02em] text-accent sm:text-[40px]">{price || 'We’ll quote this one'}</p>
                 <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
                   {[`${brandName} ${modelName}`, problemName].map((t) => (
-                    <li key={t} className="rounded-full bg-white px-3 py-1 text-xs font-bold">{t}</li>
+                    <li key={t} className="rounded-md bg-white px-3 py-1 text-[13px] font-semibold">{t}</li>
                   ))}
                 </ul>
                 <p className="mt-3 text-[13px] leading-relaxed text-body">
@@ -231,21 +207,9 @@ export default function QuickQuote() {
             </div>
           )}
         </motion.div>
+          </div>
+        </div>
       </div>
-
-      {/* Footer */}
-      <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line bg-page/70 px-4 py-2 sm:px-7">
-        {step > 0 ? (
-          <button type="button" onClick={() => setStep(step - 1)} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-accent hover:underline">
-            <ArrowLeft size={15} aria-hidden="true" /> Back
-          </button>
-        ) : <span className="text-xs font-semibold text-muted">No payment needed</span>}
-        <ul className="flex flex-wrap gap-x-4 gap-y-1">
-          {['Free to check', 'Pay after the repair'].map((t) => (
-            <li key={t} className="flex items-center gap-1.5 text-xs font-semibold text-body"><Check size={14} strokeWidth={3} className="text-accent" aria-hidden="true" />{t}</li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    </section>
   )
 }

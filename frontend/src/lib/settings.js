@@ -11,7 +11,7 @@ import { SERVICE_AREA } from '../data/areas'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
 import { formatUkPhone } from './format'
-import { androidRows, extraRows, honorRows, iphoneRows, motorolaRows, oneplusRows, oppoRows, pixelRows, samsungRows, tabletRows, xiaomiRows } from '../data/prices'
+import { androidRows, custom, extraRows, honorRows, iphoneRows, motorolaRows, oneplusRows, oppoRows, pixelRows, samsungRows, tabletRows, xiaomiRows } from '../data/prices'
 
 const PRICE_FIELDS = ['free', 'min', 'max', 'fixed', 'from', 'hidden'] // hidden: not shown on the website
 
@@ -39,12 +39,14 @@ export const DEFAULTS = {
   area: clone(SERVICE_AREA),
   business: clone(BUSINESS),
   prices: Object.fromEntries(allRows.map((r) => [r.id, pricePart(r)])),
+  modelPrices: {},
+  services: [],
 }
 
 const SITE_DEFAULTS = clone(SITE)
 // The owner's phone, WhatsApp, email and hours, used all over the website
 function applyContact() {
-  const { phone, whatsapp, email, hours } = BUSINESS
+  const { phone, whatsapp, email, hours, instagram, facebook } = BUSINESS
   const number = whatsapp || phone
   SITE.phone = phone ? formatUkPhone(phone) : SITE_DEFAULTS.phone
   SITE.phoneLink = phone ? `tel:${phone}` : SITE_DEFAULTS.phoneLink
@@ -52,6 +54,8 @@ function applyContact() {
   SITE.email = email || SITE_DEFAULTS.email
   SITE.emailLink = email ? `mailto:${email}` : SITE_DEFAULTS.emailLink
   SITE.hours = hours || SITE_DEFAULTS.hours
+  SITE.instagram = instagram || ''
+  SITE.facebook = facebook || ''
 }
 
 let version = 0
@@ -63,6 +67,9 @@ function apply(s) {
   Object.assign(SERVICE_AREA, clone(s.area))
   Object.assign(BUSINESS, clone(s.business))
   applyContact()
+  custom.models = s.modelPrices || {}
+  custom.services = s.services || []
+  custom.names = s.serviceNames || {}
   const saved = Object.fromEntries(Object.values(s.prices).flat().map((row) => [row.id, pricePart(row)]))
   allRows.forEach((row) => {
     if (!saved[row.id]) return
@@ -92,6 +99,8 @@ export function currentSettings() {
     area: clone(SERVICE_AREA),
     business: clone(BUSINESS),
     prices: Object.fromEntries(allRows.map((r) => [r.id, pricePart(r)])),
+    modelPrices: clone(custom.models),
+    services: clone(custom.services),
   }
 }
 

@@ -22,7 +22,7 @@ export default function Photo({ src, alt, className = '', rounded = 'rounded-xl'
           loading="lazy"
           onLoad={() => setState('loaded')}
           onError={() => setState('error')}
-          className={`h-full w-full ${product ? 'object-contain mix-blend-multiply' : fit} transition duration-500 group-hover:scale-[1.04] ${
+          className={`h-full w-full ${product ? 'object-contain mix-blend-multiply' : fit} transition duration-500 ${
             state === 'loaded' ? 'opacity-100' : 'opacity-0'
           }`}
         />

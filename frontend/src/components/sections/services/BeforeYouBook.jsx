@@ -9,14 +9,14 @@ const LOGOS = [
   ['Apple', 'apple'], ['Samsung', 'samsung'], ['Google Pixel', 'google-pixel'], ['Xiaomi', 'xiaomi'],
   ['OnePlus', 'oneplus'], ['Oppo', 'oppo'], ['Motorola', 'motorola'], ['Huawei', 'huawei'],
 ]
-const link = 'font-bold text-accent underline underline-offset-4'
+const link = 'font-semibold text-accent underline underline-offset-4'
 
 function Row({ Icon, title, children }) {
   return (
     <li className="flex gap-4 border-t border-line py-5">
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint text-accent"><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
       <div className="min-w-0">
-        <h3 className="text-[17px] font-bold">{title}</h3>
+        <h3 className="text-[17px] font-semibold">{title}</h3>
         <div className="mt-1 text-[15px] leading-relaxed text-muted">{children}</div>
       </div>
     </li>
@@ -63,7 +63,7 @@ export default function BeforeYouBook() {
               Every repair includes a {months ? `${months}-month ` : ''}warranty on parts and labour.
             </Row>
             <Row Icon={Headset} title="Customer support">
-              A real person replies — <a href={SITE.whatsapp} className={link}>on WhatsApp</a>, by phone or through the <Link to="/contact" className={link}>contact form</Link>.
+              A real person replies — {SITE.whatsapp && <><a href={SITE.whatsapp} className={link}>on WhatsApp</a>, </>}through the <Link to="/contact" className={link}>contact form</Link>.
             </Row>
           </ul>
         </div>

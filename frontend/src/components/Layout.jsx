@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
@@ -12,10 +13,13 @@ export default function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />
-      <main className={`flex-1 ${home ? '' : 'pb-16 lg:pb-[100px]'}`}>
-        <Outlet />
-      </main>
-      <Footer />
+      {/* The header stays while a page is being downloaded. The footer waits for the page, so it never jumps. */}
+      <Suspense fallback={<main className="min-h-screen pt-[30vh] text-center text-muted"><p role="status">Loading…</p></main>}>
+        <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${home ? '' : 'pb-12 lg:pb-20'}`}>
+          <Outlet />
+        </main>
+        <Footer />
+      </Suspense>
       <WhatsAppButton />
       <CartDrawer />
       <Toaster />

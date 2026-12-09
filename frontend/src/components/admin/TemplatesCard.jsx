@@ -34,10 +34,10 @@ export default function TemplatesCard() {
             <Select label="Type" value={edit.type} onChange={(v) => setEdit({ ...edit, type: v })} options={[{ value: 'service', label: 'Service (anyone)' }, { value: 'marketing', label: 'Marketing (consent only)' }]} />
           </div>
           <div>
-            <label htmlFor="tpl-text" className="mb-1.5 block text-[13px] font-bold text-body">Message</label>
+            <label htmlFor="tpl-text" className="mb-1.5 block text-[13px] font-semibold text-body">Message</label>
             <textarea id="tpl-text" rows={4} value={edit.text} onChange={(e) => setEdit({ ...edit, text: e.target.value })} className="w-full rounded-lg border border-field bg-white px-4 py-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {VARS.map((v) => <button key={v} type="button" onClick={() => setEdit({ ...edit, text: `${edit.text}${edit.text.endsWith(' ') || !edit.text ? '' : ' '}${v}` })} className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold text-accent hover:border-accent">{v}</button>)}
+              {VARS.map((v) => <button key={v} type="button" onClick={() => setEdit({ ...edit, text: `${edit.text}${edit.text.endsWith(' ') || !edit.text ? '' : ' '}${v}` })} className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-accent hover:border-accent">{v}</button>)}
             </div>
           </div>
           <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setEdit(null)} className="!h-10 !text-sm">Cancel</Button><Button type="submit" className="!h-10 !text-sm">Save template</Button></div>
@@ -47,11 +47,11 @@ export default function TemplatesCard() {
         {templates.map((t) => (
           <li key={t.id} className="flex items-start gap-3 py-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">{t.name} <span className={`ml-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase ${t.type === 'marketing' ? 'bg-[#FFF4DB] text-[#9A6A00]' : 'bg-success-tint text-success'}`}>{t.type}</span></p>
+              <p className="text-sm font-semibold">{t.name} <span className={`ml-1 rounded-lg px-2 py-0.5 text-xs font-semibold uppercase ${t.type === 'marketing' ? 'bg-warning-tint text-warning' : 'bg-success-tint text-success'}`}>{t.type}</span></p>
               <p className="mt-0.5 line-clamp-2 text-xs text-muted">{t.text}</p>
             </div>
             <button type="button" onClick={() => setEdit(t)} aria-label={`Edit ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-band hover:text-ink"><Pencil size={14} /></button>
-            <button type="button" onClick={() => remove(t.id)} aria-label={`Delete ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-[#FDECEA] hover:text-danger"><Trash2 size={14} /></button>
+            <button type="button" onClick={() => remove(t.id)} aria-label={`Delete ${t.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-danger-tint hover:text-danger"><Trash2 size={14} /></button>
           </li>
         ))}
       </ul>

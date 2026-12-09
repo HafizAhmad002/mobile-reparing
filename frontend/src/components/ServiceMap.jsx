@@ -18,17 +18,28 @@ const PIN = L.divIcon({
   iconAnchor: [15, 33],
 })
 
+const foundPin = (inside) => L.divIcon({
+  className: '',
+  html: `<span style="display:block;width:22px;height:22px;border-radius:50%;background:${inside ? '#1f8a4c' : '#c0392b'};border:4px solid #fff;box-sizing:border-box;box-shadow:0 4px 12px -2px rgba(0,0,0,.45)"></span>`,
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+})
+
 /*
   The real map of the area we cover (OpenStreetMap): our address, the service circle and the
   main areas. selected / onSelect: the area picked with the buttons next to the map (optional).
 */
-export default function ServiceMap({ selected, onSelect, className = '' }) {
+export default function ServiceMap({ selected, onSelect, found = null, className = '' }) {
   useSettings() // the service circle can be changed in Admin → Settings
   const box = useRef(null)
   const map = useRef(null)
   const dots = useRef({})
   const select = useRef(onSelect)
   select.current = onSelect
+  const wanted = useRef(found) // an address the visitor checked: { lat, lon, inside }
+  wanted.current = found
+  const refit = useRef(() => {})
+  const checked = useRef(null)
   const { lat, lon, radiusKm } = SERVICE_AREA
 
   useEffect(() => {
@@ -48,11 +59,18 @@ export default function ServiceMap({ selected, onSelect, className = '' }) {
       dots.current[a.name] = marker
     })
     L.marker([SITE.location.lat, SITE.location.lon], { icon: PIN, title: SITE.address, zIndexOffset: 1000 })
-      .bindTooltip('FixPoint · Failsworth', { permanent: true, direction: 'top', offset: [0, -32], className: 'fp-label fp-label-home' })
+      .bindTooltip('FixZeno · Failsworth', { permanent: true, direction: 'top', offset: [0, -32], className: 'fp-label fp-label-home' })
       .addTo(m)
     const points = L.latLngBounds([...mapAreas, SITE.location].map((p) => [p.lat, p.lon]))
-    const fit = () => { m.invalidateSize(); m.fitBounds(points, { paddingTopLeft: [48, 56], paddingBottomRight: [48, 40], animate: false }) }
+    const fit = () => {
+      m.invalidateSize()
+      const f = wanted.current
+      // With a checked address: show it together with our own address
+      const view = f ? L.latLngBounds([[f.lat, f.lon], [SITE.location.lat, SITE.location.lon]]) : points
+      m.fitBounds(view, { paddingTopLeft: [48, 56], paddingBottomRight: [48, 40], animate: false, maxZoom: f ? 14 : undefined })
+    }
     fit()
+    refit.current = fit
     map.current = m
     let last = ''
     const ro = new ResizeObserver(([e]) => {
@@ -60,8 +78,20 @@ export default function ServiceMap({ selected, onSelect, className = '' }) {
       if (size !== last) { last = size; fit() }
     })
     ro.observe(box.current)
-    return () => { ro.disconnect(); m.remove(); map.current = null }
+    return () => { ro.disconnect(); m.remove(); map.current = null; checked.current = null }
   }, [lat, lon, radiusKm])
+
+  // The address the visitor checked: a green pin inside our area, a red one outside
+  const foundLat = found?.lat
+  const foundLon = found?.lon
+  const foundInside = found?.inside
+  useEffect(() => {
+    const m = map.current
+    checked.current?.remove()
+    checked.current = null
+    if (foundLat != null) checked.current = L.marker([foundLat, foundLon], { icon: foundPin(foundInside), title: 'The address you checked', zIndexOffset: 900, keyboard: false }).addTo(m)
+    refit.current()
+  }, [foundLat, foundLon, foundInside, lat, lon, radiusKm])
 
   useEffect(() => {
     Object.entries(dots.current).forEach(([name, marker]) => {

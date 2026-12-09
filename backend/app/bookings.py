@@ -21,7 +21,7 @@ PIN_MISMATCH_KM = 3  # a map pin this far from its postcode is flagged for the o
 # The only order fields a customer ever receives.
 CUSTOMER_FIELDS = (
     "type source status createdAt customer device issues issueNote notes items location slot "
-    "estimate price callOutFee paid paidAt quote warrantyOf cancelReason"
+    "estimate price callOutFee paid paidAt quote warrantyOf cancelReason review"
 ).split()
 
 
@@ -106,6 +106,7 @@ def new_order(**fields) -> dict:
         "warrantyOf": None,
         "cancelReason": None,
         "reviewRequestedAt": None,
+        "review": None,  # what the customer thought, once it is completed
         "statusHistory": [],
         "history": [],
         "messages": [],
@@ -114,6 +115,7 @@ def new_order(**fields) -> dict:
         "stockTaken": {},
         "uploadHash": None,
         "uploadUntil": None,
+        "userId": None,  # the customer account that made it (if they were logged in)
         **fields,
     }
 
@@ -174,8 +176,10 @@ async def add_attachment(order: dict, upload: UploadFile) -> dict:
 # ---------------------------------------------------------------- calendar
 
 
-async def visits_on(day: str, settings: dict, ignore: str | None = None, session=None):
-    query = {"type": "repair", "status": {"$ne": "cancelled"}, "slot.date": day}
+async def visits_on(
+    day: str, settings: dict, ignore: str | None = None, session=None, status: str | None = None
+):
+    query = {"type": "repair", "status": status or {"$ne": "cancelled"}, "slot.date": day}
     visits = []
     async for order in database.db.orders.find(query, {"slot": 1, "location": 1}, session=session):
         if order["_id"] != ignore:
@@ -195,6 +199,21 @@ async def free_slots(day: date, point: dict, settings: dict, ignore=None, sessio
         return []
     visits = await visits_on(day.isoformat(), settings, ignore, session)
     return rules.free_slots(settings["schedule"], visits, day, point, now)
+
+
+async def day_times(day: date, point: dict, settings: dict):
+    """(free, taken) times for the booking page."""
+    now = rules.london_now()
+    if day > now.date() + timedelta(days=MAX_DAYS_AHEAD):
+        return [], []
+    key = day.isoformat()
+    visits = await visits_on(key, settings)
+    repairing = await visits_on(key, settings, status="repairing")
+    schedule = settings["schedule"]
+    return (
+        rules.free_slots(schedule, visits, day, point, now),
+        rules.taken_slots(schedule, visits, repairing, day, point, now),
+    )
 
 
 async def lock_day(day: str, session) -> None:
@@ -249,15 +268,31 @@ async def lookup_postcode(postcode: str) -> dict:
         return failed
 
 
+async def postcode_at(point: dict) -> str:
+    """The nearest postcode to a map pin (postcodes.io), or "" if there is none."""
+    if not get_settings().postcode_lookup:
+        return ""
+    try:
+        async with httpx.AsyncClient(timeout=5) as http:
+            response = await http.get(
+                "https://api.postcodes.io/postcodes", params={**point, "limit": 1}
+            )
+        response.raise_for_status()
+        return response.json()["result"][0]["postcode"]
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+        return ""
+
+
 async def _check_address(booking: schemas.RepairBooking, area: dict) -> dict:
-    postcode = booking.customer.postcode
-    if not rules.is_postcode(postcode):
+    pin = booking.location.to_doc() if booking.location else None
+    # The postcode is optional: without one, use the postcode at the map pin
+    postcode = booking.customer.postcode or (await postcode_at(pin) if pin else "")
+    if postcode and not rules.is_postcode(postcode):
         raise HTTPException(422, rules.POSTCODE_ERROR)
     found = await lookup_postcode(postcode)
     if found["status"] == "notfound":
         raise HTTPException(422, "We can’t find that postcode. Please check it.")
 
-    pin = booking.location.to_doc() if booking.location else None
     point = pin or found["point"]
     if not point:
         raise HTTPException(422, "Please set your location on the map.")
@@ -283,7 +318,7 @@ async def _check_address(booking: schemas.RepairBooking, area: dict) -> dict:
     }
 
 
-async def create_repair(booking: schemas.RepairBooking, by_admin=False):
+async def create_repair(booking: schemas.RepairBooking, by_admin=False, user_id: str | None = None):
     """Returns (order, upload token)."""
     settings = await load_settings()
     address = await _check_address(booking, settings["area"])
@@ -309,7 +344,8 @@ async def create_repair(booking: schemas.RepairBooking, by_admin=False):
             issueNote=booking.issue_note,
             notes=booking.notes,
             slot=slot,
-            estimate=rules.estimate(settings["prices"], device, booking.issues),
+            userId=user_id,
+            estimate=rules.estimate(settings["prices"], device, booking.issues, settings),
             callOutFee=address["callOutFee"],
             uploadHash=token_hash(upload_token) if upload_token else None,
             uploadUntil=rules.utcnow() + timedelta(hours=UPLOAD_HOURS) if upload_token else None,
@@ -333,8 +369,8 @@ async def create_repair(booking: schemas.RepairBooking, by_admin=False):
     return await database.transaction(work), upload_token
 
 
-async def create_accessory_order(data: schemas.AccessoryOrder) -> dict:
-    if not rules.is_postcode(data.customer.postcode):
+async def create_accessory_order(data: schemas.AccessoryOrder, user_id: str | None = None) -> dict:
+    if data.customer.postcode and not rules.is_postcode(data.customer.postcode):
         raise HTTPException(422, rules.POSTCODE_ERROR)
     wanted: dict[str, int] = {}
     for line in data.items:
@@ -368,6 +404,7 @@ async def create_accessory_order(data: schemas.AccessoryOrder) -> dict:
         device=data.device.to_doc(),
         items=items,
         price=total,
+        userId=user_id,
     )
     await database.db.orders.insert_one(order)
     await notify_admin(

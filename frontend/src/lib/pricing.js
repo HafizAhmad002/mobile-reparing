@@ -1,13 +1,19 @@
 // Works out the price from the client's price list (data/prices.js) for a device + problems.
 // It is shown as an estimate: the final price is always confirmed with the customer before work starts.
 // backend/app/rules.py follows the same steps.
-import { androidRows, extraRows, hasPrice, iphoneRows, money, phoneRows, tabletRows } from '../data/prices'
+import { androidRows, custom, extraRows, hasPrice, iphoneRows, money, phoneRows, priceText, tabletRows } from '../data/prices'
+import { customRow } from './customPrices'
 
 const lower = (s) => String(s || '').trim().toLowerCase()
 
-// The price-list row for one repair on one device, or null when it has to be quoted
-export function findRow({ kind, brand, model }, issue) {
+// The price-list row for one repair on one device, or null when it has to be quoted.
+// The owner's own prices (one model, or a service they made up) come first; { own: false } skips them.
+export function findRow({ kind, brand, model }, issue, { own = true } = {}) {
   if (issue === 'unsure') return { free: true }
+  if (own) {
+    const mine = customRow({ kind, brand, model }, issue)
+    if (mine !== undefined) return mine
+  }
   // Extra services (data backup, unlocking...) have one price for every device
   const extra = extraRows.find((r) => r.id === issue)
   if (extra) return extra
@@ -25,6 +31,29 @@ export function findRow({ kind, brand, model }, issue) {
 
   const rows = name === 'apple' ? iphoneRows : androidRows
   return rows.find((r) => !r.models && !r.hidden && r.issue === issue && (!r.brands || mine(r))) || null
+}
+
+const QUOTED = { text: 'We’ll quote this one', quote: true }
+
+/*
+  What to show for one repair once the customer has picked a brand: the model's own price, or
+  (before a model is picked) where that brand's prices start.
+  Returns { text, quote?, free?, estimate? }.
+*/
+export function priceFor({ kind, brand, model }, issue) {
+  if (!model && kind === 'phone' && !issue.startsWith('svc-')) {
+    const name = lower(brand)
+    const listed = phoneRows().filter((r) => r.models && !r.hidden && r.issue === issue && r.brands.map(lower).includes(name))
+    // models the owner priced themselves count too
+    const own = Object.entries(custom.models).filter(([k, p]) => k.startsWith(`phone|${name}|`) && k.endsWith(`|${issue}`) && hasPrice(p) && !p.free)
+    const lows = [...listed, ...own.map(([, p]) => p)].map((r) => r.fixed ?? r.min ?? r.from).filter((n) => n != null)
+    if (listed.length && lows.length) return { text: `From ${money(Math.min(...lows))}` }
+  }
+  const row = findRow({ kind, brand, model }, issue)
+  if (!row || !hasPrice(row)) return QUOTED
+  if (row.free) return { text: 'Free check', free: true }
+  if (!model && kind === 'phone' && !issue.startsWith('svc-')) return { text: `From ${money(row.fixed ?? row.min ?? row.from)}` }
+  return { text: priceText(row), estimate: row.min != null, offer: row.offer, was: row.was }
 }
 
 const amount = (row, key) => (row.free ? 0 : row[key] ?? row.fixed ?? row.from ?? 0)

@@ -40,13 +40,17 @@ def new_order_ref() -> str:
 # ---------------------------------------------------------------- login tokens
 
 
+CUSTOMER_LOGIN_HOURS = 24 * 30
+
+
 def create_token(user: dict) -> str:
     config = get_settings()
+    hours = config.admin_login_hours if user["role"] == "admin" else CUSTOMER_LOGIN_HOURS
     payload = {
         "sub": str(user["_id"]),
-        # Raising tokenVersion in the database logs the admin out everywhere.
+        # Raising tokenVersion in the database logs the person out everywhere.
         "ver": user["tokenVersion"],
-        "exp": datetime.now(UTC) + timedelta(hours=config.admin_login_hours),
+        "exp": datetime.now(UTC) + timedelta(hours=hours),
     }
     return jwt.encode(payload, config.secret_key, algorithm="HS256")
 
@@ -55,10 +59,10 @@ _bearer = HTTPBearer(auto_error=False)
 Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
 
-async def admin_user(credentials: Credentials) -> dict:
+async def _user_from(credentials: HTTPAuthorizationCredentials | None) -> dict | None:
+    """The logged-in person (admin or customer), or None if the token is missing or not valid."""
     if not credentials:
-        raise HTTPException(401, "Please log in.")
-    expired = HTTPException(401, "Please log in again.")
+        return None
     try:
         payload = jwt.decode(
             credentials.credentials,
@@ -66,14 +70,38 @@ async def admin_user(credentials: Credentials) -> dict:
             algorithms=["HS256"],
             options={"require": ["sub", "ver", "exp"]},
         )
-    except jwt.PyJWTError as error:
-        raise expired from error
+    except jwt.PyJWTError:
+        return None
     user = await database.db.users.find_one({"_id": database.object_id(payload["sub"])})
-    if not user or user["tokenVersion"] != payload["ver"] or user["role"] != "admin":
-        raise expired
+    if not user or user["tokenVersion"] != payload["ver"]:
+        return None
     return user
 
 
+async def current_user(credentials: Credentials) -> dict:
+    """Any logged-in person."""
+    if not credentials:
+        raise HTTPException(401, "Please log in.")
+    user = await _user_from(credentials)
+    if not user:
+        raise HTTPException(401, "Please log in again.")
+    return user
+
+
+async def optional_user(credentials: Credentials) -> dict | None:
+    """Logged in or not: used where guests are welcome too, like booking a repair."""
+    return await _user_from(credentials)
+
+
+async def admin_user(user: Annotated[dict, Depends(current_user)]) -> dict:
+    """Only an admin. Customers who send a valid token are still refused."""
+    if user["role"] != "admin":
+        raise HTTPException(401, "Please log in again.")
+    return user
+
+
+CurrentUser = Annotated[dict, Depends(current_user)]
+OptionalUser = Annotated[dict | None, Depends(optional_user)]
 AdminUser = Annotated[dict, Depends(admin_user)]
 
 

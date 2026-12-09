@@ -7,7 +7,7 @@ import { formatUkPhone } from '../../lib/format'
 import { addDays, planDay } from './plan'
 import { STATUS_TONE, dayKey, orderProblem, orderWhat } from './shared'
 
-const HOUR = 72 // pixels per hour (30-minute rows are 36px)
+const HOUR = 64 // pixels per hour (30-minute rows are 32px)
 const SNAP = 15 // dropped visits snap to 15 minutes
 const hourLabel = (h) => `${((h + 11) % 12) + 1}${h < 12 ? 'am' : 'pm'}`
 
@@ -87,9 +87,9 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
               return (
                 <button key={d.iso} type="button" onClick={() => onDay(d.iso)} title="Open this day’s plan"
                   className={`border-l border-line px-2 py-3 text-center transition-colors hover:bg-page ${d.iso === date ? 'bg-tint/60' : ''}`}>
-                  <span className={`block text-[11px] font-bold uppercase tracking-[0.06em] ${isToday ? 'text-accent' : 'text-muted'}`}>{d.name}</span>
-                  <span className={`mx-auto mt-1 grid size-9 place-items-center rounded-full text-lg font-extrabold ${isToday ? 'bg-accent text-white' : 'text-ink'}`}>{d.num}</span>
-                  <span className={`mt-1 block text-[11px] font-semibold ${d.off || !d.open ? 'text-muted' : d.count ? 'text-accent' : 'text-success'}`}>
+                  <span className={`block text-sm font-semibold ${isToday ? 'text-accent' : 'text-muted'}`}>{d.name}</span>
+                  <span className={`mx-auto mt-1 grid size-9 place-items-center rounded-full text-lg font-bold ${isToday ? 'bg-accent text-white' : 'text-ink'}`}>{d.num}</span>
+                  <span className={`mt-1 block text-xs font-semibold ${d.off || !d.open ? 'text-muted' : d.count ? 'text-accent' : 'text-success'}`}>
                     {d.off ? 'Time off' : !d.open ? 'Closed' : d.count ? `${d.count} visit${d.count > 1 ? 's' : ''}` : 'Free'}
                   </span>
                 </button>
@@ -102,7 +102,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
             <div className={`${cols} gap-y-1 border-b border-line bg-[#FBFAF6] py-1.5`}>
               <div className="sticky left-0 z-[4] bg-[#FBFAF6]" aria-hidden="true" />
               {bars.map((t) => (
-                <div key={t.id} className="mx-1 flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-1 text-[11px] font-bold text-[#9A4A00]" style={{ gridColumn: `${t.from + 2} / ${t.to + 3}` }} title={timeOffText(t)}>
+                <div key={t.id} className="mx-1 flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-1 text-xs font-semibold text-[#9A4A00]" style={{ gridColumn: `${t.from + 2} / ${t.to + 3}` }} title={timeOffText(t)}>
                   <Palmtree size={12} aria-hidden="true" className="shrink-0" />{timeOffText(t)}
                 </div>
               ))}
@@ -112,11 +112,11 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
           {/* Orders without an exact time */}
           {anyUntimed && (
             <div className={`${cols} border-b border-line bg-[#FBFAF6]`}>
-              <div className="sticky left-0 z-[4] flex items-center justify-end bg-[#FBFAF6] pr-2 text-[10px] font-semibold leading-tight text-muted">No time</div>
+              <div className="sticky left-0 z-[4] flex items-center justify-end bg-[#FBFAF6] pr-2 text-xs font-semibold leading-tight text-muted">No time</div>
               {days.map((d) => (
                 <div key={d.iso} className="min-w-0 space-y-1 border-l border-line p-1.5">
                   {d.untimed.map((o) => (
-                    <button key={o.id} type="button" onClick={() => onOpen(o.id)} className={`block w-full truncate rounded-md px-1.5 py-1 text-left text-[11px] font-semibold ${STATUS_TONE[o.status]?.soft || ''}`}>
+                    <button key={o.id} type="button" onClick={() => onOpen(o.id)} className={`block w-full truncate rounded-md px-1.5 py-1 text-left text-xs font-semibold ${STATUS_TONE[o.status]?.soft || ''}`}>
                       {o.type === 'accessory' ? 'Accessories' : o.slot?.time} · {o.customer?.name?.split(' ')[0]}
                     </button>
                   ))}
@@ -129,7 +129,7 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
           <div className={`${cols} relative`} style={{ height: hours.length * HOUR }}>
             <div className="sticky left-0 z-[4] bg-white">
               {hours.map((h) => (
-                <span key={h} className={`absolute right-2 text-[11px] font-semibold text-muted ${h * 60 === from ? 'translate-y-1' : '-translate-y-1/2'}`} style={{ top: y(h * 60) }}>{hourLabel(h)}</span>
+                <span key={h} className={`absolute right-2 text-xs font-semibold text-muted ${h * 60 === from ? 'translate-y-1' : '-translate-y-1/2'}`} style={{ top: y(h * 60) }}>{hourLabel(h)}</span>
               ))}
             </div>
 
@@ -149,16 +149,16 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
                   }}>
                   {!closed && workFrom > from && <div className="absolute inset-x-0 top-0 bg-page/80" style={{ height: y(workFrom) }} aria-hidden="true" />}
                   {!closed && workTo < to && <div className="absolute inset-x-0 bg-page/80" style={{ top: y(workTo), bottom: 0 }} aria-hidden="true" />}
-                  {closed && <p className="absolute inset-x-0 top-4 text-center text-xs font-bold text-muted">{d.off ? 'Time off' : 'Closed'}</p>}
+                  {closed && <p className="absolute inset-x-0 top-4 text-center text-xs font-semibold text-muted">{d.off ? 'Time off' : 'Closed'}</p>}
 
                   {d.plan.steps.map((s, i) => {
                     if (s.kind === 'drive' && s.to > s.from && visible(d.plan.steps[i + 1]?.order || {})) {
                       const h = y(s.to) - y(s.from)
                       return (
-                        <div key={`drive-${i}`} className={`absolute inset-x-1.5 flex items-center justify-center gap-1 overflow-hidden rounded-md text-[10px] font-semibold ${s.late ? 'bg-[#FDECEA] text-danger' : 'text-muted'}`}
+                        <div key={`drive-${i}`} className={`absolute inset-x-1.5 flex items-center justify-center gap-1 overflow-hidden rounded-md text-xs font-semibold ${s.late ? 'bg-danger-tint text-danger' : 'text-muted'}`}
                           style={{ top: y(s.from) + 1, height: Math.max(h - 2, 2), backgroundImage: s.late ? undefined : 'repeating-linear-gradient(135deg, #EEEAE0 0 5px, #E8E4D9 5px 10px)' }}
                           title={`Drive about ${s.min} min${s.late ? ' (not enough time!)' : ''}`}>
-                          {h >= 18 && <><Car size={11} aria-hidden="true" />{s.min}m</>}
+                          {h >= 14 && <><Car size={11} aria-hidden="true" />{s.min}m</>}
                         </div>
                       )
                     }
@@ -172,25 +172,25 @@ export default function WeekCalendar({ orders, date, visible = () => true, untim
                         draggable={movable}
                         onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', o.id); setDrag({ id: o.id, over: null }) }}
                         onDragEnd={() => setDrag(null)}
-                        className={`absolute inset-x-1 z-[1] overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left shadow-[0_6px_16px_-12px_rgba(14,15,19,0.6)] transition duration-150 hover:z-[2] hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-12px_rgba(14,15,19,0.55)] ${movable ? 'cursor-grab active:cursor-grabbing' : ''} ${drag?.id === o.id ? 'opacity-40' : ''} ${tone.soft} ${tone.bar}`}
+                        className={`absolute inset-x-1 z-[1] overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left shadow-[0_6px_16px_-12px_rgba(14,15,19,0.6)] transition duration-150 hover:z-[2] ${movable ? 'cursor-grab active:cursor-grabbing' : ''} ${drag?.id === o.id ? 'opacity-40' : ''} ${tone.soft} ${tone.bar}`}
                         style={{ top: y(s.from) + 1, height: Math.max(h - 2, 22) }}
                         title={`${timeLabel(s.from)} – ${timeLabel(s.to)}\n${o.customer?.name} · ${formatUkPhone(o.customer?.phone)}\n${orderWhat(o)} · ${orderProblem(o)}\n${[o.customer?.address, o.customer?.postcode].filter(Boolean).join(', ')}${movable ? '\nDrag to move' : ''}`}>
-                        <p className="truncate text-[11px] font-bold">{timeLabel(s.from)} – {timeLabel(s.to)}</p>
-                        {h >= 40 && <p className="truncate text-[12.5px] font-extrabold text-ink">{o.customer?.name?.split(' ')[0]} · {orderWhat(o)}</p>}
-                        {h >= 58 && <p className="truncate text-[11px] text-body">{o.customer?.postcode || ''} · {orderProblem(o)}</p>}
+                        <p className="truncate text-xs font-semibold">{timeLabel(s.from)} – {timeLabel(s.to)}</p>
+                        {h >= 40 && <p className="truncate text-[12.5px] font-bold text-ink">{o.customer?.name?.split(' ')[0]} · {orderWhat(o)}</p>}
+                        {h >= 58 && <p className="truncate text-xs text-body">{o.customer?.postcode || ''} · {orderProblem(o)}</p>}
                       </button>
                     )
                   })}
 
                   {/* Where the dragged visit would land */}
                   {over != null && (
-                    <div className="pointer-events-none absolute inset-x-1 z-[3] rounded-lg border-2 border-dashed border-accent bg-tint/70 px-2 py-1 text-[11px] font-bold text-accent" style={{ top: y(over), height: y(over + SCHEDULE.serviceMin) - y(over) }}>
+                    <div className="pointer-events-none absolute inset-x-1 z-[3] rounded-lg border-2 border-dashed border-accent bg-tint/70 px-2 py-1 text-xs font-semibold text-accent" style={{ top: y(over), height: y(over + SCHEDULE.serviceMin) - y(over) }}>
                       {timeLabel(over)}
                     </div>
                   )}
 
                   {d.iso === today && nowMin >= from && nowMin <= to && (
-                    <div className="pointer-events-none absolute inset-x-0 z-[2] flex items-center" style={{ top: y(nowMin) }} aria-label={`Now, ${timeLabel(nowMin)}`}>
+                    <div className="pointer-events-none absolute inset-x-0 z-[2] flex items-center" style={{ top: y(nowMin) }} role="img" aria-label={`Now, ${timeLabel(nowMin)}`}>
                       <span className="-ml-1.5 size-3 rounded-full bg-danger" />
                       <span className="h-0.5 flex-1 bg-danger" />
                     </div>

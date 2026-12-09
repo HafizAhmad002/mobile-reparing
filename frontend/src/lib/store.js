@@ -1,6 +1,6 @@
 // Data from the backend (admin lists), plus the few things kept in this browser.
 import { useMemo, useSyncExternalStore } from 'react'
-import { ADMIN_LOGOUT, api, attempt, clearToken, getToken, setToken } from './api'
+import { api, attempt } from './api'
 import { createResource } from './resource'
 
 const EVENT = 'fp-store'
@@ -43,8 +43,8 @@ export const statusLabel = (id) => STATUSES.find((s) => s.id === id)?.label || i
 export const lastFour = (phone) => String(phone || '').replace(/\D/g, '').slice(-4)
 
 /* ----------------------------- my orders ------------------------------ */
-// There are no customer accounts. The website remembers which orders were made (or opened) on
-// this device, with the last 4 phone digits, so they can be tracked again without typing.
+// The website remembers which orders were made (or opened) on this device, with the last 4 phone
+// digits, so they can be tracked again without typing (guests need no account).
 const MY_ORDERS_KEY = 'fp_my_orders'
 const cleanMine = (list) => (Array.isArray(list) ? list.filter((o) => o?.id && o?.phone) : [])
 export function useMyOrders() {
@@ -133,8 +133,9 @@ export function markAllNotificationsRead() {
 
 /* --------------------------- admin preferences -------------------------- */
 // desktop: show browser notifications when the tab is hidden; sound: play a short sound;
-// emailOrders: email the admin for new orders (needs the SMTP settings on the server)
-const NO_PREFS = { desktop: false, sound: false, emailOrders: false }
+// emailOrders: email the admin for new orders and customer messages (on unless switched off;
+// it only sends once the SMTP settings are on the server)
+const NO_PREFS = { desktop: false, sound: false, emailOrders: true }
 export const prefsResource = createResource(() => admin('/preferences'), NO_PREFS)
 export const useAdminPrefs = () => prefsResource.use()
 export const getAdminPrefs = () => prefsResource.get()
@@ -144,17 +145,14 @@ export function setAdminPrefs(patch) {
   return attempt(() => admin('/preferences', { method: 'PUT', body: next }))
 }
 
-/* ------------------------------ admin login ------------------------------ */
-export const isAdminUnlocked = () => Boolean(getToken())
-export async function adminLogin(email, password) {
-  const result = await api('/auth/login', { method: 'POST', body: { email, password } })
-  setToken(result.token)
+// "Send me a test email". Resolves to 'sent' | 'login' | 'failed' | 'off' (or 'error' if the server is unreachable)
+export async function sendTestEmail() {
+  const r = await attempt(() => admin('/preferences/test-email', { method: 'POST' }))
+  return r.ok ? r.data.result : 'error'
 }
+
+/* ------------------------------ admin panel ------------------------------ */
 // Forget everything the admin loaded
 export function clearAdminData() {
   ;[ordersResource, messagesResource, notificationsResource, prefsResource].forEach((r) => r.reset())
-}
-export function lockAdmin() {
-  clearToken()
-  window.dispatchEvent(new Event(ADMIN_LOGOUT))
 }

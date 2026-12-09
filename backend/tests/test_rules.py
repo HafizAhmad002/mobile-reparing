@@ -14,6 +14,41 @@ def device(brand, model, kind="phone"):
     return {"kind": kind, "brand": brand, "model": model}
 
 
+def test_visit_times_follow_the_uk_clocks():
+    # The clocks go forward on 28 March 2027 and back on 31 October 2027
+    def utc_hour(day):
+        return rules.london_datetime(day, rules.to_min("10:00")).astimezone(UTC).hour
+
+    assert (utc_hour(date(2027, 3, 27)), utc_hour(date(2027, 3, 28))) == (10, 9)
+    assert (utc_hour(date(2027, 10, 30)), utc_hour(date(2027, 10, 31))) == (9, 10)
+    # Just before midnight UTC in summer is already the next day in Manchester
+    assert rules.london_day(datetime(2027, 6, 1, 23, 30, tzinfo=UTC)) == date(2027, 6, 2)
+
+
+def test_emails_never_repeat_a_link_someone_typed():
+    from app import mail
+
+    assert mail.plain("Sam Taylor") == "Sam Taylor"
+    assert mail.plain("  Sam\r\nBcc: x ") == "Sam Bcc: x"
+    for bad in ("Win http://bad.example", "see www.bad.example", "bad-site.com", "a@b.co"):
+        assert mail.plain(bad, "there") == "there"
+
+
+def test_taken_times_say_when_the_technician_is_repairing():
+    schedule = {**data.SCHEDULE, "workDays": [0, 1, 2, 3, 4, 5, 6], "timeOff": []}
+    visit = rules.Visit(rules.to_min("10:00"), rules.to_min("11:00"), POINT)
+
+    def taken(repairing):
+        return dict(rules.taken_slots(schedule, [visit], repairing, DAY, POINT, EARLIER))
+
+    booked, working = taken([]), taken([visit])
+    free = {s for s, _, _ in rules.free_slots(schedule, [visit], DAY, POINT, EARLIER)}
+    assert booked[rules.to_min("10:00")] == "occupied"
+    assert working[rules.to_min("10:00")] == "repairing"
+    assert not free & set(booked)  # a time is never both free and taken
+    assert rules.taken_slots(schedule, [], [], DAY, POINT, EARLIER) == []
+
+
 def test_phone_numbers():
     assert rules.normalise_phone("07700 900123") == "+447700900123"
     assert rules.normalise_phone("0044 7700 900123") == "+447700900123"
@@ -92,3 +127,32 @@ def test_csv_cells_cannot_run_formulas():
     assert safe_cell("=HYPERLINK(1)") == "'=HYPERLINK(1)"
     assert safe_cell("@cmd") == "'@cmd"
     assert safe_cell("+447700900123") == "+447700900123"
+
+
+def test_password_free_admin_only_works_on_your_own_computer(monkeypatch):
+    from starlette.requests import Request
+
+    from app.config import get_settings
+    from app.routes import auth
+
+    def request(client="127.0.0.1", host="localhost:8000", **headers):
+        sent = {"host": host, **headers}
+        raw = [(k.replace("_", "-").encode(), v.encode()) for k, v in sent.items()]
+        return Request(
+            {"type": "http", "method": "POST", "path": "/", "query_string": b"", "headers": raw,
+             "scheme": "http", "server": ("localhost", 8000), "client": (client, 5000)}
+        )
+
+    assert auth._on_this_computer(request(origin="http://localhost:5173"))
+    assert not auth._on_this_computer(request(client="203.0.113.7"))
+    assert not auth._on_this_computer(request(host="api.fixpoint.example"))
+    assert not auth._on_this_computer(request(origin="https://fixpoint.example"))
+    for header in ("x_forwarded_for", "x_real_ip", "forwarded", "x_forwarded_proto"):
+        assert not auth._on_this_computer(request(**{header: "1"}))
+
+    config = get_settings()
+    monkeypatch.setattr(config, "frontend_url", "http://localhost:5173")
+    monkeypatch.setattr(config, "backend_url", "http://localhost:8000")
+    assert auth._local_site()
+    monkeypatch.setattr(config, "frontend_url", "https://fixpoint.example")
+    assert not auth._local_site()  # a live site, even if the flag was left on

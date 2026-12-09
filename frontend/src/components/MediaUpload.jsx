@@ -23,7 +23,7 @@ export default function MediaUpload({ files, onChange }) {
   const full = files.length >= MAX_FILES
   const pick = (e) => { add(e.target.files); e.target.value = '' }
 
-  const btn = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 text-sm sm:flex-none sm:px-4 font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50'
+  const btn = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 text-sm sm:flex-none sm:px-4 font-semibold text-ink transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-50'
 
   return (
     <div>
@@ -71,7 +71,7 @@ export default function MediaUpload({ files, onChange }) {
 export function ProblemBox({ id, label, hint, note, onNote, files, onFiles, placeholder, className = '' }) {
   return (
     <div className={className}>
-      {label && <label htmlFor={id} className="block text-[13px] font-bold text-body">{label}</label>}
+      {label && <label htmlFor={id} className="block text-[13px] font-semibold text-body">{label}</label>}
       {hint && <p id={`${id}-hint`} className="mt-0.5 text-[13px] leading-relaxed text-muted">{hint}</p>}
       <div className={`${label ? 'mt-2' : ''} rounded-[10px] border border-field bg-white transition focus-within:border-accent focus-within:ring-1 focus-within:ring-accent`}>
         <textarea

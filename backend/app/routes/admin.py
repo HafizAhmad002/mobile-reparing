@@ -1,6 +1,7 @@
 """Everything for the owner. Every route here needs an admin login."""
 
 import re
+import secrets
 from collections import Counter
 from datetime import date, timedelta
 from typing import Annotated, Literal
@@ -9,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pymongo.errors import DuplicateKeyError
 
 from app import bookings, customers, data, database, files, mail, rules, schemas, workflow
-from app.security import AdminUser, admin_user
+from app.security import AdminUser, admin_user, limit
 from app.shared import (
     csv_file,
     load_settings,
@@ -94,7 +95,14 @@ async def delete_order(ref: str):
 
 @router.post("/orders/{ref}/status")
 async def change_status(ref: str, change: schemas.StatusChange):
-    return bookings.admin_view(await workflow.change_status(ref, change))
+    order = await workflow.change_status(ref, change)
+    view = bookings.admin_view(order)
+    if change.status == "confirmed" and order["type"] == "repair":
+        view["emailStatus"] = await mail.confirmed(order)
+    if change.status == "completed":
+        business = (await load_settings())["business"]
+        view["emailStatus"] = await mail.completed(order, business.get("reviewLink", ""))
+    return view
 
 
 @router.post("/orders/{ref}/undo")
@@ -170,6 +178,7 @@ async def report_summary(
     start: ReportFrom = None, end: ReportTo = None, by: Literal["week", "month"] = "week"
 ):
     start, end, orders = await _orders_between(start, end)
+    names = (await load_settings())["serviceNames"]
     done = [o for o in orders if o["status"] == "completed" and o["price"] is not None]
     repairs = [o for o in orders if o["type"] == "repair"]
     revenue = round(sum(o["price"] for o in done), 2)
@@ -192,7 +201,9 @@ async def report_summary(
         "averageJob": round(revenue / len(done), 2) if done else 0,
         "conversionPercent": round(finished / len(repairs) * 100) if repairs else 0,
         "byPeriod": [{"start": k, "revenue": v} for k, v in sorted(periods.items())],
-        "byProblem": _ranked(Counter(data.issue_name(i) for o in repairs for i in o["issues"]), 8),
+        "byProblem": _ranked(
+            Counter(data.issue_name(i, names) for o in repairs for i in o["issues"]), 8
+        ),
         "byBrand": _ranked(Counter(o["device"]["brand"] for o in repairs if o["device"]), 8),
         "cancelReasons": _ranked(
             Counter(
@@ -210,6 +221,7 @@ async def report_summary(
 @router.get("/reports/orders.csv")
 async def report_csv(start: ReportFrom = None, end: ReportTo = None):
     start, end, orders = await _orders_between(start, end)
+    names = (await load_settings())["serviceNames"]
     header = [
         "Reference", "Created", "Type", "Status", "Customer", "Postcode", "Device", "Problem",
         "Visit date", "Price (GBP)", "Parts cost (GBP)", "Payment", "Cancel reason",
@@ -227,7 +239,7 @@ async def report_csv(start: ReportFrom = None, end: ReportTo = None):
                 o["customer"]["name"],
                 o["customer"]["postcode"],
                 f"{device.get('brand', '')} {device.get('model', '')}".strip(),
-                "; ".join(data.issue_name(i) for i in o["issues"]),
+                "; ".join(data.issue_name(i, names) for i in o["issues"]),
                 (o["slot"] or {}).get("date"),
                 o["price"],
                 receipt.get("partsCost"),
@@ -235,7 +247,7 @@ async def report_csv(start: ReportFrom = None, end: ReportTo = None):
                 o["cancelReason"],
             ]
         )
-    return csv_file(f"fixpoint-report-{start}-to-{end}.csv", header, rows)
+    return csv_file(f"fixzeno-report-{start}-to-{end}.csv", header, rows)
 
 
 # ---------------------------------------------------------------- customers
@@ -250,7 +262,7 @@ async def list_customers(q: Annotated[str, Query(max_length=100)] = ""):
 async def export_customers():
     header = [
         "Name", "Email", "Phone", "Postcode", "First booking", "Orders", "Completed",
-        "Total spent (GBP)", "Last order", "Last contacted", "Tags",
+        "Total spent (GBP)", "Last order", "Last contacted",
     ]
 
     def day(moment):
@@ -260,16 +272,16 @@ async def export_customers():
         [
             c["name"], c["email"], c["phone"], c["postcode"], day(c["createdAt"]),
             c["orderCount"], c["completed"], c["spent"], day(c["lastOrder"]),
-            day(c["lastContactedAt"]), "; ".join(c["tags"]),
+            day(c["lastContactedAt"]),
         ]
         for c in await customers.listing()
     ]
-    return csv_file("fixpoint-customers.csv", header, rows)
+    return csv_file("fixzeno-customers.csv", header, rows)
 
 
 @router.patch("/customers/meta")
 async def customer_meta(change: schemas.CustomerMeta):
-    """Tags, follow-up date and "seen"."""
+    """Follow-up date and "seen"."""
     await customers.update_meta(change)
     return {"ok": True}
 
@@ -323,24 +335,76 @@ async def restore_default_settings():
     return await reset_settings()
 
 
+MAX_NEW_ACCESSORIES = 200
+
+
+def _accessory(document: dict) -> dict:
+    result = database.out(document)
+    if result.get("image"):
+        result["image"] = files.url(result["image"])
+    return result
+
+
 @router.get("/accessories")
 async def list_accessories():
     found = database.db.accessories.find().sort([("category", 1), ("name", 1)])
-    return [database.out(a) async for a in found]
+    return [_accessory(a) async for a in found]
+
+
+@router.post("/accessories", status_code=201)
+async def add_accessory(item: schemas.NewAccessory):
+    """A new item for the shop. The built-in items are always there; these are extra."""
+    if await database.db.accessories.count_documents({"custom": True}) >= MAX_NEW_ACCESSORIES:
+        raise HTTPException(409, "That is the most extra items we can keep. Delete one first.")
+    document = {
+        "_id": f"acc-{secrets.token_hex(4)}",
+        "name": item.name,
+        "text": item.text,
+        "group": item.group,
+        "category": item.group,
+        "price": item.price,
+        "stock": item.stock,
+        "low": item.low,
+        "image": await files.save_picture(item.photo),
+        "custom": True,
+    }
+    await database.db.accessories.insert_one(document)
+    return _accessory(document)
 
 
 @router.patch("/accessories/{item_id}")
 async def update_accessory(item_id: str, patch: schemas.AccessoryPatch):
     """`stock: null` stops tracking stock. `price: null` means "price to confirm"."""
-    changes = patch.to_doc(exclude_unset=True)
-    if changes.get("low", 0) is None:
-        del changes["low"]
-    if changes:
-        await database.db.accessories.update_one({"_id": item_id}, {"$set": changes})
     found = await database.db.accessories.find_one({"_id": item_id})
     if not found:
         raise HTTPException(404, "Item not found.")
-    return database.out(found)
+    changes = patch.to_doc(exclude_unset=True)
+    for key in ("name", "text", "group", "low"):  # these can't be empty
+        if key in changes and changes[key] is None:
+            del changes[key]
+    if "group" in changes:
+        changes["category"] = changes["group"]
+    if "photo" in changes:
+        changes["image"] = await files.save_picture(changes.pop("photo"), found.get("image"))
+    if changes:
+        await database.db.accessories.update_one({"_id": item_id}, {"$set": changes})
+        if "image" in changes and changes["image"] != found.get("image"):
+            files.delete(found.get("image"))
+        found = await database.db.accessories.find_one({"_id": item_id})
+    return _accessory(found)
+
+
+@router.delete("/accessories/{item_id}")
+async def delete_accessory(item_id: str):
+    """Only items you added. The built-in ones come back at start-up: set their stock to 0."""
+    found = await database.db.accessories.find_one({"_id": item_id})
+    if not found:
+        raise HTTPException(404, "Item not found.")
+    if not found.get("custom"):
+        raise HTTPException(409, "Built-in items can’t be deleted. Set the stock to 0 to hide it.")
+    await database.db.accessories.delete_one({"_id": item_id})
+    files.delete(found.get("image"))
+    return {"deleted": True}
 
 
 @router.get("/templates")
@@ -366,6 +430,12 @@ def _preferences(saved: dict) -> dict:
 @router.get("/preferences")
 async def get_preferences(user: AdminUser):
     return _preferences(user["adminPrefs"])
+
+
+@router.post("/preferences/test-email", dependencies=[limit("test-email", 5, 600)])
+async def send_test_email(user: AdminUser):
+    """Sends a short email to the logged-in admin, to check the email settings in .env."""
+    return {"result": await mail.test_message(user["email"])}
 
 
 @router.put("/preferences")

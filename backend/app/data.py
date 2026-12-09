@@ -30,6 +30,8 @@ BUSINESS = {
     "whatsapp": "",
     "email": "",
     "hours": "",
+    "instagram": "",
+    "facebook": "",
 }
 
 AREAS = (
@@ -107,9 +109,11 @@ SERVICE_NAMES = {
 }
 
 
-def issue_name(issue: str) -> str:
+def issue_name(issue: str, custom_names: dict | None = None) -> str:
     if issue in SERVICE_NAMES:
         return SERVICE_NAMES[issue]
+    if custom_names and issue in custom_names:
+        return custom_names[issue]
     extra = next((r for r in EXTRA_ROWS if r["id"] == issue), None)
     if extra:
         return extra["label"]
@@ -140,22 +144,22 @@ def _template(template_id: str, name: str, kind: str, text: str) -> dict:
 TEMPLATES = [
     _template(
         "welcome", "Welcome - not booked yet", "marketing",
-        "Hi {first_name}, thanks for joining FixPoint! If your phone needs a repair, we come to "
+        "Hi {first_name}, thanks for joining FixZeno! If your phone needs a repair, we come to "
         "you anywhere in Manchester. Book in a minute: {booking_link}",
     ),
     _template(
         "confirmed", "Booking confirmed", "service",
         "Hi {first_name}, your repair {order_ref} for your {device} is confirmed. "
-        "See you soon! FixPoint",
+        "See you soon! FixZeno",
     ),
     _template(
         "checkin", "Check-in 7 days after repair", "service",
         "Hi {first_name}, just checking your {device} is working well since the repair. "
-        "Any problems, reply here. FixPoint",
+        "Any problems, reply here. FixZeno",
     ),
     _template(
         "review", "Review request", "service",
-        "Hi {first_name}, thanks for choosing FixPoint for your {device}. Could you leave us a "
+        "Hi {first_name}, thanks for choosing FixZeno for your {device}. Could you leave us a "
         "quick review? It really helps: {review_link}",
     ),
     _template(

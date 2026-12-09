@@ -29,9 +29,10 @@ def _step(order: dict, status: str, by: str, note: str = "") -> None:
     order["status"] = status
 
 
-async def _tell_admin(order, kind, title, body, session=None) -> None:
+async def _tell_admin(order, kind, title, body, session=None, tab="orders") -> None:
     ref = order["_id"]
-    await notify_admin(kind, title, body, f"/admin?tab=orders&open={ref}", ref, session)
+    link = f"/admin?tab=orders&open={ref}" if tab == "orders" else f"/admin?tab={tab}"
+    await notify_admin(kind, title, body, link, ref, session)
 
 
 # ---------------------------------------------------------------- status
@@ -95,6 +96,8 @@ async def change_status(ref: str, change: schemas.StatusChange) -> dict:
                 "payment": done.payment,
                 "warrantyMonths": done.warranty_months,
                 "notes": done.notes,
+                "thankYou": done.thank_you,
+                "discount": done.discount,
             }
             order["paid"] = done.payment != "unpaid"
             order["paidAt"] = now if order["paid"] else None
@@ -174,7 +177,31 @@ async def update_order(order: dict, patch: schemas.OrderPatch) -> dict:
             order["payMethod"] = "cash"
     if patch.review_requested:
         order["reviewRequestedAt"] = rules.utcnow()
+    if patch.review_hidden is not None and order.get("review"):
+        order["review"]["hidden"] = patch.review_hidden
     return await bookings.save(order)
+
+
+async def add_review(order: dict, review: schemas.CustomerReview) -> dict:
+    """One review for each completed order. It shows on the website straight away."""
+    if order["status"] != "completed":
+        raise HTTPException(409, "You can leave a review once the job is completed.")
+    if order.get("review"):
+        raise HTTPException(409, "You have already left a review. Thank you!")
+    order["review"] = {
+        "rating": review.rating,
+        "text": review.text,
+        "at": rules.utcnow(),
+        "hidden": False,
+    }
+    await bookings.save(order)
+    await _tell_admin(
+        order,
+        "new_review",
+        "New review",
+        f"{order['customer']['name']} · {review.rating}/5 · {review.text[:80]}",
+    )
+    return order
 
 
 # ---------------------------------------------------------------- moving and cancelling
@@ -319,6 +346,7 @@ async def claim_warranty(ref: str, text: str) -> dict:
             "Warranty claim",
             f"{claim['customer']['name']} · {ref} · {text[:80]}",
             session,
+            tab="warranty",
         )
         return claim
 

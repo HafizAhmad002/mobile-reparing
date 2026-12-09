@@ -156,7 +156,9 @@ async def erase(key: str) -> None:
         if order["quote"]:
             change["quote"] = {**order["quote"], "note": ""}
         if order["receipt"]:
-            change["receipt"] = {**order["receipt"], "notes": ""}
+            change["receipt"] = {**order["receipt"], "notes": "", "thankYou": ""}
+        if order.get("review"):
+            change["review"] = None
         await db.orders.update_one(
             {"_id": order["_id"]}, {"$set": change, "$inc": {"version": 1}}
         )

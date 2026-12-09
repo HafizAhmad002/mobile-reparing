@@ -1,13 +1,14 @@
 {
-  "name": "FixPoint Admin",
-  "short_name": "FixPoint",
-  "description": "FixPoint bookings, schedule and customers",
+  "name": "FixZeno Admin",
+  "short_name": "FixZeno",
+  "description": "FixZeno bookings, schedule and customers",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f5f2ea",
   "theme_color": "#183f35",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

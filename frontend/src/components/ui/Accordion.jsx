@@ -19,7 +19,7 @@ export default function Accordion({ items, defaultOpen = 0, idPrefix = 'acc' }) 
                 aria-expanded={isOpen}
                 aria-controls={`${idPrefix}-${i}`}
                 onClick={() => setOpen(isOpen ? -1 : i)}
-                className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left text-base font-bold tracking-[-0.01em] sm:text-[17px]"
+                className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left text-base font-semibold tracking-[-0.01em] sm:text-[17px]"
               >
                 {f.q}
                 <ChevronDown size={20} strokeWidth={2.25} aria-hidden="true" className={`shrink-0 text-accent transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />

@@ -16,6 +16,8 @@ from app.config import get_settings
 
 client: AsyncMongoClient | None = None
 db = None  # the database, set by connect()
+ready = False  # True once the database answers
+problem = ""  # why it does not (never includes the address)
 
 
 class DatabaseSetupError(RuntimeError):
@@ -30,7 +32,7 @@ def _setup_error(problem: str) -> DatabaseSetupError:
 
 
 async def connect() -> None:
-    global client, db
+    global client, db, ready, problem
     config = get_settings()
     if any(text in config.mongodb_url for text in PLACEHOLDERS):
         raise _setup_error(
@@ -58,15 +60,20 @@ async def connect() -> None:
     except ConnectionFailure as error:
         raise _setup_error(
             "MongoDB could not be reached. Check your internet, and add your IP address in\n"
-            "MongoDB Atlas -> Network Access."
+            "MongoDB Atlas -> Network Access (\"Add Current IP Address\"). Your IP can change\n"
+            "when your router restarts. Also check there that the cluster is not paused."
         ) from error
     await _create_indexes()
     await _seed()
+    ready, problem = True, ""
 
 
 async def close() -> None:
+    global client, ready
+    ready = False
     if client:
         await client.close()
+        client = None
 
 
 async def transaction(work):
@@ -102,7 +109,7 @@ def out(document: dict) -> dict:
 
 async def _create_indexes() -> None:
     await db.users.create_index("email", unique=True)
-    for field in ("status", "slot.date", "customer.phone", "warrantyOf"):
+    for field in ("status", "slot.date", "customer.phone", "warrantyOf", "userId"):
         await db.orders.create_index(field)
     await db.orders.create_index([("createdAt", DESCENDING)])
     await db.orders.create_index(

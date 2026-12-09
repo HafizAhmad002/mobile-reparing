@@ -8,4 +8,6 @@ export const BUSINESS = {
   whatsapp: '', // with country code, e.g. +44 7700 900123
   email: '',
   hours: '',
+  instagram: '', // full link to your Instagram page (optional)
+  facebook: '', // full link to your Facebook page (optional)
 }

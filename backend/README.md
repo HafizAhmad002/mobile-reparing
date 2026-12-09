@@ -1,6 +1,6 @@
-# FixPoint API
+# FixZeno API
 
-FastAPI + MongoDB Atlas backend for the FixPoint phone repair website.
+FastAPI + MongoDB Atlas backend for the FixZeno phone repair website.
 
 ## 1. Set up MongoDB Atlas (once)
 
@@ -17,7 +17,16 @@ address, with the real password in it. `SECRET_KEY` must be filled in too.
 If the password has characters such as `@ : / ? #`, they must be URL-encoded (`@` becomes
 `%40`). A password made of only letters and numbers avoids this.
 
-## 3. Run the backend (Windows PowerShell, inside `backend`)
+## 3. Run the backend
+
+Easiest: double-click `start-backend.bat` in the project folder and keep its window open.
+
+If the database can't be reached, the server still starts: the website says the database is not
+connected, http://localhost:8000/health says why, and the server connects by itself (it tries
+every 10 seconds) once the problem is fixed. The usual reason is that your IP address is not in
+Atlas → Network Access.
+
+Or by hand (Windows PowerShell, inside `backend`):
 
 ```powershell
 python -m venv .venv
@@ -28,6 +37,7 @@ uvicorn app.main:app --reload
 
 **Admin login:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`; the admin is created when the
 backend starts. Or create one by hand: `python create_admin.py you@example.com "Your Name"`.
+Admins can only be made this way (in code).
 
 - Try every endpoint: http://localhost:8000/docs
 - Check it is working: http://localhost:8000/health
@@ -42,27 +52,62 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The admin panel is at http://localhost:5173/admin; log in with your
-admin email and password. **The website needs the backend to be running.**
+Open http://localhost:5173. **The website needs the backend to be running.**
+
+The admin logs in at http://localhost:5173/admin. The website has no link to it, and no log in or
+sign up for customers. On the live site the admin panel has its own address (see "The admin's own
+address" below).
+
+With `ADMIN_AUTO_LOGIN=true` in `.env`, the admin panel opens without a password, but only in a
+browser on the same computer as the server. Keep it `false` on a live server.
 
 Use `localhost:5173` exactly. For any other address, add it to `CORS_ORIGINS` in `backend/.env`.
 
 ## Who uses what
 
-- **Customers have no accounts.** They book, then follow the order on the Track page. The browser
-  remembers their bookings; on another device they enter the booking reference and the last 4
-  digits of their phone number.
-- **Customers get no automatic messages.** They see updates on the Track page. To tell them
-  something, use the WhatsApp buttons in the admin panel.
-- **Only the admin logs in.**
+- **Customers have no accounts on the website.** They get a booking reference, and on the Track
+  page they enter it with the last 4 digits of their phone. (The API still has `/auth/signup` and
+  `/auth/my-orders`, but no page uses them.)
+- **Automatic emails to customers** (these need the SMTP settings below): a thank-you with the
+  tracking number when they order, a confirmation when you confirm the visit, and a thank-you with
+  the price, payment, warranty and review link when you complete the job. WhatsApp is not
+  automatic: completing a job opens WhatsApp with the message written, and you press Send.
+- **Reviews:** a customer can leave one review from their completed order (`/track/<ref>`). It shows
+  on the home page with their first name only (`GET /api/reviews`). You can hide one from the order
+  page; use that for abuse or spam, not to hide honest bad reviews.
+- **Admins** log in at `/admin`. Their account has the role `admin`, which can only be given
+  by `.env` or `create_admin.py`. A customer's login is always refused by every `/api/admin` address.
+
+## Prices
+
+Prices start from the client's spreadsheets (`app/price_list.json`, made by
+`tools/import_prices.py`). In **Admin → Settings → Prices** the owner can change them:
+
+- **By phone or tablet model:** the price of one repair on one model (saved as `modelPrices`,
+  e.g. `"phone|apple|iphone 13|screen": {"fixed": 49.5}`). It beats the price list. An empty price
+  means "we quote it".
+- **My services:** services the owner makes up (`services`): a name, a price, a discount (percent or
+  pounds, with an offer name and an optional last day), an extra charge, and models. Models can
+  have their own fee, and "only these models" limits who is offered the service. Customers can pick
+  a service when they book, and it shows on the Prices and Services pages.
+- **Whole groups (bulk):** change a price for a group of models at once.
+
+The server works out every estimate (`rules.estimate`), so these prices are used for bookings too.
+A deleted service's name is kept in `serviceNames`, so old orders and reports still show it.
 
 ## Business details and email
 
 - **Admin → Settings** holds your phone, WhatsApp, email, opening hours, technician name and
   accessory prices. Until you fill them in, the website shows `[placeholders]`.
-- **Email for new orders** (optional): put `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` in
-  `.env`, restart, and switch on "Email me for new orders". For Gmail use
-  `smtp.gmail.com` and an *App password* (Google Account → Security), not your normal password.
+- **Admin → Settings → Accessories**: change the price, stock, name, type, description and picture of
+  every item, and add your own items. Built-in items can't be deleted (set their stock to 0 to hide
+  them); items you added can be deleted.
+- **Instagram / Facebook links** (Settings → Business): the icons at the bottom of the website only
+  show once you add a link. The **Privacy Policy** and **Terms** pages (`/privacy`, `/terms`) are
+  plain starting texts: have them checked before you go live.
+- **Email** (confirmations and receipts to customers; new orders, warranty claims and customer
+  messages to you): put `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` in `.env` and restart, then press
+  **Send me a test email** in Admin → Settings. Step by step: [`docs/EMAIL_SETUP.md`](../docs/EMAIL_SETUP.md).
 - **Change the admin password** in Admin → Settings.
 
 ## Photos and videos
@@ -111,7 +156,8 @@ tests/
 | Anyone | `GET /settings`, `/accessories`, `/availability`, `/availability/earliest`; `POST /estimate`, `/area-check`, `/contact` |
 | Ordering | `POST /orders/repairs`, `/orders/accessories`, `/orders/lookup` |
 | One order | `GET /orders/{ref}`, `/orders/{ref}/availability`, `/orders/{ref}/calendar.ics`; `POST` `reschedule`, `cancel`, `quote-answer`, `warranty-claim`, `messages`, `attachments` |
-| Admin login | `POST /auth/login`, `/auth/logout-all`, `/auth/change-password`; `GET /auth/me` |
+| Sign up / log in | `POST /auth/signup` (customers only), `/auth/login` (admin or customer) |
+| Logged in | `GET /auth/me`, `/auth/my-orders`; `POST /auth/logout-all`, `/auth/change-password` |
 | Admin | `/admin/orders`, `/admin/schedule`, `/admin/reports/…`, `/admin/customers/…`, `/admin/notifications`, `/admin/settings`, `/admin/accessories`, `/admin/templates`, `/admin/messages`, `/admin/preferences` |
 
 **Who is asking**
@@ -119,7 +165,8 @@ tests/
 - A customer, for one order: header `X-Order-Phone: <phone number or last 4 digits>`. Wrong tries
   are limited.
 - Photos straight after booking: header `X-Upload-Token: <uploadToken>` (1 hour).
-- The admin: header `Authorization: Bearer <token>`. The login lasts 12 hours.
+- A logged-in person: header `Authorization: Bearer <token>`. An admin's login lasts 12 hours, a
+  customer's 30 days. Booking accepts the header but doesn't need it.
 
 Errors look like `{ "detail": "message" }`.
 
@@ -143,13 +190,28 @@ pytest
 They use, and **delete**, only a database called `fixpoint_test`. They are slower over the
 internet.
 
+## The admin's own address
+
+One website build serves both addresses. Point `admin.your-domain.co.uk` (a subdomain) at the same
+website, then set:
+
+| File | Setting |
+|---|---|
+| `frontend/.env`, before `npm run build` | `VITE_ADMIN_HOST=admin.your-domain.co.uk` and `VITE_SITE_URL=https://www.your-domain.co.uk` |
+| `backend/.env` | `CORS_ORIGINS=https://www.your-domain.co.uk,https://admin.your-domain.co.uk` and `ADMIN_URL=https://admin.your-domain.co.uk` |
+
+At the admin address the header shows an "Admin panel" button. At the normal address there is no
+button, and `/admin` shows "page not found". This only hides the panel: the password is what
+protects it.
+
 ## Going live on a VPS
 
 - Set `CORS_ORIGINS` and `FRONTEND_URL` to your website address, and `SHOW_DOCS=false`.
+- Keep `ADMIN_AUTO_LOGIN=false`.
 - Build the website with `VITE_API_URL` set to the API's address (see `frontend/.env.example`).
 - Use HTTPS for both the website and the API.
 - Set `BACKEND_URL` to the API's public address, e.g. `https://api.yourdomain.com`.
-- Set `UPLOAD_DIR` to a folder **outside the code**, e.g. `/var/lib/fixpoint/uploads`, so
+- Set `UPLOAD_DIR` to a folder **outside the code**, e.g. `/var/lib/fixzeno/uploads`, so
   updating the code can't remove files. The app's user must be able to write to it.
 - **Back up that folder.** Atlas backups contain only the links, not the files.
 - Watch the free disk space.
@@ -163,5 +225,5 @@ internet.
 
 ## Not included
 
-Messages to customers by email, SMS or WhatsApp, and online payments. If you forget the admin
+Automatic SMS or WhatsApp messages to customers, and online payments. If you forget the admin
 password, run `create_admin.py` again.

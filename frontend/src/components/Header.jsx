@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, LayoutDashboard, Menu, Search, ShoppingCart, X } from 'lucide-react'
+import { ArrowRight, Heart, LayoutDashboard, Menu, ShoppingCart, Truck, X } from 'lucide-react'
 import Button from './ui/Button'
 import Logo from './ui/Logo'
-import { isAdminUnlocked } from '../lib/store'
-import { openCart, useCart } from '../lib/cart'
+import useDialog from '../hooks/useDialog'
+import { isAdminSite } from '../lib/adminSite'
+import { openCart, useCart, useSaved } from '../lib/cart'
+import { useAccessories } from '../lib/stock'
 
 export const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -18,10 +20,9 @@ export const NAV_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-// Admin logged in (this tab): a button back to the admin panel
+// Only shown when the website is opened at the admin's own address. Customers never see it.
 function AdminLink() {
-  useLocation() // re-check on every page change
-  if (!isAdminUnlocked()) return null
+  if (!isAdminSite) return null
   return (
     <Link to="/admin" aria-label="Admin panel" title="Admin panel" className="inline-flex size-11 items-center justify-center rounded-lg border border-accent text-accent hover:bg-tint">
       <LayoutDashboard size={18} aria-hidden="true" />
@@ -33,8 +34,22 @@ function AdminLink() {
 function TrackLink() {
   return (
     <NavLink to="/track" title="Track your order" className={({ isActive }) => `hidden h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-semibold transition-colors md:inline-flex ${isActive ? 'bg-tint text-accent' : 'text-body hover:bg-tint hover:text-accent'}`}>
-      <Search size={17} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Track order</span>
+      <Truck size={19} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Track order</span>
     </NavLink>
+  )
+}
+
+// Favourite items: shown everywhere once there is one, and opens the list of them
+function FavouritesButton() {
+  const saved = useSaved()
+  const count = useAccessories().filter((a) => saved.includes(a.id)).length
+  if (!count) return null
+  return (
+    <Link to="/shop?favourites=1" aria-label={`Your favourites, ${count} ${count === 1 ? 'item' : 'items'}`} title="Your favourites"
+      className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-field bg-white text-accent hover:border-accent">
+      <Heart size={19} aria-hidden="true" />
+      <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold text-white">{count}</span>
+    </Link>
   )
 }
 
@@ -47,7 +62,7 @@ function CartButton() {
     <button type="button" onClick={openCart} aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`} title="Your cart"
       className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-field bg-white text-accent hover:border-accent">
       <ShoppingCart size={19} aria-hidden="true" />
-      {count > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-orange-dark px-1 text-[11px] font-bold text-white">{count}</span>}
+      {count > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-semibold text-white">{count}</span>}
     </button>
   )
 }
@@ -57,22 +72,21 @@ export default function Header() {
   const reduce = useReducedMotion()
   const { pathname } = useLocation()
 
-  // Close the mobile menu on route change and on Escape
+  // Close the mobile menu when the page changes
   useEffect(() => setOpen(false), [pathname])
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open])
+  const menu = useDialog(open, () => setOpen(false), 'button')
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-line bg-page/95 backdrop-blur-[10px]">
+      <a href="#main" className="sr-only z-[200] rounded-lg bg-accent px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+      {/* Where we work (scrolls away; the menu below stays) */}
+      <div className="on-dark bg-accent text-white print:hidden">
+        <p className="wrap flex min-h-9 flex-wrap items-center justify-center gap-x-3 py-1.5 text-[13px] sm:justify-between">
+          <span>Doorstep phone and tablet repair in Manchester</span>
+          <Link to="/areas" className="font-semibold underline underline-offset-4">Check your postcode</Link>
+        </p>
+      </div>
+      <header className="sticky top-0 z-50 border-b border-line bg-white print:hidden">
         <div className="wrap flex h-[72px] items-center justify-between gap-3">
           <Logo />
 
@@ -86,7 +100,7 @@ export default function Header() {
                 className={({ isActive }) =>
                   `inline-flex h-11 items-center border-b-2 px-2.5 text-[15px] transition-colors xl:px-[13px] ${
                     isActive
-                      ? 'border-accent font-bold text-accent'
+                      ? 'border-accent font-semibold text-accent'
                       : 'border-transparent font-medium text-body hover:text-accent'
                   }`
                 }
@@ -98,11 +112,12 @@ export default function Header() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
-            <AdminLink />
             <TrackLink />
+            <AdminLink />
+            <FavouritesButton />
             <CartButton />
             <div className="hidden sm:block">
-              <Button to="/book">Book a Repair <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" /></Button>
+              <Button to="/book" size="sm">Book a repair</Button>
             </div>
             <button
               type="button"
@@ -117,7 +132,7 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile menu (outside <header>: backdrop-filter would trap fixed children) */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {open && (
           <>
@@ -131,10 +146,11 @@ export default function Header() {
             />
             <motion.aside
               key="panel"
+              ref={menu}
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="fixed inset-y-0 right-0 z-50 flex w-[min(86vw,360px)] flex-col bg-page p-6 shadow-[0_16px_40px_-20px_rgba(14,15,19,0.3)]"
+              className="fixed inset-y-0 right-0 z-50 flex w-[min(86vw,360px)] flex-col bg-white p-5 shadow-[0_16px_40px_-20px_rgba(14,15,19,0.3)]"
               initial={reduce ? { opacity: 0 } : { x: '100%' }}
               animate={reduce ? { opacity: 1 } : { x: 0 }}
               exit={reduce ? { opacity: 0 } : { x: '100%' }}
@@ -151,9 +167,14 @@ export default function Header() {
                 </button>
               </div>
               <nav aria-label="Mobile" className="flex flex-1 flex-col overflow-y-auto">
-                <Link to="/track" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-bold text-ink">
-                  <Search size={19} className="text-accent" aria-hidden="true" /> Track your order
+                <Link to="/track" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-semibold text-ink">
+                  <Truck size={19} className="text-accent" aria-hidden="true" /> Track your order
                 </Link>
+                {isAdminSite && (
+                  <Link to="/admin" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-semibold text-ink">
+                    <LayoutDashboard size={19} className="text-accent" aria-hidden="true" /> Admin panel
+                  </Link>
+                )}
                 {NAV_LINKS.map((l) => (
                   <NavLink
                     key={l.to}
@@ -169,7 +190,7 @@ export default function Header() {
                 ))}
               </nav>
               <Button to="/book" size="lg" className="mt-4 w-full" onClick={() => setOpen(false)}>
-                Book a Repair <ArrowRight size={16} strokeWidth={2} />
+                Book a repair <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </Button>
             </motion.aside>
           </>

@@ -51,15 +51,15 @@ export default function FindDevice() {
   }
 
   return (
-    <section className="wrap py-16 lg:py-[100px]" aria-labelledby="find-title">
+    <section className="wrap section" aria-labelledby="find-title">
       <div className="grid items-center gap-8 lg:grid-cols-2">
         <div>
-          <h2 id="find-title" className={H2}>Find your device</h2>
-          <p className="mt-2 text-base text-muted sm:text-[17px]">Choose your brand to see repairs and prices for your exact model.</p>
+          <h2 id="find-title" className={H2}>Find your model</h2>
+          <p className="mt-2 text-base text-muted">Know your device? Pick it here and start your booking straight away.</p>
           <div className="mt-5 inline-flex rounded-lg bg-band p-1" role="group" aria-label="Device type">
             {[['phone', 'Mobile', Smartphone], ['tablet', 'Tablet', Tablet]].map(([k, label, Icon]) => (
               <button key={k} type="button" aria-pressed={kind === k} onClick={() => switchKind(k)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-5 text-sm font-bold transition-colors ${kind === k ? 'bg-accent text-white' : 'text-ink hover:text-accent'}`}>
+                className={`inline-flex min-h-11 items-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors ${kind === k ? 'bg-accent text-white' : 'text-ink hover:text-accent'}`}>
                 <Icon size={16} strokeWidth={2} aria-hidden="true" /> {label}
               </button>
             ))}
@@ -83,7 +83,7 @@ export default function FindDevice() {
               {hits.length > MAX_SEARCH && <li className="self-center text-sm text-muted">…{hits.length - MAX_SEARCH} more: type a little more</li>}
             </ul>
           ) : (
-            <p className="text-[15px] text-muted">No model found. <Link to="/book" className="font-bold text-accent underline">Book anyway</Link> and type it in.</p>
+            <p className="text-[15px] text-muted">No model found. <Link to="/book" className="font-semibold text-accent underline">Book anyway</Link> and type it in.</p>
           )}
         </div>
       )}
@@ -105,32 +105,32 @@ export default function FindDevice() {
         })}
         {!bq && (
           <li>
-            <Link to={bookUrl(kind, 'Other')} className="grid h-[112px] place-items-center rounded-lg border border-dashed border-field px-2 text-center text-[13px] font-bold text-accent hover:border-accent hover:bg-white">
+            <Link to={bookUrl(kind, 'Other')} className="grid h-[112px] place-items-center rounded-lg border border-dashed border-field px-2 text-center text-[13px] font-semibold text-accent hover:border-accent hover:bg-white">
               Other brands →
             </Link>
           </li>
         )}
         {bq && !shownTiles.length && (
-          <li className="col-span-full py-4 text-[15px] text-muted">No brand found. <Link to={bookUrl(kind, brandQuery.trim())} className="font-bold text-accent underline">Book “{brandQuery.trim()}” anyway</Link></li>
+          <li className="col-span-full py-4 text-[15px] text-muted">No brand found. <Link to={bookUrl(kind, brandQuery.trim())} className="font-semibold text-accent underline">Book “{brandQuery.trim()}” anyway</Link></li>
         )}
       </ul>
 
       <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-line pt-6" aria-live="polite">
         {brand ? (
           <>
-            <p className="mr-2 w-full text-sm font-bold sm:w-auto">{showAll ? 'All' : 'Popular'} {tile.name.replace(' iPad', '')} models:</p>
+            <p className="mr-2 w-full text-sm font-semibold sm:w-auto">{showAll ? 'All' : 'Popular'} {tile.name.replace(' iPad', '')} models:</p>
             {(showAll ? models : models.slice(0, POPULAR)).map((m) => (
               <Link key={m.id} to={bookUrl(kind, brand.name, m.name)} className={chip}>{m.name}</Link>
             ))}
             {models.length > POPULAR && (
-              <button type="button" onClick={() => setShowAll((v) => !v)} className="ml-1 min-h-11 text-sm font-bold text-accent underline underline-offset-4">
+              <button type="button" onClick={() => setShowAll((v) => !v)} className="ml-1 min-h-11 text-sm font-semibold text-accent underline underline-offset-4">
                 {showAll ? 'Show fewer' : `Show all ${models.length} models →`}
               </button>
             )}
           </>
         ) : (
           <p className="text-[15px] text-muted">
-            We repair {tile.name} devices too. <Link to={bookUrl(kind, tile.name)} className="font-bold text-accent underline">Tell us your model and book →</Link>
+            We repair {tile.name} devices too. <Link to={bookUrl(kind, tile.name)} className="font-semibold text-accent underline">Tell us your model and book →</Link>
           </p>
         )}
       </div>

@@ -43,7 +43,7 @@ export default function BlockTimeModal({ open, onClose, orders }) {
         <Field label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Holiday, Training, Van service" />
         {error && <p className="text-xs font-semibold text-danger">{error}</p>}
         {clash.length > 0 && (
-          <p className="rounded-2xl bg-[#FFF4DB] px-4 py-3 text-sm text-[#7A5600]">
+          <p className="rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning">
             <b>{clash.length} visit{clash.length > 1 ? 's are' : ' is'} already booked</b> in these days. Blocking the time does not move them: open each one and reschedule it.
           </p>
         )}
@@ -51,7 +51,7 @@ export default function BlockTimeModal({ open, onClose, orders }) {
       </form>
 
       <div className="mt-6 border-t border-line pt-5">
-        <h3 className="text-sm font-extrabold">Blocked days</h3>
+        <h3 className="text-sm font-bold">Blocked days</h3>
         {list.length === 0 ? <p className="mt-2 text-sm text-muted">Nothing blocked yet.</p> : (
           <ul className="mt-3 space-y-2">
             {list.map((t) => (

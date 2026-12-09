@@ -24,7 +24,7 @@ const REASONS = [
 function Portrait({ name }) {
   const frame = 'M92 500 L150 100 Q160 34 228 28 L548 6 Q604 4 594 62 L538 418 Q528 478 466 486 Q380 498 300 500 Z'
   return (
-    <svg viewBox="0 0 620 500" className="block h-auto w-full overflow-visible" role="img" aria-label={`${name}, the FixPoint technician`}>
+    <svg viewBox="0 0 620 500" className="block h-auto w-full overflow-visible" role="img" aria-label={`${name}, the FixZeno technician`}>
       <defs><clipPath id="portrait-frame"><path d={frame} /></clipPath></defs>
       <path d="M2 500 C-18 392 52 318 168 292 L140 500 Z" className="fill-sky opacity-50" />
       <path d="M44 500 L116 96 Q130 18 216 12 L590 -6 Q660 -6 644 70 L572 430 Q556 500 470 500 Z" className="fill-accent" />
@@ -41,7 +41,7 @@ function Portrait({ name }) {
 }
 
 export default function About() {
-  useDocumentTitle('About — FixPoint Manchester', 'Meet the person who repairs your phone. Doorstep phone and tablet repair in Manchester.')
+  useDocumentTitle('About — FixZeno Manchester', 'Meet the person who repairs your phone. Doorstep phone and tablet repair in Manchester.')
   useSettings() // name and WhatsApp number come from Admin → Settings
   const name = BUSINESS.techName && !BUSINESS.techName.startsWith('[') ? BUSINESS.techName : '[Your name]'
   const message = BUSINESS.whatsapp || BUSINESS.phone ? { href: SITE.whatsapp } : { to: '/contact' }
@@ -51,15 +51,15 @@ export default function About() {
       <section className="relative overflow-hidden border-b border-line bg-gradient-to-r from-page via-[#eef0e4] to-tint/70">
         <div className="wrap grid items-end gap-8 lg:grid-cols-2 lg:gap-10">
           <div className="self-center pt-10 lg:py-14">
-            <p className="inline-flex items-center gap-2.5 rounded-full bg-tint px-4 py-2 text-sm font-bold text-accent">
-              <User size={17} className="fill-accent" aria-hidden="true" /> About FixPoint
+            <p className="inline-flex items-center gap-2.5 rounded-lg bg-tint px-4 py-2 text-sm font-semibold text-accent">
+              <User size={17} className="fill-accent" aria-hidden="true" /> About FixZeno
             </p>
-            <h1 className={`${H1} mt-6`}>Your Trusted Phone<br className="max-sm:hidden" /> Repair Partner</h1>
+            <h1 className={`${H1} mt-6`}>Phone repair that<br className="max-sm:hidden" /> comes to you</h1>
             <p className="mt-5 max-w-[490px] text-[17px] leading-relaxed text-body sm:text-lg">
-              At FixPoint, we believe in quality service, honest advice and complete customer satisfaction. We’re here to keep you connected with fast, reliable and affordable repair solutions.
+              At FixZeno, we believe in quality service, honest advice and complete customer satisfaction. We’re here to keep you connected with fast, reliable and affordable repair solutions.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button to="/book" size="lg"><Wrench size={18} aria-hidden="true" /> Book a Repair <ArrowRight size={17} aria-hidden="true" /></Button>
+              <Button to="/book" size="lg"><Wrench size={18} aria-hidden="true" /> Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
               <Button {...message} size="lg" variant="secondary"><MessageCircle size={18} aria-hidden="true" /> Message Me</Button>
             </div>
           </div>
@@ -70,10 +70,10 @@ export default function About() {
       {/* The story, with the four promises beside it: same top, same bottom */}
       <section className="wrap grid gap-10 pt-14 lg:grid-cols-2 lg:gap-0 lg:pt-[70px]">
         <div className="lg:border-r lg:border-line lg:pr-12">
-          <p className="flex items-center gap-2.5 text-sm font-bold text-accent"><span className="h-1 w-6 rounded-full bg-accent" aria-hidden="true" /> My Story</p>
+          <p className="flex items-center gap-2.5 text-sm font-semibold text-accent"><span className="h-1 w-6 rounded-full bg-accent" aria-hidden="true" /> My Story</p>
           <h2 className={`${H2} mt-2`}>Hi, I’m {name}</h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-[17px]">
-            I’m a passionate technician and a technology enthusiast with a strong focus on providing reliable phone repair services. With years of hands-on experience and a deep understanding of mobile devices, I started FixPoint to offer high-quality repair solutions in Manchester.
+            I’m a passionate technician and a technology enthusiast with a strong focus on providing reliable phone repair services. With years of hands-on experience and a deep understanding of mobile devices, I started FixZeno to offer high-quality repair solutions in Manchester.
           </p>
           <p className="mt-3 text-base leading-relaxed text-muted sm:text-[17px]">
             My goal is simple — to help you get your device fixed quickly, affordably and with complete trust.
@@ -88,7 +88,7 @@ export default function About() {
           {REASONS.map(({ Icon, title, text, icon }) => (
             <li key={title} className="flex flex-col items-center justify-center rounded-xl border border-line bg-white px-3 py-6 text-center">
               <Icon size={44} strokeWidth={2} className={icon} aria-hidden="true" />
-              <h3 className="mt-3 text-base font-extrabold sm:text-lg">{title}</h3>
+              <h3 className="mt-3 text-base font-bold sm:text-lg">{title}</h3>
               <p className="mt-1 max-w-[180px] text-[13px] leading-relaxed text-muted sm:text-sm">{text}</p>
             </li>
           ))}
@@ -101,10 +101,10 @@ export default function About() {
           <span className="pointer-events-none absolute -bottom-36 right-6 size-72 rounded-full bg-white/[0.05]" aria-hidden="true" />
           <Handshake className="size-16 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <div className="relative flex-1">
-            <h2 className="text-[clamp(26px,2.8vw,32px)] font-extrabold tracking-[-0.03em]">Our Commitment</h2>
+            <h2 className="text-[clamp(28px,2.8vw,34px)] font-bold tracking-[-0.02em]">Our commitment</h2>
             <p className="mt-1.5 text-base leading-relaxed text-tint">We are committed to providing the best repair experience with honesty, care and professionalism.</p>
           </div>
-          <Button to="/book" variant="white" size="lg" className="relative shrink-0">Book a Repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button to="/book" variant="white" size="lg" className="relative shrink-0">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
         </div>
       </section>
     </>

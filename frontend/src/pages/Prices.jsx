@@ -5,7 +5,7 @@ import Button from '../components/ui/Button'
 import PriceTable from '../components/sections/prices/PriceTable'
 import PricingWorks from '../components/sections/prices/PricingWorks'
 import CtaBand from '../components/sections/home/CtaBand'
-import { H2 } from '../components/sections/home/HomeHeading'
+import { H1, H2 } from '../components/sections/home/HomeHeading'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 
 const FEATURES = [
@@ -14,33 +14,25 @@ const FEATURES = [
   { Icon: Headset, title: 'Expert Technicians', text: 'Repaired in front of you' },
 ]
 
-// No photo: the heading, text and buttons sit in the middle of one soft panel
+// No photo: the heading, text and buttons, then three short points
 function Hero() {
   return (
-    <section className="wrap pt-6 lg:pt-10">
-      <div className="rounded-xl bg-tint/70 px-5 py-10 text-center sm:px-8 lg:py-14">
-        <h1 className="text-[clamp(38px,5vw,62px)] font-extrabold leading-[1.06] tracking-[-0.035em]">
-          Repair{' '}
-          <span className="relative inline-block text-accent">
-            Prices
-            <svg viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2.5 w-full" aria-hidden="true">
-              <path d="M3 11 C 70 3, 210 1, 297 8" fill="none" stroke="var(--color-orange)" strokeWidth="3.5" strokeLinecap="round" />
-            </svg>
-          </span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-[560px] text-[17px] leading-relaxed text-muted sm:text-lg">
-          Transparent and fair pricing for all your phone &amp; device repairs.
+    <section className="border-b border-line bg-white">
+      <div className="wrap py-8 lg:py-12">
+        <h1 className={H1}>Repair prices</h1>
+        <p className="mt-4 max-w-[560px] text-base leading-relaxed text-muted lg:text-lg">
+          Clear prices for phone and tablet repairs. Your exact price is agreed before we start.
         </p>
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button to="/book" size="lg">Book a Repair <ArrowRight size={17} strokeWidth={2.25} aria-hidden="true" /></Button>
-          <Button size="lg" variant="secondary" onClick={() => document.getElementById('price-table')?.scrollIntoView({ behavior: 'smooth' })}>See the Prices</Button>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button to="/book" size="lg">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button size="lg" variant="secondary" onClick={() => document.getElementById('price-table')?.scrollIntoView({ behavior: 'smooth' })}>See the prices</Button>
         </div>
-        <ul className="mx-auto mt-9 grid max-w-[860px] gap-3 sm:grid-cols-3">
+        <ul className="mt-6 flex flex-col gap-x-8 gap-y-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap">
           {FEATURES.map(({ Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-3 rounded-lg bg-white px-4 py-3 text-left">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint text-accent"><Icon size={19} strokeWidth={2} aria-hidden="true" /></span>
-              <span className="leading-tight">
-                <span className="block text-sm font-bold">{title}</span>
+            <li key={title} className="flex items-start gap-2.5">
+              <Icon size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+              <span className="leading-snug">
+                <span className="block text-sm font-semibold">{title}</span>
                 <span className="text-[13px] text-muted">{text}</span>
               </span>
             </li>
@@ -52,7 +44,7 @@ function Hero() {
 }
 
 export default function Prices() {
-  useDocumentTitle('Repair Prices — FixPoint Manchester', 'Phone repair prices for iPhone, Samsung and Android in Manchester. Free diagnosis. Price agreed before we start.')
+  useDocumentTitle('Repair Prices — FixZeno Manchester', 'Phone repair prices for iPhone, Samsung and Android in Manchester. Free diagnosis. Price agreed before we start.')
   const { hash } = useLocation()
   // /prices#price-table goes straight to the prices
   useEffect(() => {
@@ -65,8 +57,8 @@ export default function Prices() {
 
       <div id="price-table" className="wrap scroll-mt-[60px] pt-12 lg:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <h2 className={H2}>Our Repair Prices</h2>
-          <Button to="/services">View Repair Services <ArrowRight size={16} aria-hidden="true" /></Button>
+          <h2 className={H2}>Price list</h2>
+          <Button to="/services" variant="secondary" size="sm">See repair services</Button>
         </div>
         <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Choose your device to see its price. Prices include the part, fitting and the visit, and are confirmed before any work starts.</p>
         <div className="mt-6"><PriceTable /></div>

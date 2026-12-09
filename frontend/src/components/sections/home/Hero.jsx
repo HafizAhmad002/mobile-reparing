@@ -1,32 +1,23 @@
-import { ArrowRight, MapPin, ReceiptText, Wallet } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import PhotoHero from '../../PhotoHero'
 import Button from '../../ui/Button'
-import QuickQuote from './QuickQuote'
-
-const PROMISES = [
-  { Icon: MapPin, title: 'We come to you', text: 'Home, office or café' },
-  { Icon: ReceiptText, title: 'Price agreed first', text: 'Before any work starts' },
-  { Icon: Wallet, title: 'Pay after the repair', text: 'Once your device works' },
-]
 
 export default function Hero() {
+  const toQuote = () => document.getElementById('quote')?.scrollIntoView({ block: 'start' })
   return (
     <PhotoHero
-      title="Your Device Deserves a"
-      highlight="Better Fix."
-      text="Professional phone and tablet repairs with reliable service, transparent pricing and convenient booking in Manchester."
-      image="/images/prices/hero.jpg"
-      position="object-[50%_55%]"
+      title="Phone repairs. We come to you."
+      text="Book a convenient phone or tablet repair in Manchester, at home or at work. Know your price before we start."
+      image="/images/home/hero-repair.webp"
+      alt="Hands fitting the circuit board back into an opened phone"
+      width="1200"
+      height="900"
       actions={(
         <>
-          <Button to="/book" size="lg" variant="white">Book a Repair <ArrowRight size={17} strokeWidth={2.25} aria-hidden="true" /></Button>
-          <Button to="/services" size="lg" variant="outline">Explore Services</Button>
+          <Button size="lg" onClick={toQuote}>Get a repair quote <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button to="/prices" size="lg" variant="secondary">View repair prices</Button>
         </>
       )}
-      features={PROMISES}
-      overlap
-    >
-      <QuickQuote />
-    </PhotoHero>
+    />
   )
 }

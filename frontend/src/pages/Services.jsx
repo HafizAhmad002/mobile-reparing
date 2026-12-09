@@ -10,9 +10,13 @@ import BeforeYouBook from '../components/sections/services/BeforeYouBook'
 import DescribeProblem from '../components/sections/services/DescribeProblem'
 import { H2 } from '../components/sections/home/HomeHeading'
 import useDocumentTitle from '../hooks/useDocumentTitle'
+import { brands } from '../data/catalog'
 import { services } from '../data/services'
 import { repairs } from '../data/repairs'
 import { extraRows, freeFirst, priceText } from '../data/prices'
+import { servicesFor } from '../lib/customPrices'
+import { deviceLabel } from '../lib/format'
+import { priceFor } from '../lib/pricing'
 import { useSettings } from '../lib/settings'
 
 // Search: every word typed must appear in the repair's text (name, description, signs, extra words)
@@ -40,14 +44,16 @@ const FEATURES = [
 function Hero() {
   return (
     <PhotoHero
-      title="Our Repair Services in"
-      highlight="Manchester"
+      title="Our repair services in Manchester"
       text="From screen replacements to battery fixes, we repair smartphones and tablets at your door."
       image="/images/services/screen.webp"
+      alt="A phone with a cracked screen on a repair mat with tools"
+      width="800"
+      height="800"
       actions={(
         <>
-          <Button to="/book" size="lg" variant="white">Book a Repair <ArrowRight size={17} strokeWidth={2.25} aria-hidden="true" /></Button>
-          <Button to="/prices" size="lg" variant="outline">View Prices</Button>
+          <Button to="/book" size="lg">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button to="/prices" size="lg" variant="secondary">View repair prices</Button>
         </>
       )}
       features={FEATURES}
@@ -55,18 +61,19 @@ function Hero() {
   )
 }
 
-function RepairCard({ r }) {
+// price: what this repair costs on the chosen device (the starting price until one is chosen)
+function RepairCard({ r, price }) {
   return (
     <Link to={{ hash: r.key }} className="group flex h-full items-start gap-3.5 rounded-xl border border-line bg-white p-2.5 transition hover:border-accent sm:gap-4 sm:p-3">
       <RepairImage repair={r} className="h-[96px] w-[100px] shrink-0 rounded-lg sm:h-[114px] sm:w-[146px]" />
       <span className="flex min-w-0 flex-1 flex-col self-stretch py-1 pr-1">
-        <h3 className="text-base font-bold capitalize leading-snug tracking-[-0.01em] sm:text-lg">{r.name}</h3>
+        <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] sm:text-lg">{r.name}</h3>
         <span className="mt-1 block flex-1 text-[13px] leading-relaxed text-muted sm:text-sm">{r.text}</span>
         <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="text-[15px] font-bold">{r.price}</span>
-          <span className="inline-flex items-center gap-2 text-[13px] font-bold">
+          <span className="text-[15px] font-semibold" data-testid="card-price">{price}</span>
+          <span className="inline-flex items-center gap-2 text-[13px] font-semibold">
             View details
-            <span className="grid size-7 place-items-center rounded-full border border-accent text-accent transition-colors group-hover:bg-accent group-hover:text-white" aria-hidden="true"><ArrowRight size={14} /></span>
+            <ArrowRight size={15} aria-hidden="true" />
           </span>
         </span>
       </span>
@@ -78,19 +85,19 @@ function RepairCard({ r }) {
 function MoreServices({ items }) {
   if (!items.length) return null
   return (
-    <section className="wrap py-16 lg:py-[90px]" aria-labelledby="more-title">
+    <section className="wrap section" aria-labelledby="more-title">
       <h2 id="more-title" className={H2}>More ways we can help</h2>
-      <p className="mt-2 text-base text-muted sm:text-[17px]">Software problems and small jobs. Tap one to book it.</p>
+      <p className="mt-2 text-base text-muted">Software problems and small jobs. Choose one to book it.</p>
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((r) => (
           <li key={r.id}>
-            <Link to={`/book?issue=${r.id}`} aria-label={`Book: ${r.label}, ${r.price}`}
+            <Link to={`/book?issue=${r.id}`}
               className="group flex h-full items-center gap-4 rounded-xl border border-line bg-white p-5 transition hover:border-accent">
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold leading-snug">{r.label}</span>
-                <span className={`mt-1 block text-sm font-bold ${r.free ? 'text-success' : 'text-accent'}`}>{r.price}</span>
+                <span className="block text-[15px] font-semibold leading-snug"><span className="sr-only">Book: </span>{r.label}</span>
+                <span className={`mt-1 block text-sm font-semibold ${r.free ? 'text-success' : 'text-accent'}`}>{r.price}</span>
               </span>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tint text-accent transition-colors group-hover:bg-accent group-hover:text-white" aria-hidden="true"><ArrowRight size={16} /></span>
+              <ArrowRight size={16} className="shrink-0 text-accent" aria-hidden="true" />
             </Link>
           </li>
         ))}
@@ -102,16 +109,15 @@ function MoreServices({ items }) {
 function BookNow() {
   return (
     <section className="wrap">
-      <div className="relative flex flex-col gap-6 overflow-hidden rounded-xl bg-accent p-6 text-white md:flex-row md:items-center md:gap-9 md:p-7">
-        <span className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-white/[0.06]" aria-hidden="true" />
+      <div className="on-dark relative flex flex-col gap-6 overflow-hidden rounded-xl bg-accent p-6 text-white md:flex-row md:items-center md:gap-9 md:p-7">
         <img src="/images/services/camera.webp" alt="" loading="lazy" className="h-[150px] w-full rounded-lg object-cover md:w-[220px] md:shrink-0" />
         <div className="relative flex-1">
-          <h2 className="text-[clamp(28px,3.2vw,38px)] font-extrabold leading-tight tracking-[-0.03em]">Need a Repair? Book Now!</h2>
+          <h2 className="text-[clamp(28px,2.8vw,34px)] font-bold leading-tight tracking-[-0.02em]">Need a repair?</h2>
           <p className="mt-2 max-w-[400px] text-base text-tint">Find your device and choose the repair service you need.</p>
         </div>
         <div className="relative flex flex-wrap gap-3 md:pr-4">
-          <Button to="/book" variant="orange" size="lg">Book a Repair <ArrowRight size={17} aria-hidden="true" /></Button>
-          <Button to="/contact" variant="outline" size="lg">Contact Us</Button>
+          <Button to="/book" variant="white" size="lg">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button to="/contact" variant="outline" size="lg">Contact us</Button>
         </div>
       </div>
     </section>
@@ -131,19 +137,26 @@ export default function Services() {
   const [device, setDevice] = useState({ brand: '', model: '' }) // kept while looking at other repairs
   const [note, setNote] = useState('') // the customer's own words, kept while looking around
   const [files, setFiles] = useState([])
+  // A chosen brand or model changes every repair price on this page
+  const picked = brands.find((b) => b.id === device.brand)
+  const pickedName = picked ? (device.model ? deviceLabel(picked.name, device.model) : picked.name) : ''
+  const priceOf = (issue) => (picked ? priceFor({ kind: picked.kind, brand: picked.name, model: device.model }, issue) : null)
+  const softwarePrice = priceOf(software.id) || { text: 'Free check', free: true }
   const area = useRef(null)
   const first = useRef(true)
 
   const q = query.trim()
   const shown = q ? repairs.filter((r) => matches(repairText(r), q)) : repairs
   const more = [
-    { id: software.id, label: software.name, price: 'Free check', free: true, text: [software.name, software.short, software.long, ...software.tags].join(' ') },
+    { id: software.id, label: software.name, price: softwarePrice.text, free: softwarePrice.free, text: [software.name, software.short, software.long, ...software.tags].join(' ') },
     ...freeFirst(extraRows).filter((r) => !r.hidden).map((r) => ({ id: r.id, label: r.label, price: priceText(r), free: r.free, text: r.label })),
+    // services the owner added, priced for the chosen model
+    ...servicesFor(picked ? { kind: picked.kind, brand: picked.name, model: device.model || '' } : null).map(({ service, row }) => ({ id: service.id, label: service.name, price: `${priceText(row)}${row.offer ? ` · ${row.offer}` : ''}`, free: row.free, text: `${service.name} ${service.description || ''}` })),
   ].filter((r) => !q || matches(r.text, q))
   const nothing = q && !shown.length && !more.length
 
   useDocumentTitle(
-    'Phone Repair Services — FixPoint Manchester',
+    'Phone Repair Services — FixZeno Manchester',
     'Screen, battery, charging port, camera, back glass, water damage and more — repaired at your door in Manchester.',
   )
 
@@ -172,10 +185,10 @@ export default function Services() {
         <RepairBar active={selected?.key || (other ? 'other' : '')} />
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <h2 className={H2}>Popular Repair Services</h2>
-          <Button to="/prices">Compare All Prices <ArrowRight size={16} aria-hidden="true" /></Button>
+          <h2 className={H2}>Popular repair services</h2>
+          <Button to="/prices" variant="secondary" size="sm">Compare all prices</Button>
         </div>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Professional repairs for all popular brands and models. Starting prices shown — your exact price is confirmed before any work begins.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Professional repairs for all popular brands and models. {picked ? `Prices shown for ${pickedName}` : 'Starting prices shown'} — your exact price is confirmed before any work begins.</p>
 
         <div className="relative mt-6">
           <label htmlFor="svc-search" className="sr-only">Search our services</label>
@@ -196,23 +209,31 @@ export default function Services() {
           ) : nothing ? (
             <div className="rounded-xl border-2 border-dashed border-field bg-white px-6 py-12 text-center">
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-tint text-accent"><SearchX size={26} aria-hidden="true" /></span>
-              <h3 className="mt-4 text-xl font-extrabold">No service matches “{q}”</h3>
+              <h3 className="mt-4 text-xl font-bold">No service matches “{q}”</h3>
               <p className="mx-auto mt-2 max-w-[440px] text-[15px] leading-relaxed text-muted">No problem. Describe it in your own words and add a photo or video. We will check it for free and tell you the price.</p>
               <Button onClick={describe} className="mt-6"><PenLine size={16} aria-hidden="true" /> Describe your problem</Button>
             </div>
           ) : (
-            <ul className="grid gap-3.5 lg:grid-cols-2" aria-label="Repair services">
-              {shown.map((r) => <li key={r.key}><RepairCard r={r} /></li>)}
-            </ul>
+            <>
+              {picked && (
+                <p className="mb-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg bg-tint px-4 py-3 text-sm font-semibold" role="status">
+                  <span>Showing prices for <b>{pickedName}</b></span>
+                  <button type="button" onClick={() => setDevice({ brand: '', model: '' })} className="inline-flex min-h-8 items-center font-semibold text-accent underline underline-offset-4">Show all devices</button>
+                </p>
+              )}
+              <ul className="grid gap-3.5 lg:grid-cols-2" aria-label="Repair services">
+                {shown.map((r) => <li key={r.key}><RepairCard r={r} price={priceOf(r.issue)?.text || r.price} /></li>)}
+              </ul>
+            </>
           )}
         </div>
 
-        {!other && <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl bg-accent px-6 py-5 text-white sm:flex-row sm:items-center">
+        {!other && <div className="on-dark mt-5 flex flex-col items-start justify-between gap-4 rounded-xl bg-accent px-6 py-5 text-white sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-lg font-bold">Not sure what’s wrong?</h3>
+            <h3 className="text-lg font-semibold">Not sure what’s wrong?</h3>
             <p className="mt-1 text-sm leading-relaxed text-tint">Describe the problem or send a photo — we’ll tell you the right repair and the price.</p>
           </div>
-          <Button variant="orange" onClick={describe} className="shrink-0">Describe your issue <ArrowRight size={15} aria-hidden="true" /></Button>
+          <Button variant="white" onClick={describe} className="shrink-0">Describe your issue <ArrowRight size={15} aria-hidden="true" /></Button>
         </div>}
       </div>
 

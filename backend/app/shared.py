@@ -61,6 +61,11 @@ async def load_settings() -> dict:
         "area": {**deepcopy(data.SERVICE_AREA), **saved.get("area", {})},
         "business": _business(saved),
         "prices": prices,
+        # prices for one repair on one model, and the services the owner added
+        "modelPrices": saved.get("modelPrices", {}),
+        "services": saved.get("services", []),
+        # every service name ever saved, so old orders still show the name of a deleted service
+        "serviceNames": saved.get("serviceNames", {}),
     }
 
 
@@ -75,6 +80,18 @@ async def save_settings(change: SettingsChange) -> dict:
         if set(change.prices) - known:
             raise HTTPException(422, "Unknown price row.")
         update["prices"] = {k: v.to_doc(exclude_none=True) for k, v in change.prices.items()}
+    if change.model_prices is not None:
+        update["modelPrices"] = {
+            key.lower(): value.to_doc(exclude_none=True)
+            for key, value in change.model_prices.items()
+        }
+    if change.services is not None:
+        update["services"] = [s.to_doc(exclude_none=True) for s in change.services]
+        saved = await database.db.config.find_one({"_id": "settings"}) or {}
+        update["serviceNames"] = {
+            **saved.get("serviceNames", {}),
+            **{s.id: s.name for s in change.services},
+        }
     old_photo = await _saved_tech_photo()
     if "business" in update:
         link = await files.save_picture(update["business"]["techPhoto"], old_photo)

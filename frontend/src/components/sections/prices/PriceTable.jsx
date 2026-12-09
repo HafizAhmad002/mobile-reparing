@@ -10,24 +10,25 @@ import { deviceLabel } from '../../../lib/format'
 import { CATEGORIES, bookUrl, pick, priceRows, searchModels, suggestions } from '../../../lib/priceTable'
 import { useSettings } from '../../../lib/settings'
 
-const label = 'mb-1.5 block text-[13px] font-bold text-body'
+const label = 'mb-1.5 block text-[13px] font-semibold text-body'
 const brandsOf = (kind) => (kind === 'tablet' ? tabletBrands : phoneBrands)
 const firstBrand = (kind) => brandsOf(kind)[0].name
 
 function BookButton({ to, name }) {
   return (
-    <Link to={to} aria-label={`Book: ${name}`} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-5 text-[13px] font-bold text-white transition-colors hover:bg-accent-dark">
+    <Link to={to} aria-label={`Book: ${name}`} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-5 text-[13px] font-semibold text-white transition-colors hover:bg-accent-dark">
       Book <ArrowRight size={14} strokeWidth={2.4} aria-hidden="true" />
     </Link>
   )
 }
 
 function Price({ row, className = '' }) {
-  const tone = row.free ? 'text-success' : row.quote ? 'font-bold text-muted' : ''
+  const tone = row.free ? 'text-success' : row.quote ? 'font-semibold text-muted' : ''
   return (
     <span className={`${tone} ${className}`}>
       {row.price}
-      {row.estimate && <>{' '}<span className="ml-1 whitespace-nowrap rounded bg-tint px-1.5 py-0.5 align-middle text-[11px] font-bold text-accent">estimate</span></>}
+      {row.estimate && <>{' '}<span className="ml-1 whitespace-nowrap rounded bg-tint px-1.5 py-0.5 align-middle text-xs font-semibold text-accent">estimate</span></>}
+      {row.offer && <>{' '}<span className="ml-1 whitespace-nowrap rounded bg-accent px-1.5 py-0.5 align-middle text-xs font-semibold text-white">{row.offer}</span></>}
     </span>
   )
 }
@@ -43,8 +44,8 @@ function Result({ row, device, to }) {
   return (
     <div className="mt-2 grid gap-5 rounded-xl bg-tint/70 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center" aria-live="polite" data-testid="price-result">
       <div className="min-w-0">
-        <p className="text-sm font-bold text-body">{device} · {row.repair}</p>
-        <p className={`mt-1 font-extrabold leading-tight tracking-[-0.03em] text-accent ${row.quote ? 'text-[28px]' : 'text-[40px]'}`}>
+        <p className="text-sm font-semibold text-body">{device} · {row.repair}</p>
+        <p className={`mt-1 font-bold leading-tight tracking-[-0.02em] text-accent ${row.quote ? 'text-[28px]' : 'text-[40px]'}`}>
           {row.quote ? 'We’ll quote this one' : row.price}
         </p>
         <p className="mt-1.5 text-sm text-muted">{note}</p>
@@ -101,7 +102,7 @@ export default function PriceTable() {
         <div className="inline-grid grid-cols-2 self-end rounded-lg bg-band p-1 sm:col-span-2 lg:col-span-1" role="group" aria-label="Device type">
           {[['phone', 'Phones'], ['tablet', 'Tablets']].map(([k, name]) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => pickKind(k)}
-              className={`h-10 rounded-md px-6 text-sm font-bold transition-colors ${kind === k ? 'bg-accent text-white' : 'text-ink hover:text-accent'}`}>
+              className={`h-10 rounded-md px-6 text-sm font-semibold transition-colors ${kind === k ? 'bg-accent text-white' : 'text-ink hover:text-accent'}`}>
               {name}
             </button>
           ))}
@@ -158,18 +159,18 @@ export default function PriceTable() {
             <caption className="sr-only">Repair prices</caption>
             <thead>
               <tr className="bg-accent text-sm text-white">
-                <th scope="col" className="w-[30%] rounded-tl-lg px-6 py-3.5 font-bold">Repair</th>
-                <th scope="col" className="w-[38%] px-6 py-3.5 font-bold">Model</th>
-                <th scope="col" className="px-6 py-3.5 font-bold">Price</th>
+                <th scope="col" className="w-[30%] rounded-tl-lg px-6 py-3.5 font-semibold">Repair</th>
+                <th scope="col" className="w-[38%] px-6 py-3.5 font-semibold">Model</th>
+                <th scope="col" className="px-6 py-3.5 font-semibold">Price</th>
                 <th scope="col" className="w-[136px] rounded-tr-lg px-4 py-3.5"><span className="sr-only">Book</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-line hover:bg-page/70">
-                  <th scope="row" className="px-6 py-2.5 text-[15px] font-bold">{r.repair}</th>
+                  <th scope="row" className="px-6 py-2.5 text-[15px] font-semibold">{r.repair}</th>
                   <td className="px-6 py-2.5 text-sm leading-relaxed text-body">{r.model}</td>
-                  <td className="px-6 py-2.5 text-[15px] font-extrabold"><Price row={r} /></td>
+                  <td className="px-6 py-2.5 text-[15px] font-bold"><Price row={r} /></td>
                   <td className="px-4 py-2.5 text-right"><BookButton to={bookUrl(kind, shownBrand, r, shownModel)} name={`${r.repair}, ${r.model}`} /></td>
                 </tr>
               ))}
@@ -181,9 +182,9 @@ export default function PriceTable() {
             {rows.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 px-3.5 py-3">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-bold leading-snug">{r.repair}</p>
+                  <p className="text-[15px] font-semibold leading-snug">{r.repair}</p>
                   <p className="text-[13px] leading-snug text-muted">{r.model}</p>
-                  <p className="mt-0.5 text-[15px] font-extrabold text-accent"><Price row={r} /></p>
+                  <p className="mt-0.5 text-[15px] font-bold text-accent"><Price row={r} /></p>
                 </div>
                 <BookButton to={bookUrl(kind, shownBrand, r, shownModel)} name={`${r.repair}, ${r.model}`} />
               </li>
@@ -192,9 +193,9 @@ export default function PriceTable() {
         </>
       ) : (
         <div className="mt-1 rounded-xl border border-dashed border-field px-5 py-10 text-center">
-          <p className="text-lg font-bold">No model called “{q}” in our list</p>
+          <p className="text-lg font-semibold">No model called “{q}” in our list</p>
           <p className="mt-1 text-sm text-muted">We can still quote it. Tell us the model and the problem.</p>
-          <Link to={`/book?${new URLSearchParams({ kind, brand: 'Other', note: q })}`} className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-bold text-white">Book anyway <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link to={`/book?${new URLSearchParams({ kind, brand: 'Other', note: q })}`} className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-white">Book anyway <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
       )}
 

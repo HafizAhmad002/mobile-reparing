@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BadgeCheck, Bell, BellRing, CalendarClock, CalendarX2, Inbox, Mail, PackageX, ShieldAlert } from 'lucide-react'
+import { BadgeCheck, Bell, BellRing, CalendarClock, CalendarX2, Inbox, Mail, PackageX, ShieldAlert, Star } from 'lucide-react'
 import Popover from '../ui/Popover'
 import { toast } from '../ui/Toast'
-import { getAdminPrefs, markAllNotificationsRead, markNotificationRead, messagesResource, notificationsResource, ordersResource, useNotifications } from '../../lib/store'
+import { getAdminPrefs, markAllNotificationsRead, markNotificationRead, messagesResource, notificationsResource, ordersResource, sendTestEmail, useNotifications } from '../../lib/store'
 import { timeAgo } from '../../lib/format'
 import { customersResource } from '../../lib/customers'
 import { dayKey } from './shared'
@@ -12,14 +12,15 @@ import { dayKey } from './shared'
 // Icon + colour per notification type
 export const TYPE_STYLE = {
   new_order: { icon: Inbox, cls: 'bg-tint text-accent', group: 'orders' },
-  order_cancelled: { icon: CalendarX2, cls: 'bg-[#FDECEA] text-danger', group: 'orders' },
-  order_rescheduled: { icon: CalendarClock, cls: 'bg-[#FFF4DB] text-[#9A6A00]', group: 'orders' },
+  order_cancelled: { icon: CalendarX2, cls: 'bg-danger-tint text-danger', group: 'orders' },
+  order_rescheduled: { icon: CalendarClock, cls: 'bg-warning-tint text-warning', group: 'orders' },
   new_message: { icon: Mail, cls: 'bg-[#F1ECFB] text-[#5B34B5]', group: 'messages' },
   follow_up_due: { icon: BellRing, cls: 'bg-[#E3F4F8] text-[#0E6178]', group: 'customers' },
-  low_stock: { icon: PackageX, cls: 'bg-[#FFF4DB] text-[#9A6A00]', group: 'orders' },
+  low_stock: { icon: PackageX, cls: 'bg-warning-tint text-warning', group: 'orders' },
   quote_approved: { icon: BadgeCheck, cls: 'bg-success-tint text-success', group: 'orders' },
-  quote_declined: { icon: CalendarX2, cls: 'bg-[#FDECEA] text-danger', group: 'orders' },
-  warranty_claim: { icon: ShieldAlert, cls: 'bg-[#FFF4DB] text-[#9A6A00]', group: 'orders' },
+  quote_declined: { icon: CalendarX2, cls: 'bg-danger-tint text-danger', group: 'orders' },
+  new_review: { icon: Star, cls: 'bg-success-tint text-success', group: 'orders' },
+  warranty_claim: { icon: ShieldAlert, cls: 'bg-warning-tint text-warning', group: 'orders' },
 }
 const styleOf = (t) => TYPE_STYLE[t] || TYPE_STYLE.new_order
 
@@ -30,9 +31,9 @@ function Item({ n, onGo }) {
       <button type="button" onClick={() => onGo(n)} className={`flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-page ${n.read ? '' : 'bg-tint/40'}`}>
         <span className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-full ${cls}`}><Icon size={16} aria-hidden="true" /></span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-sm ${n.read ? 'font-semibold text-body' : 'font-extrabold text-ink'}`}>{n.title}</span>
+          <span className={`block truncate text-sm ${n.read ? 'font-semibold text-body' : 'font-bold text-ink'}`}>{n.title}</span>
           <span className="block truncate text-xs text-muted">{n.body}</span>
-          <span className="mt-0.5 block text-[11px] text-muted">{timeAgo(n.createdAt)}</span>
+          <span className="mt-0.5 block text-xs text-muted">{timeAgo(n.createdAt)}</span>
         </span>
         {!n.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-label="unread" />}
       </button>
@@ -128,7 +129,7 @@ export default function NotificationBell({ onViewAll }) {
         <AnimatePresence>
           {unread > 0 && (
             <motion.span key={unread} initial={reduce ? false : { scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 18 }}
-              className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-lg bg-danger px-1 text-[10px] font-extrabold text-white ring-2 ring-white">
+              className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-lg bg-danger px-1 text-xs font-bold text-white ring-2 ring-white">
               {unread > 9 ? '9+' : unread}
             </motion.span>
           )}
@@ -136,18 +137,18 @@ export default function NotificationBell({ onViewAll }) {
       </button>
       <Popover anchorRef={anchor} open={open} onClose={() => setOpen(false)} width={380} maxHeight={520} className="!p-0">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <p className="text-[15px] font-extrabold">Notifications</p>
-          {unread > 0 && <button type="button" onClick={() => markAllNotificationsRead()} className="text-sm font-bold text-accent hover:underline">Mark all as read</button>}
+          <p className="text-[15px] font-bold">Notifications</p>
+          {unread > 0 && <button type="button" onClick={() => markAllNotificationsRead()} className="text-sm font-semibold text-accent hover:underline">Mark all as read</button>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
           {groups.length === 0 ? <p className="px-3 py-10 text-center text-sm text-muted">No notifications yet.</p> : groups.map(([label, list]) => (
             <div key={label}>
-              <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
+              <p className="px-3 pb-1 pt-2 text-sm font-semibold text-muted">{label}</p>
               <ul>{list.map((n) => <Item key={n.id} n={n} onGo={go} />)}</ul>
             </div>
           ))}
         </div>
-        <button type="button" onClick={() => { setOpen(false); onViewAll() }} className="shrink-0 border-t border-line py-3 text-sm font-bold text-accent hover:bg-page">View all</button>
+        <button type="button" onClick={() => { setOpen(false); onViewAll() }} className="shrink-0 border-t border-line py-3 text-sm font-semibold text-accent hover:bg-page">View all</button>
       </Popover>
     </div>
   )
@@ -173,19 +174,19 @@ export function NotificationsPage() {
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter notifications">
           {TABS.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); setPage(1) }}
-              className={`h-9 rounded-lg border px-4 text-sm font-bold transition-colors ${tab === k ? 'border-accent bg-accent text-white' : 'border-line bg-white text-body hover:border-field'}`}>{label}</button>
+              className={`h-9 rounded-lg border px-4 text-sm font-semibold transition-colors ${tab === k ? 'border-accent bg-accent text-white' : 'border-line bg-white text-body hover:border-field'}`}>{label}</button>
           ))}
         </div>
-        <button type="button" onClick={() => markAllNotificationsRead()} className="text-sm font-bold text-accent hover:underline">Mark all as read</button>
+        <button type="button" onClick={() => markAllNotificationsRead()} className="text-sm font-semibold text-accent hover:underline">Mark all as read</button>
       </div>
       <div className="rounded-xl border border-line bg-white p-2">
         {shown.length === 0 ? <p className="px-4 py-12 text-center text-sm text-muted">Nothing here.</p> : <ul>{shown.map((n) => <Item key={n.id} n={n} onGo={go} />)}</ul>}
       </div>
       {pages > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="h-10 rounded-lg border border-line bg-white px-4 text-sm font-bold disabled:opacity-40">Previous</button>
+          <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="h-10 rounded-lg border border-line bg-white px-4 text-sm font-semibold disabled:opacity-40">Previous</button>
           <span className="text-sm text-muted">Page {page} of {pages}</span>
-          <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)} className="h-10 rounded-lg border border-line bg-white px-4 text-sm font-bold disabled:opacity-40">Next</button>
+          <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)} className="h-10 rounded-lg border border-line bg-white px-4 text-sm font-semibold disabled:opacity-40">Next</button>
         </div>
       )}
     </div>
@@ -193,6 +194,31 @@ export function NotificationsPage() {
 }
 
 /* --------------------------- settings section --------------------------- */
+const TEST_RESULT = {
+  sent: ['Sent. Check your inbox (and the spam folder).', 'text-success'],
+  login: ['The email provider refused the user name or password. Check SMTP_USER and SMTP_PASSWORD.', 'text-danger'],
+  failed: ['The email could not be sent. Check the SMTP settings and that the host and port are right.', 'text-danger'],
+  off: ['Email is not set up yet. Add the SMTP settings (see docs/EMAIL_SETUP.md), restart the server, then try again.', 'text-muted'],
+  error: ['Could not reach the server.', 'text-danger'],
+}
+// Shows whether the server can send email, and lets the admin try it
+function EmailCheck({ ready }) {
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const test = async () => {
+    setBusy(true)
+    setResult(await sendTestEmail())
+    setBusy(false)
+  }
+  const [text, cls] = TEST_RESULT[result] || [ready ? 'Email is set up.' : 'Email is not set up yet, so no emails are sent. See docs/EMAIL_SETUP.md.', ready ? 'text-success' : 'text-muted']
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-page p-4 sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-sm"><b className="block text-ink">Email check</b><span role="status" className={`text-xs ${cls}`}>{text}</span></span>
+      <button type="button" onClick={test} disabled={busy} className="h-10 shrink-0 rounded-lg border border-line bg-white px-4 text-sm font-semibold hover:border-ink disabled:opacity-50">{busy ? 'Sending…' : 'Send me a test email'}</button>
+    </div>
+  )
+}
+
 export function NotificationSettings({ prefs, onChange }) {
   const supported = typeof window !== 'undefined' && 'Notification' in window
   const [perm, setPerm] = useState(supported ? Notification.permission : 'unsupported')
@@ -212,11 +238,12 @@ export function NotificationSettings({ prefs, onChange }) {
     <div className="space-y-3">
       <div className="flex flex-col gap-3 rounded-2xl bg-page p-4 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-sm"><b className="block text-ink">Desktop notifications</b><span className="text-xs text-muted">{perm === 'granted' ? 'Allowed. You get a notification when this tab is in the background.' : perm === 'denied' ? 'Blocked in your browser settings. Allow notifications for this site there.' : perm === 'unsupported' ? 'This browser does not support notifications.' : 'Get a notification on your computer or phone when the tab is hidden.'}</span></span>
-        {perm === 'default' && <button type="button" onClick={allow} className="h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-bold text-white">Allow desktop notifications</button>}
+        {perm === 'default' && <button type="button" onClick={allow} className="h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-white">Allow desktop notifications</button>}
         {perm === 'granted' && <input type="checkbox" role="switch" aria-label="Desktop notifications" checked={Boolean(prefs.desktop)} onChange={(e) => onChange({ desktop: e.target.checked })} className="size-5 accent-accent" />}
       </div>
       <Toggle k="sound" label="Play a sound" text="A short ping when something new arrives." />
-      <Toggle k="emailOrders" label="Email me for new orders" text={prefs.emailReady ? 'An email to your admin address for every new booking, order or warranty claim.' : 'Not set up yet: add the email (SMTP) settings to backend/.env. See the backend README.'} />
+      <Toggle k="emailOrders" label="Email me for new orders and messages" text="An email to your admin address for every new booking, order, warranty claim and customer message." />
+      <EmailCheck ready={prefs.emailReady} />
     </div>
   )
 }

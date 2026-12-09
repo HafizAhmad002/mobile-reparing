@@ -1,7 +1,7 @@
-// FixPoint service worker: caches the app shell only (HTML, JS, CSS, fonts, icons).
+// FixZeno service worker: caches the app shell only (HTML, JS, CSS, fonts, icons).
 // Never caches data or third-party APIs (maps, address search, postcodes).
-const CACHE = 'fixpoint-shell-v1'
-const SHELL = ['/', '/admin', '/manifest.webmanifest', '/favicon.svg']
+const CACHE = 'fixzeno-shell-v1'
+const SHELL = ['/', '/admin', '/manifest.webmanifest', '/images/brand/icon-192.png']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))

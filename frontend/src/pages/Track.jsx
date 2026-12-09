@@ -1,23 +1,23 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { CalendarDays, Check, MapPin, MessageCircle, Phone, Search, Wallet } from 'lucide-react'
+import { CalendarDays, Check, MapPin, MessageCircle, Phone, Truck, Wallet } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
 import Avatar from '../components/ui/Avatar'
 import { toast } from '../components/ui/Toast'
 import OrderChat from '../components/OrderChat'
+import OrderReview from '../components/OrderReview'
 import { RescheduleModal, CancelOrderModal, WarrantyModal } from '../components/CustomerOrderActions'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { STATUSES, forgetMyOrders, forgetOrder, lastFour, rememberOrder, statusLabel, useMyOrders } from '../lib/store'
 import { lookupOrder, useOrderList, useTrackedOrder } from '../lib/tracking'
-import { FLOW, answerQuote, customerCanChange, distanceKm, etaMinutes, warrantyUntil } from '../lib/orders'
-import { deviceLabel, formatDate, formatDateTime, orderPriceLabel, timeAgo } from '../lib/format'
+import { FLOW, PAYMENT_NAMES, answerQuote, customerCanChange, thankYouNote, warrantyUntil } from '../lib/orders'
+import { deviceLabel, formatDate, formatDateTime, orderPriceLabel } from '../lib/format'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
 import { H1 } from '../components/sections/home/HomeHeading'
 
-const TrackMap = lazy(() => import('../components/TrackMap'))
 const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
 
 // Steps with the time each one happened
@@ -38,12 +38,12 @@ function Timeline({ o }) {
           const current = i === idx
           return (
             <li key={s} className="flex items-center gap-3 sm:block sm:text-center">
-              <span className={`relative grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold sm:mx-auto ${done ? 'bg-accent text-white' : 'bg-white text-muted ring-2 ring-line'}`}>
+              <span className={`relative grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold sm:mx-auto ${done ? 'bg-accent text-white' : 'bg-white text-muted ring-2 ring-line'}`}>
                 {current && !reduce && <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" aria-hidden="true" />}
                 <span className="relative">{done ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
               </span>
               <span className="sm:mt-2 sm:block">
-                <span className={`block text-sm font-bold ${done ? 'text-ink' : 'text-muted'}`}>{label(s)}</span>
+                <span className={`block text-sm font-semibold ${done ? 'text-ink' : 'text-muted'}`}>{label(s)}</span>
                 {done && when(s) && <span className="block text-xs text-muted">{formatDateTime(when(s))}</span>}
               </span>
             </li>
@@ -54,25 +54,7 @@ function Timeline({ o }) {
   )
 }
 
-// tech: the technician's latest position from the server (refreshed with the order)
-function LiveMap({ o, tech }) {
-  const stale = tech && Date.now() - new Date(tech.at).getTime() > 120000
-  return (
-    <section className="rounded-xl border border-line bg-white p-5">
-      <h2 className="flex items-center gap-2 text-lg font-extrabold"><span className="size-2.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> Your technician is on the way</h2>
-      <p className="mt-1 text-sm text-muted">
-        {tech && o.location ? <>About <b className="text-ink">{etaMinutes(tech, o.location)} min</b> away (approx., {distanceKm(tech, o.location).toFixed(1)} km). {stale ? `Last updated ${timeAgo(tech.at)}.` : `Updated ${timeAgo(tech.at)}.`}</> : 'The live location will show here in a moment.'}
-      </p>
-      {o.location && (
-        <Suspense fallback={<div className="mt-4 h-[280px] animate-pulse rounded-[10px] bg-band" />}>
-          <TrackMap home={o.location} tech={tech} className="mt-4 h-[280px] sm:h-[340px]" />
-        </Suspense>
-      )}
-    </section>
-  )
-}
-
-function OrderView({ o, tech }) {
+function OrderView({ o, toReview }) {
   const [modal, setModal] = useState(null)
   const prev = useRef(o.status)
   // Tell the customer when the status changes while the page is open
@@ -81,7 +63,7 @@ function OrderView({ o, tech }) {
   }, [o.status])
   const until = warrantyUntil(o)
   const underWarranty = o.type === 'repair' && o.status === 'completed' && until && until > new Date()
-  const wa = `${SITE.whatsapp}${SITE.whatsapp.includes('?') ? '&' : '?'}text=${encodeURIComponent(`Hi, it’s about my repair ${o.id}`)}`
+  const wa = SITE.whatsapp && `${SITE.whatsapp}?text=${encodeURIComponent(`Hi, it’s about my repair ${o.id}`)}`
 
   return (
     <div className="mt-8 space-y-5">
@@ -89,69 +71,90 @@ function OrderView({ o, tech }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-muted">{o.id}</p>
-            <h2 className="text-2xl font-extrabold tracking-[-0.02em]">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</h2>
+            <h2 className="text-2xl font-bold tracking-[-0.02em]">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</h2>
           </div>
-          <span className={`rounded-lg px-4 py-1.5 text-sm font-bold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-[#FDECEA] text-danger' : 'bg-tint text-accent'}`}>{statusLabel(o.status)}</span>
+          <span className={`rounded-lg px-4 py-1.5 text-sm font-semibold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-danger-tint text-danger' : 'bg-tint text-accent'}`}>{statusLabel(o.status)}</span>
         </div>
         {o.status === 'cancelled'
-          ? <p className="mt-6 rounded-2xl bg-[#FDECEA] p-4 text-sm text-danger">This booking was cancelled{o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.</p>
+          ? <p className="mt-6 rounded-2xl bg-danger-tint p-4 text-sm text-danger">This booking was cancelled{o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.</p>
           : <div className="mt-8"><Timeline o={o} /></div>}
       </section>
 
-      {o.quote?.status === 'pending' && (
-        <section className="rounded-xl border-2 border-[#F2C94C] bg-[#FFFBEF] p-5">
-          <h2 className="text-lg font-extrabold">New price for your repair: £{Number(o.quote.amount).toFixed(2)}</h2>
-          {o.quote.note && <p className="mt-1 text-sm text-body">{o.quote.note}</p>}
-          <p className="mt-1 text-xs text-muted">Nothing extra is done until you approve.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={async () => { if ((await answerQuote(o, true)).ok) toast('Thanks, the new price is approved.') }} className="!h-10 !text-sm">Approve £{Number(o.quote.amount).toFixed(2)}</Button>
-            <button type="button" onClick={async () => { if ((await answerQuote(o, false)).ok) toast('Quote declined. We will be in touch.', { tone: 'info' }) }} className="h-10 rounded-lg px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Decline</button>
+      {o.status === 'new' && (
+        <section className="rounded-xl border border-line bg-success-tint p-5">
+          <h2 className="text-lg font-bold text-success">Thank you for your {o.type === 'accessory' ? 'order' : 'booking'}!</h2>
+          <p className="mt-1 text-sm text-body">Your tracking number is <b>{o.id}</b>. We will confirm the time and price shortly.</p>
+        </section>
+      )}
+
+      {o.status === 'completed' && o.receipt && (
+        <section className="rounded-xl border border-line bg-success-tint p-5">
+          <h2 className="text-lg font-bold text-success">Thank you!</h2>
+          <p className="mt-1 whitespace-pre-line break-words text-sm text-body">{o.receipt.thankYou || thankYouNote(o)}</p>
+          <dl className="mt-4 grid gap-3 rounded-lg bg-white p-4 text-sm sm:grid-cols-3">
+            <div><dt className="text-muted">Final price</dt><dd className="font-bold">{o.price != null ? `£${Number(o.price).toFixed(2)}` : '—'}</dd>{o.receipt.discount > 0 && <dd className="text-xs text-success">Includes £{Number(o.receipt.discount).toFixed(2)} discount</dd>}</div>
+            <div><dt className="text-muted">Payment</dt><dd className="font-bold">{PAYMENT_NAMES[o.receipt.payment] || '—'}</dd></div>
+            <div><dt className="text-muted">Warranty</dt><dd className="font-bold">{until ? `Until ${formatDate(until, { year: true })}` : 'None'}</dd></div>
+          </dl>
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+            <Link to={`/receipt/${o.id}?p=${lastFour(o.customer?.phone)}`} className="font-semibold text-accent underline">View or download receipt {o.receipt.number}</Link>
+            {underWarranty && <Button variant="secondary" onClick={() => setModal('warranty')} className="!h-10 !text-sm">Problem again? Claim warranty</Button>}
           </div>
         </section>
       )}
 
-      {o.status === 'on-the-way' && <LiveMap o={o} tech={tech} />}
+      {o.status === 'completed' && <OrderReview order={o} jump={toReview} />}
+
+      {o.quote?.status === 'pending' && (
+        <section className="rounded-xl border-2 border-warning-line bg-warning-tint p-5">
+          <h2 className="text-lg font-bold">New price for your repair: £{Number(o.quote.amount).toFixed(2)}</h2>
+          {o.quote.note && <p className="mt-1 text-sm text-body">{o.quote.note}</p>}
+          <p className="mt-1 text-xs text-muted">Nothing extra is done until you approve.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button onClick={async () => { if ((await answerQuote(o, true)).ok) toast('Thanks, the new price is approved.') }} className="!h-10 !text-sm">Approve £{Number(o.quote.amount).toFixed(2)}</Button>
+            <button type="button" onClick={async () => { if ((await answerQuote(o, false)).ok) toast('Quote declined. We will be in touch.', { tone: 'info' }) }} className="h-10 rounded-lg px-4 text-sm font-semibold text-danger hover:bg-danger-tint">Decline</button>
+          </div>
+        </section>
+      )}
+
+      {o.status === 'on-the-way' && (
+        <p className="flex items-center gap-2 rounded-xl border border-line bg-white p-5 text-lg font-bold">
+          <span className="size-2.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> Your technician is on the way
+        </p>
+      )}
 
       <div className="grid gap-5 md:grid-cols-[1fr_300px]">
         <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-extrabold">Your visit</h2>
+          <h2 className="text-lg font-bold">Your visit</h2>
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex gap-3"><CalendarDays size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">When</dt><dd className="font-semibold">{o.slot?.date ? `${formatDate(o.slot.date, { year: true })}, ${o.slot.time || ''}` : 'We will call you to arrange a time'}</dd></div></div>
             <div className="flex gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">Address</dt><dd className="font-semibold">{[o.customer?.address, o.customer?.postcode].filter(Boolean).join(', ') || '—'}</dd>{o.notes && <dd className="text-xs text-muted">Access notes: {o.notes}</dd>}</div></div>
             <div className="flex gap-3"><Wallet size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">Price</dt><dd className="font-semibold">{o.price != null ? `£${Number(o.price).toFixed(2)}` : orderPriceLabel(o) === '—' ? 'Confirmed with you before we start' : orderPriceLabel(o)}</dd>{o.price == null && <dd className="text-xs text-muted">Final price agreed before any work starts.</dd>}</div></div>
           </dl>
-          {o.receipt && (
-            <div className="mt-4 rounded-2xl bg-success-tint p-3.5 text-sm">
-              <b className="text-success">Receipt {o.receipt.number}</b>
-              {until && <p className="text-body">Warranty until {formatDate(until, { year: true })}</p>}
-              <Link to={`/receipt/${o.id}?p=${lastFour(o.customer?.phone)}`} className="mt-1 inline-block font-bold text-accent underline">View or download receipt</Link>
-              {BUSINESS.reviewLink && <a href={BUSINESS.reviewLink} target="_blank" rel="noreferrer" className="mt-1 block font-bold text-accent underline">Leave a review</a>}
-              {underWarranty && <Button variant="secondary" onClick={() => setModal('warranty')} className="mt-3 !h-10 !text-sm">Problem again? Claim warranty</Button>}
-            </div>
-          )}
           {customerCanChange(o) && (
             <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setModal('move')} className="!h-10 !text-sm">Change the time</Button>
-              <button type="button" onClick={() => setModal('cancel')} className="h-10 rounded-lg px-4 text-sm font-bold text-danger hover:bg-[#FDECEA]">Cancel booking</button>
+              <button type="button" onClick={() => setModal('cancel')} className="h-10 rounded-lg px-4 text-sm font-semibold text-danger hover:bg-danger-tint">Cancel booking</button>
             </div>
           )}
         </section>
         <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-extrabold">Your technician</h2>
+          <h2 className="text-lg font-bold">Your technician</h2>
           <div className="mt-3 flex items-center gap-3">
             <Avatar name={BUSINESS.techName} photo={BUSINESS.techPhoto} size="md" />
-            <div><p className="font-bold">{BUSINESS.techName}</p><p className="text-xs text-muted">FixPoint, Manchester</p></div>
+            <div><p className="font-semibold">{BUSINESS.techName}</p><p className="text-xs text-muted">FixZeno, Manchester</p></div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <a href={SITE.phoneLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-field text-sm font-bold hover:border-accent hover:text-accent"><Phone size={14} /> Call</a>
-            <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-field text-sm font-bold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={14} /> WhatsApp</a>
+          <div className="mt-4 flex gap-2 *:flex-1">
+            {!SITE.phone && !wa && <Link to="/contact" className="inline-flex h-10 items-center justify-center rounded-lg border border-field text-sm font-semibold hover:border-accent hover:text-accent">Contact us</Link>}
+            {SITE.phone && <a href={SITE.phoneLink} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-field text-sm font-semibold hover:border-accent hover:text-accent"><Phone size={14} /> Call</a>}
+            {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-field text-sm font-semibold hover:border-whatsapp hover:text-whatsapp"><MessageCircle size={14} /> WhatsApp</a>}
           </div>
         </section>
       </div>
 
       {o.type === 'repair' && (
         <section id="messages" className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
-          <h2 className="mb-3 text-lg font-extrabold">Messages</h2>
+          <h2 className="mb-3 text-lg font-bold">Messages</h2>
           <OrderChat order={o} side="customer" />
         </section>
       )}
@@ -168,18 +171,18 @@ function MyOrders({ list }) {
   return (
     <section className="mt-8 rounded-xl border border-line bg-white p-6" aria-label="Your orders on this device">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold">Your orders on this device</h2>
-        <button type="button" onClick={forgetMyOrders} className="text-sm font-bold text-muted hover:text-danger">Remove from this device</button>
+        <h2 className="text-lg font-bold">Your orders on this device</h2>
+        <button type="button" onClick={forgetMyOrders} className="text-sm font-semibold text-muted hover:text-danger">Remove from this device</button>
       </div>
       <ul className="mt-3 space-y-2">
         {list.map((o) => (
           <li key={o.id}>
             <Link to={`/track/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 transition-colors hover:border-accent">
               <span>
-                <span className="block text-[15px] font-extrabold">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</span>
+                <span className="block text-[15px] font-bold">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</span>
                 <span className="block text-xs text-muted">{o.id}{o.slot?.date ? ` · ${formatDate(o.slot.date)}, ${o.slot.time || ''}` : ''}</span>
               </span>
-              <span className="rounded-lg bg-tint px-3 py-1 text-xs font-bold text-accent">{statusLabel(o.status)}</span>
+              <span className="rounded-lg bg-tint px-3 py-1 text-xs font-semibold text-accent">{statusLabel(o.status)}</span>
             </Link>
           </li>
         ))}
@@ -193,8 +196,9 @@ function MyOrders({ list }) {
   reference and the last 4 digits of the phone number used to book. No account needed.
 */
 export default function Track() {
-  useDocumentTitle('Track Your Repair — FixPoint', 'See the status of your repair and where your technician is.')
   const { ref: routeRef } = useParams()
+  // A customer's own order page must never appear in search results
+  useDocumentTitle('Track Your Repair — FixZeno', 'See the status of your repair and where your technician is.', { hidden: Boolean(routeRef) })
   const [params] = useSearchParams()
   const mine = useMyOrders()
   const clean = (v) => String(v || '').replace(/\s+/g, '').toUpperCase()
@@ -253,15 +257,15 @@ export default function Track() {
           <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-6 sm:grid-cols-[1fr_180px_auto] sm:items-end">
             <Field label="Booking reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" />
             <Field label="Last 4 digits of phone" inputMode="numeric" maxLength={4} value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="0123" />
-            <Button type="submit" variant="dark" disabled={busy}><Search size={16} strokeWidth={2} /> {busy ? 'Checking…' : 'Track'}</Button>
+            <Button type="submit" variant="dark" disabled={busy}><Truck size={16} strokeWidth={2} /> {busy ? 'Checking…' : 'Track'}</Button>
           </form>
-          {problem && <p role="alert" className="mt-4 rounded-2xl bg-white p-5 text-[15px] text-body">{problem} Or <a href={SITE.whatsapp} className="font-bold text-accent underline">message us</a>.</p>}
+          {problem && <p role="alert" className="mt-4 rounded-2xl bg-white p-5 text-[15px] text-body">{problem} Or <a href={SITE.whatsapp || '/contact'} className="font-semibold text-accent underline">message us</a>.</p>}
         </>
       )}
       {order && (
         <>
-          {mine.length > 1 && <Link to="/track" onClick={() => setFound(null)} className="mt-4 inline-block text-sm font-bold text-accent hover:underline">See your other orders</Link>}
-          <OrderView key={order.id} o={order} tech={data.technician} />
+          {mine.length > 1 && <Link to="/track" onClick={() => setFound(null)} className="mt-4 inline-block text-sm font-semibold text-accent hover:underline">See your other orders</Link>}
+          <OrderView key={order.id} o={order} toReview={params.get('review') === '1'} />
         </>
       )}
     </div>

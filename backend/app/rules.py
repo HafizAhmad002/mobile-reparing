@@ -145,13 +145,80 @@ def _of_brand(row: dict, brand: str) -> bool:
     return brand in (b.lower() for b in row.get("brands", []))
 
 
-def _price_row(prices: dict, kind: str, brand: str, model: str, issue: str) -> dict | None:
+_MONEY_KEYS = ("fixed", "min", "max", "from")
+
+
+def _with_offer(row: dict, service: dict, today: str) -> dict:
+    """A service's price after its discount (until its last day) and its extra charge."""
+    row = dict(row)
+    discount = service.get("discount")
+    if discount and not (discount.get("until") and discount["until"] < today):
+        for key in _MONEY_KEYS:
+            if row.get(key) is not None:
+                percent = discount["type"] == "percent"
+                cut = row[key] * discount["value"] / 100 if percent else discount["value"]
+                row[key] = round(max(0, row[key] - cut), 2)
+    extra = (service.get("extra") or {}).get("amount")
+    if extra:
+        if row.get("free"):
+            row = {"fixed": extra}
+        else:
+            for key in _MONEY_KEYS:
+                if row.get(key) is not None:
+                    row[key] = round(row[key] + extra, 2)
+    return row
+
+
+def _service_row(service: dict, kind: str, brand: str, model: str) -> dict | None:
+    """What a custom service costs on this device, or None when it isn't offered for it."""
+    if not service.get("active", True):
+        return None
+    own = next(
+        (
+            m
+            for m in service.get("models", [])
+            if m["kind"] == kind
+            and m["brand"].strip().lower() == brand
+            and m["model"].strip().lower() == model
+        ),
+        None,
+    )
+    if service.get("onlyModels") and not own:
+        return None
+    own_fee = own and own.get("fee") is not None
+    base = {"fixed": own["fee"]} if own_fee else dict(service.get("price", {}))
+    return _with_offer(base, service, london_now().date().isoformat())
+
+
+def _custom_price(custom: dict | None, kind: str, brand: str, model: str, issue: str):
+    """(found, row): the owner's own price for this repair on this model, or a custom service.
+
+    `found` is False when nothing of the owner's applies and the price list should be used.
+    """
+    if not custom:
+        return False, None
+    if issue.startswith("svc-"):
+        service = next((s for s in custom.get("services", []) if s["id"] == issue), None)
+        row = _service_row(service, kind, brand, model) if service else None
+        return True, row if row and _has_price(row) else None
+    own = custom.get("modelPrices", {}).get(f"{kind}|{brand}|{model}|{issue}".lower())
+    if own is None:
+        return False, None
+    return True, own if _has_price(own) and not own.get("hidden") else None
+
+
+def _price_row(
+    prices: dict, kind: str, brand: str, model: str, issue: str, custom: dict | None = None
+) -> dict | None:
     """The price-list row for one repair on one device, or None when it has to be quoted.
 
     The same steps as frontend/src/lib/pricing.js.
     """
     if issue == "unsure":
         return {"free": True}
+    found, row = _custom_price(custom, kind, brand.strip().lower(), model.strip().lower(), issue)
+    if found:
+        return row
     extra = next((r for r in prices["extras"] if r["id"] == issue), None)
     if extra:
         return extra
@@ -193,12 +260,20 @@ def _amount(row: dict, key: str) -> float:
     return next((row[k] for k in (key, "fixed", "from") if row.get(k) is not None), 0)
 
 
-def estimate(prices: dict, device: dict, issues: list[str]) -> dict | None:
-    """{"min", "max"} (and "plus" for "£280+"), or None when no problem has a listed price."""
+def estimate(
+    prices: dict, device: dict, issues: list[str], custom: dict | None = None
+) -> dict | None:
+    """{"min", "max"} (and "plus" for "£280+"), or None when no problem has a listed price.
+
+    `custom`: the settings, for the owner's own model prices and services."""
     rows = [
         row
         for issue in issues
-        if (row := _price_row(prices, device["kind"], device["brand"], device["model"], issue))
+        if (
+            row := _price_row(
+                prices, device["kind"], device["brand"], device["model"], issue, custom
+            )
+        )
     ]
     if not rows:
         return None
@@ -295,6 +370,32 @@ def free_slots(schedule: dict, visits: list[Visit], day: date, point: dict, now:
         if following:
             previous_end, previous_location = following.end, following.location
     return slots
+
+
+def taken_slots(
+    schedule: dict,
+    visits: list[Visit],
+    repairing: list[Visit],
+    day: date,
+    point: dict,
+    now: datetime,
+):
+    """Times that would be free on an empty day but are not: [(start, state)].
+
+    state is "repairing" when the technician is working on a repair at that time, else "occupied".
+    Nothing about the other customer is given away.
+    """
+    free = {start for start, _, _ in free_slots(schedule, visits, day, point, now)}
+    return [
+        (
+            start,
+            "repairing"
+            if any(r.start < end + travel and r.end + travel > start for r in repairing)
+            else "occupied",
+        )
+        for start, end, travel in free_slots(schedule, [], day, point, now)
+        if start not in free
+    ]
 
 
 def fits_at(schedule: dict, visits: list[Visit], day: date, start: int, point: dict):

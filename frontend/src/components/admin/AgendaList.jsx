@@ -31,22 +31,22 @@ export default function AgendaList({ orders, date, visible = () => true, untimed
       {groups.map((g) => (
         <section key={g.iso} className="overflow-hidden rounded-xl border border-line bg-white">
           <header className="flex items-center justify-between gap-3 border-b border-line bg-[#FBFAF6] px-5 py-3">
-            <h3 className="text-sm font-extrabold">{formatDate(g.iso, { year: true })}{g.iso === today && <span className="ml-2 rounded-lg bg-accent px-2 py-0.5 text-[10px] font-bold text-white">TODAY</span>}</h3>
+            <h3 className="text-sm font-bold">{formatDate(g.iso, { year: true })}{g.iso === today && <span className="ml-2 rounded-lg bg-accent px-2 py-0.5 text-xs font-semibold text-white">TODAY</span>}</h3>
             <span className="text-xs font-semibold text-muted">{g.items.length} {g.items.length === 1 ? 'visit' : 'visits'}</span>
           </header>
-          {g.off && <p className="flex items-center gap-2 border-b border-line bg-[#FFF6EC] px-5 py-2.5 text-xs font-bold text-[#9A4A00]"><Palmtree size={13} aria-hidden="true" />{g.off.reason || 'Time off'}</p>}
+          {g.off && <p className="flex items-center gap-2 border-b border-line bg-[#FFF6EC] px-5 py-2.5 text-xs font-semibold text-[#9A4A00]"><Palmtree size={13} aria-hidden="true" />{g.off.reason || 'Time off'}</p>}
           <ul className="divide-y divide-line">
             {g.items.map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => onOpen(o.id)} className="grid w-full grid-cols-[72px_1fr_auto] items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[#F9F7F2] sm:grid-cols-[84px_120px_1fr_90px_90px_20px]">
-                  <span className="text-sm font-extrabold">{o.slot?.start ? timeLabel(toMin(o.slot.start)) : o.type === 'accessory' ? 'Shop' : o.slot?.time || '—'}</span>
+                  <span className="text-sm font-bold">{o.slot?.start ? timeLabel(toMin(o.slot.start)) : o.type === 'accessory' ? 'Shop' : o.slot?.time || '—'}</span>
                   <span className="hidden sm:block"><StatusBadge status={o.status} /></span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{o.customer?.name}{o.demo && <DemoTag />}</span>
                     <span className="block truncate text-xs text-muted">{orderWhat(o)}{orderProblem(o) ? ` · ${orderProblem(o)}` : ''}</span>
                   </span>
                   <span className="hidden truncate text-sm text-muted sm:block">{areaOf(o) || '—'}</span>
-                  <span className="text-right text-sm font-bold sm:text-left">{orderPriceLabel(o)}</span>
+                  <span className="text-right text-sm font-semibold sm:text-left">{orderPriceLabel(o)}</span>
                   <ChevronRight size={16} className="hidden text-muted sm:block" aria-hidden="true" />
                 </button>
               </li>

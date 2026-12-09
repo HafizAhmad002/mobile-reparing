@@ -15,8 +15,11 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173"  # comma separated
     frontend_url: str = "http://localhost:5173"
+    admin_url: str = ""  # the admin panel's own address, if it has one (e.g. a subdomain)
 
     admin_login_hours: int = 12
+    # Your own computer only: open the admin panel without a password
+    admin_auto_login: bool = False
     # Files are saved on this server. MongoDB only keeps their links.
     upload_dir: str = "uploads"
     backend_url: str = "http://localhost:8000"  # where the website reaches this API

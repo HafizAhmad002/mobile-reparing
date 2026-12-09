@@ -1,4 +1,4 @@
-"""Open to every visitor: settings, accessories, estimates, free times and the contact form."""
+"""Open to every visitor: settings, accessories, reviews, estimates, free times, contact form."""
 
 import secrets
 from datetime import date, timedelta
@@ -32,15 +32,41 @@ async def settings():
 async def accessories():
     """Items with no stock left are hidden."""
     query = {"$or": [{"stock": None}, {"stock": {"$gt": 0}}]}
-    fields = ["name", "category", "price"]
+    fields = ["name", "category", "price", "text", "group", "image"]
     found = database.db.accessories.find(query, fields).sort([("category", 1), ("name", 1)])
-    return [database.out(a) async for a in found]
+    return [{**database.out(a), "image": files.url(a.get("image"))} async for a in found]
+
+
+@router.get("/reviews")
+async def reviews():
+    """Reviews customers left for their own completed orders. Only the first name is shown."""
+    query = {"status": "completed", "review.hidden": False}
+    fields = ["customer.name", "device", "type", "review"]
+    count, stars, latest = 0, 0, []
+    async for order in database.db.orders.find(query, fields).sort("review.at", -1):
+        review, device = order["review"], order.get("device")
+        count += 1
+        stars += review["rating"]
+        if len(latest) < 12:
+            latest.append(
+                {
+                    "name": (order["customer"]["name"].split() or ["Customer"])[0],
+                    "device": f"{device['brand']} {device['model']}"
+                    if device and order["type"] == "repair"
+                    else "",
+                    "rating": review["rating"],
+                    "text": review["text"],
+                    "at": review["at"],
+                }
+            )
+    average = round(stars / count, 1) if count else None
+    return {"count": count, "average": average, "reviews": latest}
 
 
 @router.post("/estimate")
 async def estimate(data: schemas.Estimate):
-    prices = (await load_settings())["prices"]
-    result = rules.estimate(prices, data.device.to_doc(), data.issues)
+    config = await load_settings()
+    result = rules.estimate(config["prices"], data.device.to_doc(), data.issues, config)
     if not result:
         return {"min": None, "max": None, "text": None}
     return {**result, "text": rules.estimate_text(result)}
@@ -72,12 +98,21 @@ async def availability(
     config = await load_settings()
     point = {"lat": lat, "lon": lon}
     if rules.service_status(config["area"], point, postcode) == "out":
-        return {"date": day, "closedReason": "We don’t cover this area yet.", "slots": []}
-    slots = await bookings.free_slots(day, point, config)
+        return {
+            "date": day,
+            "closedReason": "We don’t cover this area yet.",
+            "slots": [],
+            "taken": [],
+        }
+    slots, taken = await bookings.day_times(day, point, config)
     return {
         "date": day,
         "closedReason": rules.closed_reason(config["schedule"], day),
         "slots": [_slot(day.isoformat(), *s) for s in slots],
+        "taken": [
+            {"start": rules.to_hhmm(start), "label": rules.time_label(start), "state": state}
+            for start, state in taken
+        ],
     }
 
 

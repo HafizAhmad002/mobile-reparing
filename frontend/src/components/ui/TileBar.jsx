@@ -17,10 +17,10 @@ export default function TileBar({ tiles, active, onSelect, label, columns }) {
         const on = key === active
         const props = {
           'aria-current': on ? 'true' : undefined,
-          className: `flex w-[106px] shrink-0 snap-start flex-col items-center gap-2.5 rounded-xl border px-2 pb-3 pt-3.5 text-center text-[13px] font-bold leading-snug transition xl:w-auto ${on ? 'border-accent bg-accent text-white' : 'border-tint bg-tint/70 hover:-translate-y-0.5 hover:border-accent hover:bg-tint'}`,
+          className: `flex w-[106px] shrink-0 snap-start flex-col items-center gap-2 rounded-lg border px-2 py-3 text-center text-[13px] font-semibold leading-snug transition xl:w-auto ${on ? 'border-accent bg-accent text-white' : 'border-line bg-white hover:border-accent'}`,
           children: (
             <>
-              <span className={`grid size-11 place-items-center rounded-lg ${on ? 'bg-white/15' : 'bg-white text-accent'}`}><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
+              <Icon size={20} strokeWidth={2} className={on ? '' : 'text-accent'} aria-hidden="true" />
               {name}
             </>
           ),

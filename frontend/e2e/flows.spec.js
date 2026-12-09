@@ -1,0 +1,388 @@
+// What customers do: book, track, change or cancel, review, buy accessories, send a message.
+// Plus the unhappy paths: wrong input, outside the area, server down, double clicks.
+import { ADMIN, ADMIN_SITE, API } from './env.js'
+import { DIDSBURY, adminHeaders, expect, lastFour, orders, test } from './fixtures.js'
+import { openAdmin, settle, sidewaysScroll, watchErrors } from './helpers.js'
+
+const BOOK = '/book?kind=phone&brand=Apple&model=iPhone+13&issue=screen'
+
+async function toDetails(page) {
+  await page.goto(BOOK)
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Where and when?' })).toBeVisible()
+}
+async function fillDetails(page, { name = 'Pat Brown', phone = '07700 900200', email = 'pat@example.com', postcode = 'M20 6AG' } = {}) {
+  await page.getByLabel('Full name').fill(name)
+  await page.getByLabel('Phone number').fill(phone)
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('combobox', { name: /Address we should visit/ }).fill('8 Barlow Moor Road')
+  await page.getByLabel('Postcode (optional)').fill(postcode)
+  await page.getByLabel('Full name').click() // closes the address suggestions
+}
+
+// A Photon answer for one address
+const found = (title, p) => ({ features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { osm_type: 'W', osm_id: p.lat * 1000, name: title, street: title, city: p.town, postcode: p.postcode, countrycode: 'GB' } }] })
+
+test.describe('check any address on the map', () => {
+  for (const [path, label] of [['/', 'home'], ['/areas', 'areas']]) {
+    test(`${label}: an address inside the area gets a green message, one outside a red message`, async ({ page }) => {
+      await page.route(/photon\.komoot\.io\/api/, (r) => {
+        const leeds = decodeURIComponent(r.request().url()).toLowerCase().includes('leeds')
+        return r.fulfill({ json: leeds ? found('Leeds Road', { lat: 53.7997, lon: -1.5492, town: 'Leeds', postcode: 'LS1 4AP' }) : found('Barlow Moor Road', { ...DIDSBURY, town: 'Manchester', postcode: 'M20 6AG' }) })
+      })
+      await page.goto(path)
+      const box = page.getByRole('combobox', { name: /Check any address/ })
+      await box.scrollIntoViewIfNeeded()
+      await box.fill('Barlow Moor')
+      await page.getByRole('option', { name: /Barlow Moor Road/ }).click()
+      const message = page.locator('[aria-live="polite"]', { hasText: 'we come to' })
+      await expect(message).toContainText('Yes, we come to Barlow Moor Road, Manchester')
+      await expect(message.getByRole('link', { name: 'Book a visit' })).toBeVisible()
+      await expect(message).toHaveClass(/./) // the message is the green one
+      await expect(message.locator('p')).toHaveClass(/text-success/)
+      await box.fill('Leeds Road')
+      await page.getByRole('option', { name: /Leeds Road/ }).click()
+      await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we do not come to Leeds Road')
+      await expect(page.getByRole('link', { name: 'Book a visit' })).toHaveCount(0)
+    })
+  }
+
+  test('an address in another country is found too, and gets the red "not yet" message', async ({ page }) => {
+    let asked = ''
+    await page.route(/photon\.komoot\.io\/api/, (r) => {
+      asked = decodeURIComponent(r.request().url())
+      return r.fulfill({ json: { features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [2.3522, 48.8566] }, properties: { osm_type: 'W', osm_id: 1, name: 'Rue de Rivoli', street: 'Rue de Rivoli', city: 'Paris', country: 'France', countrycode: 'FR', postcode: '75001' } }] } })
+    })
+    await page.goto('/areas')
+    const box = page.getByRole('combobox', { name: /Check any address/ })
+    await box.scrollIntoViewIfNeeded()
+    await box.fill('Rue de Rivoli Paris')
+    await page.getByRole('option', { name: /Rue de Rivoli/ }).click()
+    expect(asked).not.toContain('bbox') // not limited to the UK
+    await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we do not come to Rue de Rivoli, Paris, France')
+    await expect(page.getByRole('link', { name: 'Book a visit' })).toHaveCount(0)
+  })
+})
+
+test.describe('booking', () => {
+  test('required fields are explained and the first one is focused', async ({ page }) => {
+    await toDetails(page)
+    await page.getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByText('Please enter your name.')).toBeVisible()
+    await expect(page.getByText('Please enter your email.')).toBeVisible()
+    await expect(page.getByLabel('Full name')).toBeFocused()
+    await expect(page.getByLabel('Full name')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('a wrong phone number and email are refused', async ({ page }) => {
+    await toDetails(page)
+    await fillDetails(page, { phone: '12345', email: 'not-an-email' })
+    await page.getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByText('That email does not look right.')).toBeVisible()
+    await expect(page.getByLabel('Phone number')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  test('an address outside the area cannot be booked', async ({ page }) => {
+    await toDetails(page)
+    await fillDetails(page, { postcode: 'LS1 4AP' })
+    await expect(page.getByText('Sorry, we don’t cover this area yet').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Review' })).toBeDisabled()
+  })
+
+  test('book a repair, see the tracking number, and the draft is cleared', async ({ page, request }) => {
+    const errors = watchErrors(page)
+    await toDetails(page)
+    await fillDetails(page)
+    // The first of the earliest free times
+    await page.getByText('Earliest free times').locator('..').getByRole('button').first().click()
+    await page.getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByRole('heading', { name: 'Check and send' })).toBeVisible()
+    await expect(page.getByText('Apple iPhone 13')).toBeVisible()
+    await page.getByRole('button', { name: 'Send booking request' }).dblclick() // an impatient customer
+    await expect(page.getByRole('heading', { name: 'Thank you, Pat!' })).toBeVisible()
+    await expect(page.getByText(/^FP-[A-Z0-9]{6}$/)).toBeVisible()
+    await expect(page.getByRole('button', { name: /calendar/i }), 'no calendar button on the thank-you page').toHaveCount(0)
+    expect(await page.evaluate(() => sessionStorage.getItem('fp_booking_draft'))).toBeNull()
+    // Only the reference and 4 digits stay in the browser, no name or address
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/Pat|Barlow|900200/)
+    const mine = (await orders(request)).filter((o) => o.customer.name === 'Pat Brown')
+    expect(mine, 'a double click must not book twice').toHaveLength(1)
+    expect(errors).toEqual([])
+  })
+
+  // The free address service is sometimes down: the address, postcode and times must still work
+  test('without live suggestions the address is searched once typing pauses, with no error message', async ({ page }) => {
+    await page.route(/photon\.komoot\.io/, (r) => r.abort())
+    let searches = 0
+    await page.route(/nominatim\.openstreetmap\.org\/search/, (r) => {
+      searches += 1
+      return r.fulfill({ json: [{ osm_type: 'way', osm_id: 1, lat: String(DIDSBURY.lat), lon: String(DIDSBURY.lon), address: { house_number: '8', road: 'Barlow Moor Road', city: 'Manchester', postcode: 'M20 6AG' } }] })
+    })
+    await toDetails(page)
+    const box = page.getByRole('combobox', { name: /Address we should visit/ })
+    await box.pressSequentially('8 Barlow Moor', { delay: 20 })
+    expect(searches, 'OpenStreetMap search must not be used on every key').toBe(0)
+    await page.getByRole('option', { name: /8 Barlow Moor Road/ }).click()
+    expect(searches).toBe(1)
+    await expect(page.getByText(/suggestions are not available/i)).toHaveCount(0)
+    await expect(box).toHaveValue('8 Barlow Moor Road, Manchester')
+    await expect(page.getByLabel('Postcode (optional)')).toHaveValue('M20 6AG')
+    await page.getByText('Earliest free times').locator('..').getByRole('button').first().click()
+    await expect(page.getByRole('group', { name: /Arrival time/ }).getByRole('button', { pressed: true })).toBeVisible()
+  })
+
+  test('without live suggestions a postcode can be chosen and the street is kept', async ({ page }) => {
+    await page.route(/photon\.komoot\.io/, (r) => r.abort())
+    await page.route(/api\.postcodes\.io\/postcodes\?q=/, (r) => r.fulfill({ json: { status: 200, result: [{ postcode: 'M20 6AG', latitude: DIDSBURY.lat, longitude: DIDSBURY.lon, admin_ward: 'Didsbury West', admin_district: 'Manchester' }] } }))
+    await toDetails(page)
+    const box = page.getByRole('combobox', { name: /Address we should visit/ })
+    await box.pressSequentially('8 Barlow Moor Road, M20 6', { delay: 20 })
+    await page.getByRole('option', { name: /M20 6AG/ }).click()
+    await expect(box).toHaveValue('8 Barlow Moor Road')
+    await expect(page.getByLabel('Postcode (optional)')).toHaveValue('M20 6AG')
+    await expect(page.getByText('Earliest free times')).toBeVisible()
+  })
+
+  test('answers survive a refresh', async ({ page }) => {
+    await page.goto('/book')
+    await page.getByRole('combobox', { name: /Brand/ }).click()
+    await page.getByRole('option', { name: 'Apple', exact: true }).first().click()
+    await page.reload()
+    await expect(page.getByRole('combobox', { name: /Brand/ })).toContainText('Apple')
+  })
+
+  test('if the server is down the customer is told, and nothing is lost', async ({ page }) => {
+    await toDetails(page)
+    await fillDetails(page, { name: 'Offline Olly' })
+    await page.getByText('Earliest free times').locator('..').getByRole('button').first().click()
+    await page.getByRole('button', { name: 'Review' }).click()
+    await page.route(`${API}/api/orders/repairs`, (r) => r.abort())
+    await page.getByRole('button', { name: 'Send booking request' }).click()
+    await expect(page.getByRole('alert')).toContainText(/connection|reach|server|internet|try again/i)
+    await expect(page.getByRole('button', { name: 'Send booking request' })).toBeEnabled()
+  })
+
+  test('two customers cannot take the same time', async ({ request }) => {
+    const free = await (await request.get(`${API}/api/availability/earliest?lat=53.4167&lon=-2.2306`)).json()
+    const slot = (free.items || free.slots || free.days || free)[0]
+    const body = (n) => ({
+      customer: { name: `Racer ${n}`, phone: `07700 90030${n}`, email: `racer${n}@example.com`, address: '1 Race Road', postcode: 'M20 6AG' },
+      device: { kind: 'phone', brand: 'Apple', model: 'iPhone 12' }, issues: ['screen'], location: { lat: 53.4167, lon: -2.2306 },
+      slot: { date: slot.date, start: slot.start },
+    })
+    const results = await Promise.all([1, 2].map((n) => request.post(`${API}/api/orders/repairs`, { data: body(n) })))
+    expect(results.map((r) => r.status()).sort()).toEqual([201, 409])
+  })
+})
+
+test.describe('tracking', () => {
+  test('a wrong number shows no details', async ({ page, request }) => {
+    const [one] = await orders(request)
+    await page.goto('/track')
+    await page.getByLabel('Booking reference').fill(one.id)
+    await page.getByLabel('Last 4 digits of phone').fill('0000')
+    await page.getByRole('button', { name: 'Track' }).click()
+    await expect(page.getByRole('alert')).toContainText('can’t find that booking')
+    await expect(page.getByText(one.customer.name)).toHaveCount(0)
+  })
+
+  test('send a message and cancel a booking', async ({ page, request }) => {
+    // A visit that is at least a day away: customers cannot cancel online within 2 hours of the visit
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+    const mine = (await orders(request)).find((o) => o.status === 'new' && o.slot?.date >= tomorrow)
+    await page.goto('/track')
+    await page.getByLabel('Booking reference').fill(mine.id)
+    await page.getByLabel('Last 4 digits of phone').fill(lastFour(mine))
+    await page.getByRole('button', { name: 'Track' }).click()
+    await expect(page.getByText(mine.id).first()).toBeVisible()
+    await page.getByPlaceholder('Write a message').fill('Please ring the top bell.')
+    await page.getByRole('button', { name: /send/i }).first().click()
+    await expect(page.getByText('Please ring the top bell.')).toBeVisible()
+    await page.getByRole('button', { name: /cancel/i }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('button', { name: 'Cancel booking' })).toBeDisabled()
+    await dialog.getByRole('combobox', { name: /Why are you cancelling/ }).click()
+    await page.getByRole('option', { name: 'The time doesn’t suit me' }).click()
+    await dialog.getByRole('button', { name: 'Cancel booking' }).click()
+    await expect.poll(async () => (await orders(request)).find((o) => o.id === mine.id).status).toBe('cancelled')
+  })
+
+  test('a finished repair shows the thank-you, the review and a receipt', async ({ page, request }) => {
+    const errors = watchErrors(page)
+    const done = (await orders(request)).find((o) => o.status === 'completed')
+    await page.goto(`/track/${done.id}?p=${lastFour(done)}`)
+    await settle(page)
+    await expect(page.getByText(/thank you/i).first()).toBeVisible()
+    await page.goto(`/receipt/${done.id}?p=${lastFour(done)}`)
+    await expect(page.getByText(done.receipt.number)).toBeVisible()
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.getByText('£89').first()).toBeVisible()
+    await expect(page.getByText('-£5.00')).toBeVisible() // the discount line
+    await expect(page.getByText('£84.00').first()).toBeVisible() // what was paid
+    expect(errors).toEqual([])
+  })
+
+  test('a receipt cannot be opened without the phone digits', async ({ page, request }) => {
+    const done = (await orders(request)).find((o) => o.status === 'completed')
+    await page.goto(`/receipt/${done.id}`)
+    await settle(page)
+    await expect(page.getByText(done.customer.address)).toHaveCount(0)
+  })
+
+  test('the owner reply reaches the customer', async ({ request }) => {
+    const one = (await orders(request)).find((o) => o.status === 'repairing')
+    const sent = await request.post(`${API}/api/admin/orders/${one.id}/messages`, { headers: await adminHeaders(request), data: { text: 'Nearly done.' } })
+    expect(sent.status()).toBe(201)
+    const seen = await (await request.get(`${API}/api/orders/${one.id}`, { headers: { 'X-Order-Phone': lastFour(one) } })).json()
+    expect(JSON.stringify(seen.order)).toContain('Nearly done.')
+  })
+})
+
+test.describe('shop and contact', () => {
+  test('add to the cart and send an order; the server sets the price', async ({ page, request }) => {
+    const errors = watchErrors(page)
+    await page.goto('/shop')
+    await page.getByRole('button', { name: /add .*to cart|add to cart/i }).first().click()
+    const cart = page.getByRole('dialog', { name: 'Your cart' })
+    if (!await cart.isVisible()) await page.getByRole('button', { name: /^open cart/i }).click()
+    await cart.getByRole('button', { name: 'Send order' }).click()
+    await expect(cart.getByRole('alert')).toContainText('brand and model')
+    await cart.getByRole('combobox', { name: /Brand/ }).click()
+    await page.getByRole('option', { name: 'Apple', exact: true }).first().click()
+    await cart.getByRole('combobox', { name: /Model/ }).click()
+    await page.getByRole('option').first().click()
+    await cart.getByLabel('Name').fill('Casey Shop')
+    await cart.getByLabel('Phone number').fill('07700 900400')
+    await cart.getByRole('combobox', { name: /Address/ }).fill('2 Shop Street')
+    await cart.getByLabel('Name').click()
+    await cart.getByRole('button', { name: 'Send order' }).click()
+    await expect(cart.getByText(/FP-[A-Z0-9]{6}/).first()).toBeVisible()
+    expect((await orders(request)).filter((o) => o.customer.name === 'Casey Shop')).toHaveLength(1)
+    expect(errors).toEqual([])
+  })
+
+  test('the contact form asks for what is missing, then sends', async ({ page }) => {
+    await page.goto('/contact')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await expect(page.locator('form [aria-invalid="true"], form [role="alert"], form .text-danger').first()).toBeVisible()
+    await page.getByLabel('Your name').fill('Robin Message')
+    await page.getByLabel('Phone or email').fill('robin@example.com')
+    await page.getByLabel('Message', { exact: true }).fill('Do you fix a Pixel 7 screen?')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await expect(page.getByRole('button', { name: 'Send another' })).toBeVisible()
+  })
+
+  test('reviews that cannot load are not shown as "no reviews"', async ({ page }) => {
+    await page.route(`${API}/api/reviews`, (r) => r.fulfill({ status: 500, json: { detail: 'broken' } }))
+    await page.goto('/')
+    await expect(page.getByText('We couldn’t load the reviews just now.')).toBeVisible()
+    await expect(page.getByText('No reviews yet.')).toHaveCount(0)
+  })
+
+  test('a slow server does not leave a blank screen', async ({ page }) => {
+    await page.route(`${API}/api/settings`, async (r) => { await new Promise((done) => setTimeout(done, 6000)); await r.continue() })
+    const start = Date.now()
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    expect(Date.now() - start).toBeLessThan(4000)
+  })
+})
+
+test.describe('cart and favourites', () => {
+  test('are kept in cookies for this visitor only', async ({ page, context, browser }) => {
+    await page.goto('/shop')
+    await page.getByRole('button', { name: 'Add Clear phone case to favourites' }).click()
+    await page.getByRole('button', { name: 'Add to cart' }).first().click()
+    const kept = Object.fromEntries((await context.cookies()).map((c) => [c.name, c]))
+    for (const name of ['fp_cart', 'fp_favourites']) {
+      expect(kept[name].sameSite, name).toBe('Lax')
+      expect(kept[name].expires, `${name} lasts months`).toBeGreaterThan(Date.now() / 1000 + 170 * 86400)
+    }
+
+    // Coming back later, on any page
+    const again = await context.newPage()
+    await again.goto('/prices')
+    await expect(again.getByRole('button', { name: 'Open cart, 1 item' })).toBeVisible()
+    await again.getByRole('link', { name: 'Your favourites, 1 item' }).click()
+    await expect(again.getByRole('button', { name: 'Favourites (1)' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(again.getByRole('list', { name: 'Accessories' }).getByRole('listitem')).toHaveCount(1)
+    for (const width of [320, 1100]) {
+      await again.setViewportSize({ width, height: 800 })
+      expect(await sidewaysScroll(again), `${width}px`).toBe(0)
+    }
+    // Removing the last favourite shows everything again
+    await again.getByRole('button', { name: 'Remove Clear phone case from favourites' }).click()
+    await expect(again).toHaveURL(/\/shop$/)
+    expect((await context.cookies()).map((c) => c.name)).not.toContain('fp_favourites')
+
+    // Another person has their own, empty
+    const other = await browser.newContext()
+    const theirs = await other.newPage()
+    await theirs.goto('/prices')
+    await expect(theirs.getByRole('button', { name: /^Open cart/ })).toHaveCount(0)
+    await expect(theirs.getByRole('link', { name: /^Your favourites/ })).toHaveCount(0)
+    await other.close()
+  })
+
+  test('a cart saved the old way is moved into the cookie', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('seeded')) localStorage.setItem('fp_cart', '{"glass":2}')
+      sessionStorage.setItem('seeded', '1')
+    })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Open cart, 2 items' })).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('fp_cart'))).toBeNull()
+  })
+})
+
+test.describe('admin address', () => {
+  test('the public website shows nothing about the admin, even to a logged-in owner', async ({ page }) => {
+    await openAdmin(page, 'overview')
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
+    await expect(page.locator('link[rel="manifest"]')).toHaveCount(0)
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
+  })
+
+  test('at the admin address there is a button, and it asks for the password', async ({ page }) => {
+    await page.goto(ADMIN_SITE)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+    await page.getByRole('link', { name: 'Admin panel' }).click()
+    await page.locator('input[type="email"]').fill(ADMIN.email)
+    await page.locator('input[type="password"]').fill(ADMIN.password)
+    await page.locator('form button[type="submit"]').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+  })
+})
+
+test.describe('keyboard', () => {
+  test('skip link, mobile menu focus and Escape', async ({ page }) => {
+    await page.goto('/')
+    await settle(page)
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+    await page.setViewportSize({ width: 390, height: 800 })
+    const open = page.getByRole('button', { name: 'Open menu' })
+    await open.click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused()
+    for (let i = 0; i < 20; i++) await page.keyboard.press('Tab')
+    expect(await menu.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await expect(open).toBeFocused()
+  })
+
+  test('the quote finder works without a mouse and leads to booking', async ({ page }) => {
+    await page.goto('/')
+    const quote = page.locator('#quote')
+    await quote.getByRole('button', { name: /^Phone/ }).press('Enter')
+    await quote.getByRole('button', { name: 'Apple' }).press('Enter')
+    await quote.getByRole('group', { name: 'Popular models' }).getByRole('button').first().press('Enter')
+    await quote.getByRole('button', { name: /Screen/ }).press('Enter')
+    await quote.getByRole('button', { name: 'Continue to booking' }).press('Enter')
+    await expect(page).toHaveURL(/\/book\?/)
+  })
+})

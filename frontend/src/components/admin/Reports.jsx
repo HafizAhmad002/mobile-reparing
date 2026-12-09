@@ -70,7 +70,7 @@ export default function Reports({ orders }) {
     const lines = r.rows.map((o) => [o.id, o.createdAt.slice(0, 10), o.type, o.status, o.customer?.name, o.customer?.postcode, orderWhat(o), (o.issues || []).map(issueName).join('; '), o.slot?.date, o.price, o.receipt?.partsCost, o.receipt?.payment || o.payMethod, o.cancelReason])
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([[head, ...lines].map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
-    a.download = `fixpoint-report-${from}-to-${to}.csv`
+    a.download = `fixzeno-report-${from}-to-${to}.csv`
     a.click(); URL.revokeObjectURL(a.href)
   }
 
@@ -80,20 +80,20 @@ export default function Reports({ orders }) {
         <DatePicker label="From" className="lg:w-[250px]" value={from} max={to} onChange={setFrom} />
         <DatePicker label="To" className="lg:w-[250px]" value={to} min={from} onChange={setTo} />
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          {[['Last 7 days', 6], ['Last 30 days', 29], ['Last 90 days', 89]].map(([t, n]) => <button key={t} type="button" onClick={() => { setFrom(daysAgo(n)); setTo(dayKey(new Date())) }} className="h-10 rounded-lg border border-line px-4 text-sm font-bold hover:border-accent">{t}</button>)}
+          {[['Last 7 days', 6], ['Last 30 days', 29], ['Last 90 days', 89]].map(([t, n]) => <button key={t} type="button" onClick={() => { setFrom(daysAgo(n)); setTo(dayKey(new Date())) }} className="h-10 rounded-lg border border-line px-4 text-sm font-semibold hover:border-accent">{t}</button>)}
           <Button variant="secondary" onClick={exportCsv} className="!h-10 !text-sm"><Download size={15} /> Export CSV</Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Stat icon={PoundSterling} label="Revenue" value={money(r.revenue)} hint={`${r.jobs} completed jobs`} tone="bg-success-tint text-success" />
+        <Stat icon={PoundSterling} label="Revenue" value={money(r.revenue)} hint={`${r.jobs} completed jobs`} tone="text-success" />
         <Stat icon={Receipt} label="Average job" value={money(Math.round(r.avg))} />
         <Stat icon={TrendingUp} label="Profit after parts" value={money(r.profit)} hint={`Parts cost ${money(r.parts)}`} />
         <Stat icon={Percent} label="Booked → completed" value={`${r.conversion}%`} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Revenue" action={<div className="inline-flex rounded-lg bg-band p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-lg px-3 text-xs font-bold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
+        <Card title="Revenue" action={<div className="inline-flex rounded-lg bg-band p-1">{[['week', 'By week'], ['month', 'By month']].map(([k, t]) => <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={`h-8 rounded-lg px-3 text-xs font-semibold ${by === k ? 'bg-white shadow-sm' : 'text-muted'}`}>{t}</button>)}</div>}>
           <Bars rows={r.byPeriod} format={money} />
         </Card>
         <Card title="Jobs by problem"><Bars rows={r.byProblem} /></Card>
@@ -102,7 +102,7 @@ export default function Reports({ orders }) {
         <Card title="Cancellations by reason"><Bars rows={r.cancels} /></Card>
         <Card title="Activity log">
           {log.length === 0 ? <p className="text-sm text-muted">No changes yet.</p> : (
-            <ul className="max-h-[320px] space-y-2 overflow-y-auto pr-1 text-sm">
+            <ul tabIndex={0} aria-label="Activity log" className="max-h-[320px] space-y-2 overflow-y-auto pr-1 text-sm">
               {log.map((l, i) => <li key={i}><b>{l.who}</b> · {l.text}<span className="block text-xs text-muted">{formatDateTime(l.at)}</span></li>)}
             </ul>
           )}

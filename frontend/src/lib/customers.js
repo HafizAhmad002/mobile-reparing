@@ -1,11 +1,11 @@
 // Customers for the admin panel: everyone who has booked, grouped by phone number (by the backend).
-// Notes, tags and follow-ups are private to the admin.
+// Notes and follow-ups are private to the admin.
 import { useMemo } from 'react'
 import { api, attempt } from './api'
 import { createResource } from './resource'
+import { PUBLIC_ORIGIN } from './adminSite'
 import { messagesResource, notificationsResource, ordersResource, useOrders } from './store'
 
-export const TAGS = ['VIP', 'Follow up', 'Business', 'Repeat', 'Difficult']
 const call = (path, options = {}) => api(`/admin${path}`, { ...options, admin: true })
 
 export const customersResource = createResource(() => call('/customers'), [])
@@ -54,8 +54,8 @@ const safe = (v) => {
 }
 const csvCell = (v) => `"${safe(v).replace(/"/g, '""')}"`
 export function customersCsv(list) {
-  const head = ['Name', 'Email', 'Phone', 'Postcode', 'First booking', 'Orders', 'Completed', 'Total spent (GBP)', 'Last order', 'Last contacted', 'Tags']
-  const rows = list.map((c) => [c.name, c.email, c.phone, c.postcode, c.createdAt?.slice(0, 10), c.orderCount, c.completed, c.spent, c.lastOrder?.slice(0, 10), c.lastContactedAt?.slice(0, 10), c.tags.join('; ')])
+  const head = ['Name', 'Email', 'Phone', 'Postcode', 'First booking', 'Orders', 'Completed', 'Total spent (GBP)', 'Last order', 'Last contacted']
+  const rows = list.map((c) => [c.name, c.email, c.phone, c.postcode, c.createdAt?.slice(0, 10), c.orderCount, c.completed, c.spent, c.lastOrder?.slice(0, 10), c.lastContactedAt?.slice(0, 10)])
   return [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n')
 }
 
@@ -77,6 +77,6 @@ export function fillTemplate(text, c, { reviewLink = '[review link]' } = {}) {
     .replace(/\{first_name\}/g, (c.name || '').split(' ')[0] || 'there')
     .replace(/\{device\}/g, device)
     .replace(/\{order_ref\}/g, last?.id || '')
-    .replace(/\{booking_link\}/g, `${window.location.origin}/book`)
+    .replace(/\{booking_link\}/g, `${PUBLIC_ORIGIN}/book`)
     .replace(/\{review_link\}/g, reviewLink)
 }

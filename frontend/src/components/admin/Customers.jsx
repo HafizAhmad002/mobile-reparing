@@ -7,7 +7,7 @@ import DatePicker, { todayISO } from '../ui/DatePicker'
 import Avatar from '../ui/Avatar'
 import { toast } from '../ui/Toast'
 import { useMessages } from '../../lib/store'
-import { TAGS, addNote, customersCsv, deleteNote, editNote, eraseCustomer, fillTemplate, logFollowUp, markCustomerSeen, updateMeta, useCustomers, useTemplates } from '../../lib/customers'
+import { addNote, customersCsv, deleteNote, editNote, eraseCustomer, fillTemplate, logFollowUp, markCustomerSeen, updateMeta, useCustomers, useTemplates } from '../../lib/customers'
 import { formatDate, formatDateTime, formatUkPhone, orderDevice, orderPriceLabel, samePhone } from '../../lib/format'
 import { Card, Stat, StatusBadge, money } from './shared'
 
@@ -29,7 +29,7 @@ function FollowUpModal({ open, onClose, c }) {
   const send = () => {
     if (blocked || !text.trim()) return
     if (channel === 'whatsapp') window.open(`https://wa.me/${waNumber(c.phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
-    if (channel === 'email') window.location.href = `mailto:${c.email}?subject=${encodeURIComponent('FixPoint')}&body=${encodeURIComponent(text)}`
+    if (channel === 'email') window.location.href = `mailto:${c.email}?subject=${encodeURIComponent('FixZeno')}&body=${encodeURIComponent(text)}`
     if (channel === 'sms') window.location.href = `sms:${c.phone}?&body=${encodeURIComponent(text)}`
     logFollowUp(c.id, { channel, template: tpl?.name || 'Custom', message: text })
     toast('Follow-up logged')
@@ -40,7 +40,7 @@ function FollowUpModal({ open, onClose, c }) {
     <Modal open={open} onClose={onClose} title="Send follow-up" text={`To ${c.name}`} width={600}>
       <div className="space-y-4">
         <div>
-          <p className="mb-1.5 text-[13px] font-bold text-body">Template</p>
+          <p className="mb-1.5 text-[13px] font-semibold text-body">Template</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {templates.map((t) => {
               const off = t.type === 'marketing' && !c.marketingConsent
@@ -48,8 +48,8 @@ function FollowUpModal({ open, onClose, c }) {
                 <button key={t.id} type="button" onClick={() => !off && pick(t.id)} aria-pressed={tplId === t.id} disabled={off}
                   title={off ? 'This customer has not agreed to marketing messages, so offers can’t be sent.' : undefined}
                   className={`rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${tplId === t.id ? 'border-accent bg-tint' : 'border-line hover:border-field'}`}>
-                  <span className="block font-bold">{t.name}</span>
-                  <span className={`text-[11px] font-bold uppercase tracking-[0.06em] ${t.type === 'marketing' ? 'text-[#9A6A00]' : 'text-success'}`}>{t.type}{off ? ' · no consent' : ''}</span>
+                  <span className="block font-semibold">{t.name}</span>
+                  <span className={`text-sm font-semibold ${t.type === 'marketing' ? 'text-warning' : 'text-success'}`}>{t.type}{off ? ' · no consent' : ''}</span>
                 </button>
               )
             })}
@@ -57,7 +57,7 @@ function FollowUpModal({ open, onClose, c }) {
         </div>
         <Select label="Send by" value={channel} onChange={setChannel} options={CHANNELS.filter((ch) => (ch.value === 'email' ? c.email : c.phone))} />
         <div>
-          <label htmlFor="fu-text" className="mb-1.5 block text-[13px] font-bold text-body">Message (you can edit it)</label>
+          <label htmlFor="fu-text" className="mb-1.5 block text-[13px] font-semibold text-body">Message (you can edit it)</label>
           <textarea id="fu-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-lg border border-field px-4 py-3 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
         </div>
         <p className="text-xs text-muted">WhatsApp opens in a new tab with the message filled in. Every send is saved in the customer’s timeline.</p>
@@ -86,19 +86,16 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
     ...c.followUps.map((f) => ({ at: f.at, text: `Follow-up by ${f.channel}: ${f.outcome || 'Custom'}` })),
   ].sort((a, b) => b.at.localeCompare(a.at))
 
-  const quick = 'inline-flex h-10 items-center gap-2 rounded-lg border border-field bg-white px-4 text-sm font-bold transition-colors'
+  const quick = 'inline-flex h-10 items-center gap-2 rounded-lg border border-field bg-white px-4 text-sm font-semibold transition-colors'
   return (
     <div className="space-y-5">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline"><ArrowLeft size={15} /> All customers</button>
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"><ArrowLeft size={15} /> All customers</button>
 
       <section className="flex flex-col gap-4 rounded-xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:p-6">
         <Avatar name={c.name} size="lg" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-2xl font-extrabold tracking-[-0.02em]">{c.name}</h2>
+          <h2 className="truncate text-2xl font-bold tracking-[-0.02em]">{c.name}</h2>
           <p className="text-sm text-muted">{c.createdAt ? `Customer since ${new Date(c.createdAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : 'Customer'}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {c.tags.map((t) => <span key={t} className="rounded-lg bg-[#FFF4DB] px-2.5 py-0.5 text-[11px] font-bold text-[#9A6A00]">{t}</span>)}
-          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {c.phone && <a href={`tel:${c.phone}`} className={`${quick} hover:border-accent hover:text-accent`}><Phone size={15} /> Call</a>}
@@ -117,11 +114,11 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
                   <li key={o.id}>
                     <button type="button" onClick={() => onOpenOrder(o.id)} className="flex w-full items-center gap-3 py-3 text-left">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold">{orderDevice(o) || 'Accessories'}</p>
+                        <p className="truncate text-sm font-semibold">{orderDevice(o) || 'Accessories'}</p>
                         <p className="text-xs text-muted">{o.id} · {formatDate(o.slot?.date || o.createdAt, { year: true })}</p>
                       </div>
                       <StatusBadge status={o.status} />
-                      <span className="w-20 text-right text-sm font-bold">{orderPriceLabel(o)}</span>
+                      <span className="w-20 text-right text-sm font-semibold">{orderPriceLabel(o)}</span>
                       <ChevronRight size={16} className="text-muted" aria-hidden="true" />
                     </button>
                   </li>
@@ -151,19 +148,8 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
           </Card>
           <Card title="Follow-up reminder">
             <DatePicker min={todayISO()} value={c.followUpDate} onChange={(v) => { updateMeta(c.id, { followUpDate: v }); toast(`Reminder set for ${formatDate(v)}`) }} placeholder="Set reminder" />
-            {c.followUpDate && <button type="button" onClick={() => updateMeta(c.id, { followUpDate: '' })} className="mt-2 text-sm font-bold text-muted hover:text-danger">Clear reminder</button>}
+            {c.followUpDate && <button type="button" onClick={() => updateMeta(c.id, { followUpDate: '' })} className="mt-2 text-sm font-semibold text-muted hover:text-danger">Clear reminder</button>}
             <p className="mt-2 text-xs text-muted">Due reminders show on the Overview and in your notifications.</p>
-          </Card>
-          <Card title="Tags">
-            <div className="flex flex-wrap gap-2">
-              {TAGS.map((t) => {
-                const on = c.tags.includes(t)
-                return (
-                  <button key={t} type="button" aria-pressed={on} onClick={() => updateMeta(c.id, { tags: on ? c.tags.filter((x) => x !== t) : [...c.tags, t] })}
-                    className={`h-9 rounded-lg border px-3.5 text-sm font-bold transition-colors ${on ? 'border-[#E8A317] bg-[#FFF4DB] text-[#7A5600]' : 'border-line text-muted hover:border-field'}`}>{t}</button>
-                )
-              })}
-            </div>
           </Card>
           <Card title="Private notes">
             <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) { addNote(c.id, note.trim()); setNote('') } }} className="flex gap-2">
@@ -195,7 +181,7 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
               ))}
             </ul>
           </Card>
-          <button type="button" onClick={() => setDeleting(true)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-danger hover:bg-[#FDECEA]"><Trash2 size={15} /> Delete this customer (GDPR)</button>
+          <button type="button" onClick={() => setDeleting(true)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-danger hover:bg-danger-tint"><Trash2 size={15} /> Delete this customer (GDPR)</button>
         </div>
       </div>
 
@@ -204,7 +190,7 @@ function CustomerDetail({ c, onBack, onOpenOrder }) {
         <p className="text-[15px] leading-relaxed">This removes <b>{c.name}</b>’s messages, photos and notes. Their {c.orders.length} order{c.orders.length === 1 ? '' : 's'} stay for your accounts, but the name, phone, email and address are removed. This can’t be undone.</p>
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={() => setDeleting(false)}>Keep</Button>
-          <Button onClick={async () => { setDeleting(false); if ((await eraseCustomer(c)).ok) { toast('Customer deleted', { tone: 'info' }); onBack() } }} className="!bg-danger hover:!bg-[#8f1c13]">Delete for good</Button>
+          <Button variant="destructive" onClick={async () => { setDeleting(false); if ((await eraseCustomer(c)).ok) { toast('Customer deleted', { tone: 'info' }); onBack() } }}>Delete for good</Button>
         </div>
       </Modal>
     </div>
@@ -216,7 +202,6 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
   const customers = useCustomers()
   const [q, setQ] = useState('')
   const [joined, setJoined] = useState('all')
-  const [tag, setTag] = useState('all')
   const [due, setDue] = useState(false)
   const today = todayISO()
 
@@ -234,30 +219,29 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
       const hay = `${c.name} ${c.email} ${c.phone} ${formatUkPhone(c.phone)} ${c.postcode}`.toLowerCase()
       if (!words.every((w) => hay.includes(w))) return false
       if (joined !== 'all' && !(c.createdAt >= since(joined === 'today' ? 0 : Number(joined) - 1))) return false
-      if (tag !== 'all' && !c.tags.includes(tag)) return false
       if (due && !(c.followUpDate && c.followUpDate <= today)) return false
       return true
     })
-  }, [customers, q, joined, tag, due, today])
+  }, [customers, q, joined, due, today])
 
   const exportCsv = () => {
     const blob = new Blob([customersCsv(list)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `fixpoint-customers-${today}.csv`
+    a.download = `fixzeno-customers-${today}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   }
 
   if (selectedId && selected) return <CustomerDetail key={selected.id} c={selected} onBack={() => onSelect(null)} onOpenOrder={onOpenOrder} />
-  if (selectedId && !selected) return <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">This customer no longer exists. <button type="button" className="font-bold text-accent" onClick={() => onSelect(null)}>Back to customers</button></p>
+  if (selectedId && !selected) return <p className="rounded-xl border border-line bg-white p-10 text-center text-muted">This customer no longer exists. <button type="button" className="font-semibold text-accent" onClick={() => onSelect(null)}>Back to customers</button></p>
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat icon={Users} label="Total customers" value={stats.total} />
-        <Stat icon={UserPlus} label="New this week" value={stats.week} tone="bg-success-tint text-success" />
-        <Stat icon={BellRing} label="Follow-ups due" value={stats.due} tone="bg-[#FFF4DB] text-[#9A6A00]" />
+        <Stat icon={UserPlus} label="New this week" value={stats.week} tone="text-success" />
+        <Stat icon={BellRing} label="Follow-ups due" value={stats.due} tone="text-warning" />
         <Stat icon={Repeat} label="Repeat customers" value={stats.repeat} hint="2+ completed repairs" />
       </div>
 
@@ -266,13 +250,12 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
           <div className="relative min-w-0 flex-1">
             <label htmlFor="cust-q" className="sr-only">Search customers</label>
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-            <input id="cust-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or postcode" className="h-11 w-full rounded-full bg-page pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
+            <input id="cust-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone or postcode" className="h-11 w-full rounded-lg bg-page pl-11 pr-4 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-accent" />
           </div>
           <Button variant="secondary" onClick={exportCsv} className="!h-11 !text-sm"><Download size={15} /> Export CSV</Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Select variant="compact" ariaLabel="First booking" value={joined} onChange={setJoined} options={[{ value: 'all', label: 'First booking: any time' }, { value: 'today', label: 'Today' }, { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} />
-          <Select variant="compact" ariaLabel="Tag" value={tag} onChange={setTag} options={[{ value: 'all', label: 'Tag: any' }, ...TAGS.map((t) => ({ value: t, label: t }))]} />
         </div>
         <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-sm font-semibold text-body"><input type="checkbox" checked={due} onChange={(e) => setDue(e.target.checked)} className="size-4 accent-accent" /><BellRing size={14} aria-hidden="true" /> Follow-up due</label>
       </div>
@@ -286,9 +269,9 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
             <button type="button" onClick={() => onSelect(c.id)} className="flex w-full items-center gap-3 rounded-[10px] border border-line bg-white p-4 text-left hover:border-accent">
               <Avatar name={c.name} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate font-bold">{c.name}{!c.seen && <span className="size-2 rounded-full bg-accent" aria-label="new" />}</p>
+                <p className="flex items-center gap-1.5 truncate font-semibold">{c.name}{!c.seen && <span className="size-2 rounded-full bg-accent" aria-label="new" />}</p>
                 <p className="truncate text-xs text-muted">{formatUkPhone(c.phone) || c.email} · {c.postcode || '—'}</p>
-                <p className="text-xs text-muted">{c.orderCount} orders · {money(c.spent)}</p>
+                <p className="text-xs text-muted">{c.orderCount} {c.orderCount === 1 ? 'order' : 'orders'} · {money(c.spent)}</p>
               </div>
               <ChevronRight size={18} className="text-muted" aria-hidden="true" />
             </button>
@@ -300,8 +283,8 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
       <div className="relative hidden overflow-x-auto rounded-xl border border-line bg-white md:block">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead>
-            <tr className="border-b border-line bg-[#FBFAF6] text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
-              {['Name', 'Phone & email', 'Postcode', 'First booking', 'Orders', 'Spent', 'Last order', 'Contacted', 'Tags'].map((h) => <th key={h} scope="col" className="px-4 py-3">{h}</th>)}
+            <tr className="border-b border-line bg-[#FBFAF6] text-sm font-semibold text-muted">
+              {['Name', 'Phone & email', 'Postcode', 'First booking', 'Orders', 'Spent', 'Last order', 'Contacted'].map((h) => <th key={h} scope="col" className="px-4 py-3">{h}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -309,18 +292,17 @@ export default function Customers({ selectedId, onSelect, onOpenOrder }) {
             {list.map((c) => (
               <tr key={c.id} onClick={() => onSelect(c.id)} className="cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-[#F9F7F2]">
                 <td className="px-4 py-3">
-                  <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(c.id) }} className="flex items-center gap-2 font-bold hover:text-accent">
-                    {c.name}{!c.seen && <span className="rounded-lg bg-accent px-1.5 py-0.5 text-[9px] font-bold text-white">NEW</span>}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(c.id) }} className="flex items-center gap-2 font-semibold hover:text-accent">
+                    {c.name}{!c.seen && <span className="rounded-lg bg-accent px-1.5 py-0.5 text-[9px] font-semibold text-white">NEW</span>}
                   </button>
                 </td>
                 <td className="px-4 py-3"><p>{formatUkPhone(c.phone) || '—'}</p><p className="max-w-[200px] truncate text-xs text-muted">{c.email}</p></td>
                 <td className="px-4 py-3">{c.postcode || '—'}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(c.createdAt)}</td>
-                <td className="px-4 py-3 font-bold">{c.orderCount}</td>
-                <td className="px-4 py-3 font-bold">{money(c.spent)}</td>
+                <td className="px-4 py-3 font-semibold">{c.orderCount}</td>
+                <td className="px-4 py-3 font-semibold">{money(c.spent)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(c.lastOrder) || '—'}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(c.lastContactedAt) || '—'}{c.followUpDate && <span className={`block text-[11px] font-bold ${c.followUpDate <= today ? 'text-danger' : 'text-accent'}`}>Follow up {formatDate(c.followUpDate)}</span>}</td>
-                <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{c.tags.map((t) => <span key={t} className="rounded-lg bg-[#FFF4DB] px-2 py-0.5 text-[10px] font-bold text-[#9A6A00]">{t}</span>)}</div></td>
+                <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(c.lastContactedAt) || '—'}{c.followUpDate && <span className={`block text-xs font-semibold ${c.followUpDate <= today ? 'text-danger' : 'text-accent'}`}>Follow up {formatDate(c.followUpDate)}</span>}</td>
               </tr>
             ))}
           </tbody>

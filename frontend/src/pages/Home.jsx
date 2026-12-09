@@ -2,7 +2,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle'
 import Hero from '../components/sections/home/Hero'
 import TrustStrip from '../components/sections/home/TrustStrip'
 import ServicesGrid from '../components/sections/home/ServicesGrid'
-import IssueBanner from '../components/sections/home/IssueBanner'
+import QuickQuote from '../components/sections/home/QuickQuote'
 import FindDevice from '../components/sections/home/FindDevice'
 import HowItWorks from '../components/sections/home/HowItWorks'
 import AccessoriesBand from '../components/sections/home/AccessoriesBand'
@@ -13,17 +13,17 @@ import CtaBand from '../components/sections/home/CtaBand'
 
 export default function Home() {
   useDocumentTitle(
-    'FixPoint — Doorstep Phone Repair in Manchester',
+    'FixZeno — Doorstep Phone Repair in Manchester',
     'Professional phone and tablet repairs in Manchester with transparent pricing and convenient doorstep booking.',
   )
   return (
     <>
       <Hero />
       <TrustStrip />
+      <QuickQuote />
       <ServicesGrid />
-      <IssueBanner />
-      <FindDevice />
       <HowItWorks />
+      <FindDevice />
       <AccessoriesBand />
       <ServiceAreas />
       <Reviews />

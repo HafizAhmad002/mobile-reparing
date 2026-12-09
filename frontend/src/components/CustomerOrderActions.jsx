@@ -45,12 +45,12 @@ export function RescheduleModal({ order: o, onClose }) {
           isDisabled={(iso) => (!isWorkDay(iso) ? 'closed' : timeOffOn(iso) ? 'not available' : false)} />
         {date && (
           <div>
-            <p className="text-[13px] font-bold text-body">Arrival time</p>
+            <p className="text-[13px] font-semibold text-body">Arrival time</p>
             {!slots.length ? <p className="mt-2 text-sm text-muted">{loading ? 'Checking the free times…' : times.error || 'No free times that day. Try another day.'}</p> : (
               <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {slots.map((s) => (
                   <button key={s.start} type="button" aria-pressed={start === s.start} onClick={() => setStart(s.start)}
-                    className={`h-11 rounded-xl border text-sm font-bold transition-colors ${start === s.start ? 'border-accent bg-accent text-white' : 'border-field hover:border-accent'}`}>{s.label}</button>
+                    className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${start === s.start ? 'border-accent bg-accent text-white' : 'border-field hover:border-accent'}`}>{s.label}</button>
                 ))}
               </div>
             )}
@@ -85,7 +85,7 @@ export function CancelOrderModal({ order: o, onClose }) {
         {reason === 'Other' && <Field label="Tell us more" value={other} onChange={(e) => setOther(e.target.value)} />}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Keep my booking</Button>
-          <Button onClick={save} disabled={!final} className="!bg-danger hover:!bg-[#8f1c13]">Cancel booking</Button>
+          <Button variant="destructive" onClick={save} disabled={!final}>Cancel booking</Button>
         </div>
       </div>
     </Modal>

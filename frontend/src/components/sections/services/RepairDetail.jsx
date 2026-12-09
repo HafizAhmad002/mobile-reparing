@@ -4,7 +4,8 @@ import Select from '../../ui/Select'
 import RepairImage from '../../RepairImage'
 import { brands, phoneBrands, tabletBrands } from '../../../data/catalog'
 import { BUSINESS } from '../../../data/business'
-import { estimate, estimateText } from '../../../lib/pricing'
+import { deviceLabel } from '../../../lib/format'
+import { priceFor } from '../../../lib/pricing'
 import { useSettings } from '../../../lib/settings'
 
 const BRAND_OPTIONS = [
@@ -18,8 +19,13 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
   const { model } = device
   const brand = brands.find((b) => b.id === device.brand)
   const chosen = brand && model
-  const price = chosen ? estimateText(estimate({ kind: brand.kind, brand: brand.name, model, issues: [repair.issue] })) : null
+  // The price under the title follows what is picked: all phones, then the brand, then the model
+  const price = brand ? priceFor({ kind: brand.kind, brand: brand.name, model }, repair.issue) : null
+  const name = brand ? (chosen ? deviceLabel(brand.name, model) : brand.name) : ''
   const months = BUSINESS.warrantyMonths
+  const note = !price ? '' : price.quote ? 'We check the fault and give you a price before any work starts.'
+    : price.free ? 'No charge for the check. Any repair is agreed with you first.'
+      : `${price.estimate ? 'Estimate from' : 'From'} our price list. Agreed with you before work starts.`
 
   const booking = new URLSearchParams({ issue: repair.issue, ...(brand && { kind: brand.kind, brand: brand.name }), ...(chosen && { model }) })
 
@@ -36,8 +42,11 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
       </div>
 
       <div className="min-w-0 py-1 md:pr-8 lg:pr-0">
-        <h3 id="repair-title" className="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">{repair.name}</h3>
-        <p className="mt-1 text-base font-bold text-accent">{repair.price}</p>
+        <h3 id="repair-title" className="text-[22px] font-bold leading-tight tracking-[-0.02em]">{repair.name}</h3>
+        <p className="mt-1 text-base font-semibold text-accent" data-testid="repair-price">
+          {price ? price.text : repair.price}
+          {name && <span className="font-semibold text-muted"> · {name}</span>}
+        </p>
         <p className="mt-2 text-sm leading-relaxed text-muted">{repair.long}</p>
         <ul className="mt-3 grid gap-x-4 gap-y-1.5 sm:grid-cols-2" aria-label="Common signs">
           {repair.signs.map((s) => (
@@ -47,7 +56,7 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
       </div>
 
       <div className="flex flex-col gap-3 rounded-lg bg-page p-4 md:col-span-2 lg:col-span-1 lg:mt-9">
-        <p className="text-sm font-bold">Check the price for your device</p>
+        <p className="text-sm font-semibold">Check the price for your device</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Select label="Brand" placeholder="Brand" value={device.brand} options={BRAND_OPTIONS}
             onChange={(id) => onDevice({ brand: id, model: '' })} />
@@ -58,11 +67,11 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
         <div aria-live="polite" className="flex-1">
           {chosen ? (
             <>
-              <p className="text-xl font-extrabold tracking-[-0.02em] text-accent">{price || 'We’ll quote this one'}</p>
-              <p className="text-xs text-muted">{price ? 'Estimate from our price list. ' : ''}Agreed with you before work starts.</p>
+              <p className="text-xl font-bold tracking-[-0.02em] text-accent">{price.text}</p>
+              <p className="text-xs text-muted">{note}</p>
             </>
           ) : (
-            <p className="text-xs leading-relaxed text-muted">Price agreed before we start{months ? ` · ${months}-month warranty` : ''}</p>
+            <p className="text-xs leading-relaxed text-muted">{brand ? 'Choose your model to see its exact price.' : `Price agreed before we start${months ? ` · ${months}-month warranty` : ''}`}</p>
           )}
         </div>
         <Button to={`/book?${booking}`} className="w-full">Book this repair <ArrowRight size={16} aria-hidden="true" /></Button>

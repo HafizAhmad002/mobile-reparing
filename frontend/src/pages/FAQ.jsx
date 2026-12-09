@@ -11,7 +11,7 @@ import { H1 } from '../components/sections/home/HomeHeading'
 
 // Same layout as the Home FAQ: centered intro + WhatsApp on top, full-width question cards below
 export default function FAQ() {
-  useDocumentTitle('FAQ & Warranty — FixPoint Manchester', 'Answers about repair time, payment, warranty, parts, data safety and the areas we cover.')
+  useDocumentTitle('FAQ & Warranty — FixZeno Manchester', 'Answers about repair time, payment, warranty, parts, data safety and the areas we cover.')
   useSettings() // the warranty length is set in Admin → Settings
   const months = BUSINESS.warrantyMonths
   const items = faqs.map((f) => (f.q === 'Is there a warranty?' && months
@@ -22,10 +22,10 @@ export default function FAQ() {
       <section className="pt-10 text-center lg:pt-[60px]">
         <h1 className={H1}>Got a question?</h1>
         <p className="mx-auto mt-5 max-w-[560px] text-[17px] leading-relaxed text-muted">
-          Everything people ask before booking. Can’t find yours? Message us on WhatsApp.
+          Everything people ask before booking. Can’t find yours? {SITE.whatsapp ? 'Message us on WhatsApp.' : 'Send us a message.'}
         </p>
-        <Button href={SITE.whatsapp} variant="whatsapp" className="mt-6">
-          <MessageCircle size={18} strokeWidth={2} /> Chat on WhatsApp
+        <Button {...(SITE.whatsapp ? { href: SITE.whatsapp, variant: 'whatsapp' } : { to: '/contact' })} className="mt-6">
+          <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /> {SITE.whatsapp ? 'Chat on WhatsApp' : 'Contact us'}
         </Button>
       </section>
       <Reveal className="mt-10 sm:mt-12"><Accordion items={items} idPrefix="faq" /></Reveal>

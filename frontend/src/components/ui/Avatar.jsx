@@ -8,7 +8,7 @@ export default function Avatar({ name, photo, size = 'md', className = '' }) {
   return photo ? (
     <img src={photo} alt="" className={`shrink-0 rounded-full object-cover ${SIZES[size]} ${className}`} />
   ) : (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-accent font-extrabold tracking-[-0.02em] text-white ${SIZES[size]} ${className}`} aria-hidden="true">
+    <span className={`grid shrink-0 place-items-center rounded-full bg-accent font-bold tracking-[-0.02em] text-white ${SIZES[size]} ${className}`} aria-hidden="true">
       {initials(name)}
     </span>
   )

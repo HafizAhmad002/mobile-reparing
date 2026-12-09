@@ -41,7 +41,7 @@ function Way({ Icon, title, text, tone = 'text-ink', children }) {
     <li className="flex items-center gap-4 border-b border-line py-4">
       <Icon size={23} strokeWidth={1.9} className={`shrink-0 ${tone}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-base font-bold">{title}</p>
+        <p className="text-base font-semibold">{title}</p>
         <p className="break-words text-sm text-muted">{text}</p>
       </div>
       {children}
@@ -59,7 +59,7 @@ function TrackBox() {
   }
   return (
     <form onSubmit={submit} className="mt-auto rounded-xl border border-line bg-white p-6">
-      <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">Track my repair</h2>
+      <h2 className="text-[22px] font-bold tracking-[-0.02em]">Track my repair</h2>
       <label htmlFor="contact-ref" className="mt-4 block text-sm text-muted">Booking reference (shown after you book)</label>
       <div className="mt-2 flex gap-2">
         <input id="contact-ref" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" maxLength={12}
@@ -105,7 +105,7 @@ function Attach({ files, onChange }) {
 }
 
 export default function Contact() {
-  useDocumentTitle('Contact — FixPoint Manchester', 'Message FixPoint on WhatsApp, call, email or use the form. We repair phones at your door in Manchester.')
+  useDocumentTitle('Contact — FixZeno Manchester', 'Message FixZeno on WhatsApp, call, email or use the form. We repair phones at your door in Manchester.')
   useSettings() // phone, email and hours come from Admin → Settings
   const [form, setForm] = useState(EMPTY)
   const [files, setFiles] = useState([])
@@ -157,25 +157,29 @@ export default function Contact() {
     <div className="wrap pt-10 lg:pt-[60px]">
       <h1 className={H1}>Talk to a real person</h1>
       <p className="mt-4 max-w-[620px] text-[17px] leading-relaxed text-muted sm:text-lg">
-        We come to you. WhatsApp is fastest; we reply during opening hours.
+        {SITE.whatsapp ? 'We come to you. WhatsApp is fastest; we reply during opening hours.' : 'We come to you. Send us a message and we will reply during opening hours.'}
       </p>
 
       <div className="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
         <div className="flex min-w-0 flex-col max-lg:order-2">
           <ul className="border-t border-line">
-            <Way Icon={MessageCircle} tone="text-whatsapp" title="WhatsApp" text="Fastest — send a photo of the damage">
-              <Button href={SITE.whatsapp} target="_blank" rel="noreferrer" variant="secondary" className="shrink-0 !px-4">Open chat</Button>
-            </Way>
-            <Way Icon={Phone} title="Call" text={SITE.phone}>
-              <a href={SITE.phoneLink} className="inline-flex min-h-11 shrink-0 items-center font-bold text-accent underline underline-offset-4">Call now</a>
-            </Way>
-            <Way Icon={Mail} title="Email" text={<a href={SITE.emailLink} className="hover:text-accent">{SITE.email}</a>} />
+            {SITE.whatsapp && (
+              <Way Icon={MessageCircle} tone="text-whatsapp" title="WhatsApp" text="Fastest — send a photo of the damage">
+                <Button href={SITE.whatsapp} target="_blank" rel="noreferrer" variant="secondary" className="shrink-0 !px-4">Open chat</Button>
+              </Way>
+            )}
+            {SITE.phone && (
+              <Way Icon={Phone} title="Call" text={SITE.phone}>
+                <a href={SITE.phoneLink} className="inline-flex min-h-11 shrink-0 items-center font-semibold text-accent underline underline-offset-4">Call now</a>
+              </Way>
+            )}
+            {SITE.email && <Way Icon={Mail} title="Email" text={<a href={SITE.emailLink} className="break-all hover:text-accent">{SITE.email}</a>} />}
             <Way Icon={MapPin} title="Address" text={SITE.address}>
-              <a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center font-bold text-accent underline underline-offset-4">Directions</a>
+              <a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center font-semibold text-accent underline underline-offset-4">Directions</a>
             </Way>
           </ul>
 
-          <h2 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">Opening hours</h2>
+          <h2 className="mt-8 text-[22px] font-bold tracking-[-0.02em]">Opening hours</h2>
           {BUSINESS.hours ? (
             <p className="mt-3 text-[15px]">{BUSINESS.hours}</p>
           ) : (
@@ -193,11 +197,11 @@ export default function Contact() {
         </div>
 
         <form onSubmit={onSubmit} noValidate className="min-w-0 rounded-xl border border-line bg-white p-5 sm:p-8" aria-labelledby="message-title">
-          <h2 id="message-title" className="text-[28px] font-extrabold tracking-[-0.02em]">Send a message</h2>
+          <h2 id="message-title" className="text-[28px] font-bold tracking-[-0.02em]">Send a message</h2>
           {sent ? (
             <div role="status" className="mt-6 rounded-xl bg-success-tint p-8 text-center">
               <span className="mx-auto grid size-12 place-items-center rounded-full bg-white text-success"><Check size={22} strokeWidth={2.5} aria-hidden="true" /></span>
-              <p className="mt-3 text-lg font-extrabold text-success">Message sent</p>
+              <p className="mt-3 text-lg font-bold text-success">Message sent</p>
               <p className="mt-1 text-sm text-body">Thank you. We will get back to you soon.</p>
               {sent.missed > 0 && <p className="mt-2 text-sm font-semibold text-danger">{sent.missed} {sent.missed === 1 ? 'file did' : 'files did'} not upload. Please send {sent.missed === 1 ? 'it' : 'them'} on WhatsApp.</p>}
               <Button variant="secondary" className="mt-4" onClick={again}>Send another</Button>

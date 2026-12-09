@@ -1,7 +1,7 @@
 // Site-wide settings. Phone, WhatsApp, email and hours are filled in by the owner in
-// Admin → Settings (see lib/settings.js). Until then the [placeholders] show.
+// Admin → Settings (see lib/settings.js). While one is empty, the website simply leaves it out.
 export const SITE = {
-  name: 'FixPoint',
+  name: 'FixZeno',
   city: 'Manchester',
   country: 'UK',
   currency: '£',
@@ -10,11 +10,13 @@ export const SITE = {
   location: { lat: 53.50635, lon: -2.16925 }, // where that postcode is, for the maps
   directions: 'https://www.google.com/maps/search/?api=1&query=181+Oldham+Road%2C+Failsworth%2C+Manchester+M35+0BX',
   price: 'Price on request', // shown wherever a price is not set yet
-  whatsapp: 'https://wa.me/[number]',
-  phone: '[Phone number]',
-  email: '[Email address]',
-  phoneLink: 'tel:',
-  emailLink: 'mailto:',
-  hours: '[Opening hours]',
+  whatsapp: '', // a wa.me link once the owner adds a number
+  phone: '',
+  email: '',
+  phoneLink: '',
+  emailLink: '',
+  hours: '',
+  instagram: '', // set in Admin → Settings; the footer icon only shows when there is a link
+  facebook: '',
 }
 

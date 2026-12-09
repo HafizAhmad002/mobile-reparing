@@ -1,17 +1,33 @@
 import { useEffect } from 'react'
+import { isAdminSite } from '../lib/adminSite'
 
-// Sets the page <title> and meta description for SEO.
-export default function useDocumentTitle(title, description) {
+// Create or update one tag in <head>
+function tag(selector, make) {
+  let el = document.head.querySelector(selector)
+  if (!el) {
+    el = document.createElement(make[0])
+    Object.entries(make[1]).forEach(([k, v]) => el.setAttribute(k, v))
+    document.head.appendChild(el)
+  }
+  return el
+}
+
+// Sets what search engines and link previews read: title, description and the page's own address.
+// hidden: pages that must not appear in search results (a customer's order, the 404 page).
+export default function useDocumentTitle(title, description, { hidden = false } = {}) {
   useEffect(() => {
     document.title = title
+    const address = window.location.origin + window.location.pathname
+    tag('link[rel="canonical"]', ['link', { rel: 'canonical' }]).setAttribute('href', address)
+    tag('meta[property="og:title"]', ['meta', { property: 'og:title' }]).setAttribute('content', title)
+    tag('meta[property="og:url"]', ['meta', { property: 'og:url' }]).setAttribute('content', address)
     if (description) {
-      let meta = document.querySelector('meta[name="description"]')
-      if (!meta) {
-        meta = document.createElement('meta')
-        meta.name = 'description'
-        document.head.appendChild(meta)
-      }
-      meta.content = description
+      tag('meta[name="description"]', ['meta', { name: 'description' }]).setAttribute('content', description)
+      tag('meta[property="og:description"]', ['meta', { property: 'og:description' }]).setAttribute('content', description)
     }
-  }, [title, description])
+    if (!hidden && !isAdminSite) return // nothing at the admin's address belongs in search results
+    const robots = tag('meta[name="robots"]', ['meta', { name: 'robots' }])
+    robots.setAttribute('content', 'noindex')
+    return () => robots.remove()
+  }, [title, description, hidden])
 }

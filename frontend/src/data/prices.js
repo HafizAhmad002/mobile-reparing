@@ -50,6 +50,13 @@ export const extraRows = [
 // Every phone price row (the spreadsheet's and ours)
 export const phoneRows = () => [iphoneRows, samsungRows, pixelRows, oneplusRows, oppoRows, motorolaRows, xiaomiRows, honorRows, androidRows].flat()
 
+// What the owner added in Admin -> Settings -> Prices (copied in by lib/settings.js):
+//   models:   the price of one repair on one model, e.g. 'phone|apple|iphone 13|screen': { fixed: 49 }
+//             (an empty price means "we quote it")
+//   services: services the owner made up, with their own price, discount, extra charge and models
+//   names:    every service name ever saved, so an old order still shows the name of a deleted service
+export const custom = { models: {}, services: [], names: {} }
+
 export const money = (n) => `£${Number.isInteger(n) ? n : Number(n).toFixed(2)}`
 
 // A row with no price at all is quoted for the customer

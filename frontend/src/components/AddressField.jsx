@@ -1,14 +1,25 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, LocateFixed, MapPin } from 'lucide-react'
 import Popover from './ui/Popover'
-import { currentPosition, reverseGeocode, searchAddress } from '../lib/geo'
+import Star from './ui/Star'
+import { currentPosition, lookupAddress, reverseGeocode, suggestAddresses } from '../lib/geo'
+
+// Wait, but stop at once when the search is cancelled (more typing)
+const pause = (ms, signal) => new Promise((resolve, reject) => {
+  const done = () => reject(new DOMException('cancelled', 'AbortError'))
+  if (signal.aborted) return done()
+  const timer = setTimeout(() => { signal.removeEventListener('abort', done); resolve() }, ms)
+  signal.addEventListener('abort', () => { clearTimeout(timer); done() }, { once: true })
+})
 
 /*
   Address box with suggestions while you type, plus "Use my current location".
   value / onChange(text): the address text (the customer can still type it freely).
-  onPick(place): a suggestion or the current location was chosen -> { address, postcode, lat, lon }
+  onPick(place): a suggestion or the current location was chosen -> { address, postcode, lat, lon, source }
+    (a postcode suggestion keeps the house and street that were typed)
+  onTyped(text): the box was left after typing an address without choosing a suggestion
 */
-export default function AddressField({ label, value, onChange, onPick, invalid = false }) {
+export default function AddressField({ label, value, onChange, onPick, onTyped, invalid = false, required = false, placeholder = 'Start typing your street or postcode' }) {
   const uid = useId()
   const wrap = useRef(null)
   const input = useRef(null)
@@ -23,18 +34,26 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
   // Search 300ms after the last key; cancel the previous search
   useEffect(() => {
     const q = value.trim()
+    setLoading(false)
     if (typed.current !== value || q.length < 3) { setResults([]); setOpen(false); return }
     const ctrl = new AbortController()
     const t = setTimeout(async () => {
       setLoading(true)
       try {
-        const r = await searchAddress(q, ctrl.signal)
-        setResults(r)
+        let { places, down } = await suggestAddresses(q, ctrl.signal)
+        if (!places.length && down && q.length >= 5) {
+          // Live street suggestions are not answering: once typing has paused, search OpenStreetMap once instead
+          await pause(900, ctrl.signal)
+          places = await lookupAddress(q, ctrl.signal).catch((e) => { if (e.name === 'AbortError') throw e; return null })
+          if (!places) setNote('We could not look up addresses just now. Type your full postcode and choose it from the list.')
+        }
+        setResults(places || [])
+        if (places) setNote('')
         setActive(-1)
-        setOpen(true)
-        setNote('')
+        // Only while the customer is still in the box
+        setOpen(places != null && document.activeElement === input.current)
       } catch (e) {
-        if (e.name !== 'AbortError') { setResults([]); setOpen(false); setNote('Address suggestions are not available right now. You can still type your address.') }
+        if (e.name !== 'AbortError') throw e
       } finally {
         if (!ctrl.signal.aborted) setLoading(false)
       }
@@ -47,6 +66,14 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
     setOpen(false)
     setNote('')
     onPick(place)
+  }
+
+  const choose = (row) => {
+    if (row.kind !== 'postcode') return pick({ ...row, source: 'address' })
+    // Keep the house and street that were typed; the half-typed postcode goes in the postcode box
+    const street = value.trim().replace(/\b[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{0,2}$/i, '').replace(/[\s,]+$/, '')
+    pick({ ...row, source: 'postcode', address: street || row.postcode })
+    if (!street) setNote('Now add your house number and street.')
   }
 
   const useLocation = async () => {
@@ -68,19 +95,19 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
     if (!open || !results.length) return
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)) }
-    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick({ ...results[active], source: 'address' }) }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(results[active]) }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false) }
   }
 
   return (
     <div>
       <div className="mb-1.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <label htmlFor={`${uid}-in`} className="block text-[13px] font-bold text-body">{label}</label>
+        <label htmlFor={`${uid}-in`} className="block text-[13px] font-semibold text-body">{label}{required && <Star />}</label>
         <button
           type="button"
           onClick={useLocation}
           disabled={locating}
-          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-accent hover:underline disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline disabled:opacity-60"
         >
           {locating ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={15} strokeWidth={2.2} aria-hidden="true" />}
           {locating ? 'Finding you…' : 'Use my current location'}
@@ -92,9 +119,11 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
           ref={input}
           id={`${uid}-in`}
           value={value}
-          onChange={(e) => { typed.current = e.target.value; onChange(e.target.value) }}
+          required={required}
+          onChange={(e) => { typed.current = e.target.value; setNote(''); onChange(e.target.value) }}
           onKeyDown={onKey}
-          onFocus={() => results.length && typed.current === value && setOpen(true)}
+          onBlur={() => typed.current === value && value.trim().length >= 5 && onTyped?.(value.trim())}
+          onFocus={() => !loading && typed.current === value && value.trim().length >= 3 && setOpen(true)}
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -102,7 +131,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
           aria-controls={`${uid}-list`}
           aria-activedescendant={active >= 0 ? `${uid}-o${active}` : undefined}
           aria-invalid={invalid || undefined}
-          placeholder="Start typing your street or postcode"
+          placeholder={placeholder}
           className={`min-h-12 w-full rounded-lg border bg-white pl-11 pr-11 text-[15px] text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent ${invalid ? 'border-danger' : 'border-field'}`}
         />
         {loading && <Loader2 size={18} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-muted" aria-hidden="true" />}
@@ -111,7 +140,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
 
       <Popover anchorRef={wrap} open={open} onClose={() => setOpen(false)} maxHeight={340}>
         <ul id={`${uid}-list`} role="listbox" aria-label="Address suggestions" className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-          {results.length === 0 && <li className="px-3 py-5 text-center text-sm text-muted">No matching address. Keep typing, or add your postcode.</li>}
+          {results.length === 0 && <li role="presentation" className="px-3 py-5 text-center text-sm text-muted">No matching address. Keep typing, or add your postcode.</li>}
           {results.map((r, i) => (
             <li
               key={r.id + i}
@@ -120,7 +149,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
               aria-selected={i === active}
               onPointerMove={() => active !== i && setActive(i)}
               onPointerDown={(e) => e.preventDefault()} // keep focus in the input
-              onClick={() => pick({ ...r, source: 'address' })}
+              onClick={() => choose(r)}
               className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 ${i === active ? 'bg-tint' : ''}`}
             >
               <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-band text-muted"><MapPin size={15} strokeWidth={2} aria-hidden="true" /></span>
@@ -131,7 +160,7 @@ export default function AddressField({ label, value, onChange, onPick, invalid =
             </li>
           ))}
         </ul>
-        <p className="shrink-0 border-t border-line px-3 pb-1 pt-2 text-[11px] text-muted">Suggestions © OpenStreetMap contributors</p>
+        <p className="shrink-0 border-t border-line px-3 pb-1 pt-2 text-xs text-muted">Suggestions © OpenStreetMap contributors</p>
       </Popover>
     </div>
   )

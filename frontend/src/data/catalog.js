@@ -38,6 +38,10 @@ export const phoneBrands = [
   make('asus', 'Asus', 'phone', '', ["ROG Phone 9 Pro", "ROG Phone 9", "ROG Phone 8 Pro", "ROG Phone 8", "ROG Phone 7", "ROG Phone 6", "Zenfone 12 Ultra", "Zenfone 11 Ultra", "Zenfone 10", "Zenfone 9", "Zenfone 8"]),
   make('nothing', 'Nothing', 'phone', '', ["Phone (4a) Pro", "Phone (4a)", "Phone (3)", "Phone (3a) Pro", "Phone (3a)", "Phone (2a)", "Phone (2)", "Phone (1)", "CMF Phone 2 Pro", "CMF Phone 1"]),
   make('itel', 'Itel', 'phone', '', ["S25 Ultra", "S25", "S24", "S23", "P55", "P40", "A70", "A60s", "A50", "A05s"]),
+  make('lenovo-phone', 'Lenovo', 'phone', '', ["Legion Y90", "Legion Y70", "Legion Phone Duel 2", "K14 Plus", "K13", "K12", "Z6 Pro", "Z5s", "A7"]),
+  make('tcl-phone', 'TCL', 'phone', '', ["TCL 60 SE", "TCL 50 SE", "TCL 40 SE", "TCL 40 NXTPAPER", "TCL 30", "TCL 30 SE", "TCL 20 Pro 5G", "TCL 20 SE", "TCL 10 Pro", "TCL 505", "TCL 501"]),
+  make('zte-phone', 'ZTE', 'phone', '', ["Nubia Z70 Ultra", "Nubia Z60 Ultra", "Nubia Red Magic 10 Pro", "Nubia Red Magic 9 Pro", "Nubia Red Magic 8 Pro", "Axon 40 Ultra", "Axon 30 Ultra", "Axon 20 5G", "Blade V50", "Blade V40", "Blade A73", "Blade A53", "Blade A33"]),
+  make('other-phone', 'Other phone brands', 'phone', '', ["Fairphone 5", "Fairphone 4", "Fairphone 3", "HMD Skyline", "HMD Fusion", "HMD Pulse Pro", "HMD Pulse", "HMD Vibe", "Doro 8200", "Doro 8100", "CAT S75", "CAT S62 Pro", "CAT S53", "Blackview BV9300", "Blackview BV8900", "Ulefone Armor 25T", "Ulefone Armor 24", "Oukitel WP30 Pro", "Cubot KingKong", "Umidigi G9", "Meizu 21", "BlackBerry KEY2", "Other phone"]),
 ]
 
 export const tabletBrands = [

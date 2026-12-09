@@ -33,15 +33,15 @@ export default function DayView({ orders, date, onDate, onOpen }) {
 
   return (
     <div className="space-y-5">
-      <ol className="grid grid-cols-7 gap-1.5 sm:gap-2" aria-label="This week">
+      <ol className="grid grid-cols-7 gap-1 sm:gap-2" aria-label="This week">
         {week.map((d) => (
-          <li key={d.iso}>
+          <li key={d.iso} className="min-w-0">
             <button type="button" onClick={() => onDate(d.iso)} aria-current={d.iso === date ? 'date' : undefined}
-              className={`flex w-full flex-col items-center rounded-[10px] border px-1 py-2.5 transition-colors ${d.iso === date ? 'border-accent bg-accent text-white' : 'border-line bg-white hover:border-accent'} ${d.open ? '' : 'opacity-60'}`}>
-              <span className={`text-[11px] font-bold uppercase ${d.iso === date ? 'text-white/80' : 'text-muted'}`}>{d.day}</span>
-              <span className="text-lg font-extrabold leading-tight">{d.num}</span>
-              <span className={`mt-1 rounded-lg px-1.5 text-[10px] font-bold ${d.iso === date ? 'bg-white/20' : d.count ? 'bg-tint text-accent' : 'text-muted'}`}>
-                {!d.open ? 'Closed' : d.count ? `${d.count} job${d.count > 1 ? 's' : ''}` : 'Free'}
+              className={`flex w-full min-w-0 flex-col items-center overflow-hidden rounded-lg border py-2.5 sm:px-1 transition-colors ${d.iso === date ? 'border-accent bg-accent text-white' : 'border-line bg-white hover:border-accent'} ${d.open ? '' : 'opacity-60'}`}>
+              <span className={`text-xs font-semibold uppercase ${d.iso === date ? 'text-white/80' : 'text-muted'}`}>{d.day}</span>
+              <span className="text-lg font-bold leading-tight">{d.num}</span>
+              <span className={`mt-1 rounded-md text-xs font-semibold sm:px-1.5 ${d.iso === date ? 'bg-white/20' : d.count ? 'bg-tint text-accent' : 'text-muted'}`}>
+                {!d.open ? 'Off' : d.count ? `${d.count} job${d.count > 1 ? 's' : ''}` : 'Free'}
               </span>
               {d.iso === today && <span className="sr-only">(today)</span>}
             </button>
@@ -54,7 +54,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
         <Card title={formatDate(date, { year: true })} className="order-2 lg:order-1">
           {!open && <p className="mb-4 rounded-2xl bg-page px-4 py-3 text-sm text-body">{off ? <><b>Time off: {off.reason || 'blocked'}.</b> Customers can’t book this day.</> : <><b>Closed.</b> This is not a working day, so customers can’t book it. Change working days in Settings.</>}</p>}
           {plan.clash && (
-            <p className="mb-4 flex items-start gap-2 rounded-2xl bg-[#FDECEA] px-4 py-3 text-sm text-danger" role="alert">
+            <p className="mb-4 flex items-start gap-2 rounded-2xl bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" /> Two visits are too close: there isn’t enough time to drive between them. Call one customer to move the time.
             </p>
           )}
@@ -72,9 +72,9 @@ export default function DayView({ orders, date, onDate, onOpen }) {
                   <li key={o.id} className="relative flex gap-4 pb-4">
                     {line}
                     <span className={`relative z-[1] grid size-10 shrink-0 place-items-center rounded-full text-white ${tone.dot}`}><MapPin size={17} strokeWidth={2} aria-hidden="true" /></span>
-                    <button type="button" onClick={() => onOpen(o.id)} className={`min-w-0 flex-1 rounded-[10px] border border-l-4 border-line ${tone.bar} bg-white p-4 text-left transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(14,15,19,0.45)]`}>
+                    <button type="button" onClick={() => onOpen(o.id)} className={`min-w-0 flex-1 rounded-[10px] border border-l-4 border-line ${tone.bar} bg-white p-4 text-left transition-shadow`}>
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <p className="text-[15px] font-extrabold">{timeLabel(s.from)} – {timeLabel(s.to)}</p>
+                        <p className="text-[15px] font-bold">{timeLabel(s.from)} – {timeLabel(s.to)}</p>
                         <StatusBadge status={o.status} />
                       </div>
                       <p className="mt-1 font-semibold">{o.customer?.name}{o.demo && <DemoTag />}</p>
@@ -93,8 +93,8 @@ export default function DayView({ orders, date, onDate, onOpen }) {
               return (
                 <li key={`${s.kind}-${i}`} className="relative flex items-center gap-4 pb-4">
                   {line}
-                  <span className={`relative z-[1] grid size-10 shrink-0 place-items-center rounded-full ${s.late ? 'bg-[#FDECEA] text-danger' : s.kind === 'free' ? 'bg-success-tint text-success' : 'bg-band text-muted'}`}><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
-                  <p className={`text-sm ${s.late ? 'font-bold text-danger' : s.kind === 'free' ? 'font-semibold text-success' : 'text-muted'}`}>{text}{s.late ? ' (not enough time!)' : ''}</p>
+                  <span className={`relative z-[1] grid size-10 shrink-0 place-items-center rounded-full ${s.late ? 'bg-danger-tint text-danger' : s.kind === 'free' ? 'bg-success-tint text-success' : 'bg-band text-muted'}`}><Icon size={17} strokeWidth={2} aria-hidden="true" /></span>
+                  <p className={`text-sm ${s.late ? 'font-semibold text-danger' : s.kind === 'free' ? 'font-semibold text-success' : 'text-muted'}`}>{text}{s.late ? ' (not enough time!)' : ''}</p>
                 </li>
               )
             })}
@@ -106,7 +106,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
 
           {untimed.length > 0 && (
             <div className="mt-6 border-t border-line pt-5">
-              <h3 className="text-sm font-extrabold">Booked without an exact time ({untimed.length})</h3>
+              <h3 className="text-sm font-bold">Booked without an exact time ({untimed.length})</h3>
               <p className="text-xs text-muted">Older bookings that only chose morning / afternoon / evening.</p>
               <ul className="mt-3 space-y-2">
                 {untimed.map((o) => (
@@ -134,13 +134,13 @@ export default function DayView({ orders, date, onDate, onOpen }) {
               ].map(([label, value, Icon]) => (
                 <div key={label} className="rounded-2xl bg-page p-3.5">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-muted"><Icon size={13} aria-hidden="true" />{label}</dt>
-                  <dd className="mt-1 text-lg font-extrabold">{value}</dd>
+                  <dd className="mt-1 text-lg font-bold">{value}</dd>
                 </div>
               ))}
             </dl>
             {plan.jobs.length > 0 && <p className="mt-4 text-sm text-muted">Last repair ends at <b className="text-ink">{timeLabel(plan.finish)}</b>.</p>}
             {route && (
-              <a href={route} target="_blank" rel="noreferrer" className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-accent text-sm font-bold text-white hover:bg-accent-dark">
+              <a href={route} target="_blank" rel="noreferrer" className="mt-4 flex h-11 items-center justify-center gap-2 rounded-lg bg-accent text-sm font-semibold text-white hover:bg-accent-dark">
                 <Route size={16} strokeWidth={2} aria-hidden="true" /> Open the day’s route in Maps
               </a>
             )}

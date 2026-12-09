@@ -18,7 +18,7 @@ from fastapi import (
 
 from app import bookings, mail, rules, schemas, workflow
 from app.config import get_settings
-from app.security import client_ip, limit, token_hash
+from app.security import OptionalUser, client_ip, limit, token_hash
 from app.shared import load_settings
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -42,18 +42,29 @@ CustomerOrder = Annotated[dict, Depends(customer_order)]
 
 
 @router.post("/repairs", status_code=201, dependencies=[order_limit])
-async def book_repair(data: schemas.RepairBooking, tasks: BackgroundTasks):
-    """`uploadToken` lets a guest add photos for 1 hour (header X-Upload-Token)."""
-    order, upload_token = await bookings.create_repair(data)
+async def book_repair(data: schemas.RepairBooking, tasks: BackgroundTasks, user: OptionalUser):
+    """`uploadToken` lets a guest add photos for 1 hour (header X-Upload-Token).
+    Logged-in customers get the order added to their account."""
+    order, upload_token = await bookings.create_repair(
+        data, user_id=str(user["_id"]) if user else None
+    )
     tasks.add_task(mail.new_order, order)
-    return {"order": bookings.public_view(order), "uploadToken": upload_token}
+    tasks.add_task(mail.received, order)
+    return {
+        "order": bookings.public_view(order),
+        "uploadToken": upload_token,
+        "emailing": mail.will_email(order),
+    }
 
 
 @router.post("/accessories", status_code=201, dependencies=[order_limit])
-async def order_accessories(data: schemas.AccessoryOrder, tasks: BackgroundTasks):
-    order = await bookings.create_accessory_order(data)
+async def order_accessories(
+    data: schemas.AccessoryOrder, tasks: BackgroundTasks, user: OptionalUser
+):
+    order = await bookings.create_accessory_order(data, user_id=str(user["_id"]) if user else None)
     tasks.add_task(mail.new_order, order)
-    return {"order": bookings.public_view(order)}
+    tasks.add_task(mail.received, order)
+    return {"order": bookings.public_view(order), "emailing": mail.will_email(order)}
 
 
 async def _tracking(order: dict) -> dict:
@@ -99,13 +110,13 @@ async def calendar(order: CustomerOrder):
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//FixPoint//Booking//EN",
+        "PRODID:-//FixZeno//Booking//EN",
         "BEGIN:VEVENT",
-        f"UID:{ref}@fixpoint",
+        f"UID:{ref}@fixzeno",
         f"DTSTAMP:{rules.utcnow():%Y%m%dT%H%M%S}Z",
         f"DTSTART;TZID=Europe/London:{at(slot['start'])}",
         f"DTEND;TZID=Europe/London:{at(slot['end'])}",
-        f"SUMMARY:FixPoint phone repair ({ref})",
+        f"SUMMARY:FixZeno phone repair ({ref})",
         f"LOCATION:{_ics_text(address)}",
         f"DESCRIPTION:{_ics_text(f'Track your repair: {link}')}",
         "END:VEVENT",
@@ -114,7 +125,7 @@ async def calendar(order: CustomerOrder):
     return Response(
         "\r\n".join(lines),
         media_type="text/calendar",
-        headers={"Content-Disposition": f'attachment; filename="fixpoint-{ref}.ics"'},
+        headers={"Content-Disposition": f'attachment; filename="fixzeno-{ref}.ics"'},
     )
 
 
@@ -156,12 +167,20 @@ async def warranty_claim(
     """Returns the new free follow-up order."""
     claim = await workflow.claim_warranty(order["_id"], data.text)
     tasks.add_task(mail.new_order, claim)
+    tasks.add_task(mail.received, claim)
     return bookings.public_view(claim)
 
 
+@router.post("/{ref}/review", status_code=201, dependencies=[limit("review", 10, 3600)])
+async def review(data: schemas.CustomerReview, order: CustomerOrder):
+    return bookings.public_view(await workflow.add_review(order, data))
+
+
 @router.post("/{ref}/messages", status_code=201, dependencies=[limit("chat", 30, 600)])
-async def send_message(data: schemas.ChatMessage, order: CustomerOrder):
-    return bookings.public_view(await workflow.add_message(order, "customer", data))
+async def send_message(data: schemas.ChatMessage, order: CustomerOrder, tasks: BackgroundTasks):
+    saved = await workflow.add_message(order, "customer", data)
+    tasks.add_task(mail.new_message, saved, data.text)
+    return bookings.public_view(saved)
 
 
 @router.post("/{ref}/messages/read")

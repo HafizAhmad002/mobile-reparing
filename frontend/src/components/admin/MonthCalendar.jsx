@@ -32,7 +32,7 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
       <div className="relative overflow-x-auto">
         <div className="min-w-[760px]">
           <div className="grid grid-cols-7 border-b border-line">
-            {WEEKDAYS.map((d) => <p key={d} className="px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{d}</p>)}
+            {WEEKDAYS.map((d) => <p key={d} className="px-3 py-2.5 text-sm font-semibold text-muted">{d}</p>)}
           </div>
           {weeks.map((wk) => {
             const bars = timeOffBars(wk)
@@ -46,7 +46,7 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
                     <div key={d.iso} className={`min-h-[124px] border-l border-line p-1.5 first:border-l-0 ${d.inMonth ? '' : 'bg-[#FBFAF6]'}`}
                       style={closed && d.inMonth ? { backgroundImage: 'repeating-linear-gradient(135deg, #FBFAF6 0 8px, #F5F2EA 8px 16px)' } : undefined}>
                       <button type="button" onClick={() => onDay(d.iso)} aria-label={`Open ${d.iso}`}
-                        className={`grid size-7 place-items-center rounded-full text-[13px] font-bold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-band' : 'text-[#B5BAC6] hover:bg-band'}`}>
+                        className={`grid size-7 place-items-center rounded-full text-[13px] font-semibold transition-colors ${d.iso === today ? 'bg-accent text-white' : d.inMonth ? 'text-ink hover:bg-band' : 'text-[#B5BAC6] hover:bg-band'}`}>
                         {d.num}
                       </button>
                       <div className={`space-y-1 ${bars.length ? 'mt-7' : 'mt-1'}`}>
@@ -54,20 +54,20 @@ export default function MonthCalendar({ orders, date, visible = () => true, unti
                           const tone = STATUS_TONE[o.status] || STATUS_TONE.new
                           return (
                             <button key={o.id} type="button" onClick={() => onOpen(o.id)} title={`${o.customer?.name} · ${o.slot?.time || ''}`}
-                              className={`flex w-full items-center gap-1 truncate rounded-md px-1.5 py-1 text-left text-[11px] font-semibold transition hover:-translate-y-px ${tone.soft}`}>
+                              className={`flex w-full items-center gap-1 truncate rounded-md px-1.5 py-1 text-left text-xs font-semibold transition hover:-translate-y-px ${tone.soft}`}>
                               <span className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
                               <span className="truncate">{o.slot?.start ? timeLabel(toMin(o.slot.start)) : o.type === 'accessory' ? 'Shop' : 'No time'} {o.customer?.name?.split(' ')[0]}</span>
                             </button>
                           )
                         })}
-                        {chips.length > 3 && <button type="button" onClick={() => onDay(d.iso)} className="px-1.5 text-[11px] font-bold text-muted hover:text-accent">+{chips.length - 3} more</button>}
+                        {chips.length > 3 && <button type="button" onClick={() => onDay(d.iso)} className="px-1.5 text-xs font-semibold text-muted hover:text-accent">+{chips.length - 3} more</button>}
                       </div>
                     </div>
                   )
                 })}
                 {/* Time-off bars across the days they cover */}
                 {bars.map((t, i) => (
-                  <div key={t.id} className="pointer-events-none absolute flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-0.5 text-[11px] font-bold text-[#9A4A00]"
+                  <div key={t.id} className="pointer-events-none absolute flex items-center gap-1.5 truncate rounded-lg bg-[#FFE9D6] px-3 py-0.5 text-xs font-semibold text-[#9A4A00]"
                     style={{ left: `calc(${(t.from / 7) * 100}% + 40px)`, width: `calc(${((t.to - t.from + 1) / 7) * 100}% - 46px)`, top: 8 + i * 22 }}>
                     <Palmtree size={11} aria-hidden="true" className="shrink-0" />{timeOffText(t)}
                   </div>

@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   ArrowRight, BadgeCheck, BatteryCharging, Cable, Headphones, Heart, LayoutGrid, Package,
   Plug, Search, SearchX, ShieldCheck, ShoppingCart, Smartphone, Truck, Wallet, X,
@@ -10,9 +11,8 @@ import Select from '../components/ui/Select'
 import TileBar from '../components/ui/TileBar'
 import { H2 } from '../components/sections/home/HomeHeading'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { accessories } from '../data/accessories'
 import { SITE } from '../data/site'
-import { useCatalog } from '../lib/stock'
+import { useAccessories } from '../lib/stock'
 import { money, openCart, useCart, useCartOpen, useSaved } from '../lib/cart'
 
 const GROUPS = [
@@ -39,7 +39,6 @@ const compare = {
   name: (a, b) => a.name.localeCompare(b.name),
 }
 
-const PROMO = ['case-clear', 'cable-usbc', 'charger-wall', 'earphones']
 
 const FEATURES = [
   { Icon: BadgeCheck, title: 'Good quality', text: 'Checked before we sell' },
@@ -50,14 +49,17 @@ const FEATURES = [
 function Hero({ onShop, count }) {
   return (
     <PhotoHero
-      title="Phone"
-      highlight="Accessories"
+      title="Phone accessories"
       text="Cases, screen glass, chargers, cables and more for your phone and tablet."
       image="/images/accessories/hero-desk.jpg"
+      alt="A phone, charger, cable and earbuds laid out on a table"
+      width="936"
+      height="470"
+      position="object-[65%_50%]"
       actions={(
         <>
-          <Button size="lg" variant="white" onClick={onShop}>Shop Accessories <ArrowRight size={17} aria-hidden="true" /></Button>
-          <Button size="lg" variant="outline" onClick={openCart}>View Cart{count ? ` (${count})` : ''}</Button>
+          <Button size="lg" onClick={onShop}>Shop accessories <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button size="lg" variant="secondary" onClick={openCart}>View cart{count ? ` (${count})` : ''}</Button>
         </>
       )}
       features={FEATURES}
@@ -81,36 +83,46 @@ function CartBar({ count, total }) {
   return (
     <div className="fixed bottom-4 left-4 right-24 z-40 sm:left-1/2 sm:right-auto sm:w-[420px] sm:-translate-x-1/2">
       <button type="button" onClick={openCart} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-accent px-5 text-left text-white shadow-[0_18px_40px_-18px_rgba(14,15,19,0.7)]">
-        <span className="flex items-center gap-2 text-sm font-bold"><ShoppingCart size={18} aria-hidden="true" /> {count} {count === 1 ? 'item' : 'items'}{total != null ? ` · ${money(total)}` : ''}</span>
-        <span className="flex items-center gap-1.5 text-sm font-extrabold">View cart <ArrowRight size={15} aria-hidden="true" /></span>
+        <span className="flex items-center gap-2 text-sm font-semibold"><ShoppingCart size={18} aria-hidden="true" /> {count} {count === 1 ? 'item' : 'items'}{total != null ? ` · ${money(total)}` : ''}</span>
+        <span className="flex items-center gap-1.5 text-sm font-bold">View cart <ArrowRight size={15} aria-hidden="true" /></span>
       </button>
     </div>
   )
 }
 
 export default function Shop() {
-  useDocumentTitle('Phone Accessories — FixPoint Manchester', 'Good-quality phone accessories in Manchester: cases, screen glass, cables, chargers and more.')
-  const catalog = useCatalog() // prices and stock from the server; sold-out items are hidden
+  useDocumentTitle('Phone Accessories — FixZeno Manchester', 'Good-quality phone accessories in Manchester: cases, screen glass, cables, chargers and more.')
+  const accessories = useAccessories() // prices, stock and the owner's own items; sold-out ones are hidden
   const cart = useCart()
   const saved = useSaved()
   const [group, setGroup] = useState('all')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('recommended')
-  const [onlySaved, setOnlySaved] = useState(false)
+  // "Only my favourites" is part of the address, so the heart button in the header can open it
+  const [params, setParams] = useSearchParams()
+  const onlySaved = params.get('favourites') === '1'
+  const setOnlySaved = (on) => setParams(on ? { favourites: '1' } : {}, { replace: true })
+  const favourites = accessories.filter((a) => saved.includes(a.id)).length
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const list = accessories
-    .filter((a) => !catalog || catalog[a.id])
     .filter((a) => group === 'all' || a.group === group)
     .filter((a) => !onlySaved || saved.includes(a.id))
     .filter((a) => words.every((w) => `${a.name} ${a.text}`.toLowerCase().includes(w)))
-    .map((a) => ({ ...a, price: catalog?.[a.id]?.price ?? null }))
     .sort(compare[sort] || ((a, b) => a.rank - b.rank))
 
   const showSaved = onlySaved && saved.length > 0
-  useEffect(() => { if (!saved.length) setOnlySaved(false) }, [saved.length])
   const toList = () => document.getElementById('shop-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const reset = () => { setQuery(''); setGroup('all'); setOnlySaved(false) }
+  // The last favourite was removed: show everything again
+  useEffect(() => { if (onlySaved && !saved.length) setOnlySaved(false) }, [onlySaved, saved.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Coming from the heart button: show the whole list of favourites, not a filtered part of it
+  useEffect(() => {
+    if (!onlySaved) return
+    setGroup('all')
+    setQuery('')
+    toList()
+  }, [onlySaved])
 
   return (
     <>
@@ -120,8 +132,7 @@ export default function Shop() {
         <TileBar tiles={GROUPS} active={group} onSelect={setGroup} label="Accessory types" columns="xl:grid-cols-8 xl:gap-3" />
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <h2 className={H2}>Shop Accessories</h2>
-          <Button onClick={openCart}><ShoppingCart size={17} aria-hidden="true" /> View Cart{cart.count ? ` (${cart.count})` : ''}</Button>
+          <h2 className={H2}>All accessories</h2>
         </div>
         <p className="mt-2 text-[15px] leading-relaxed text-muted sm:text-base">Add what you need to your cart. We confirm the price and bring it to you — no payment online.</p>
 
@@ -133,10 +144,10 @@ export default function Shop() {
               className="h-14 w-full rounded-lg border border-field bg-white pl-14 pr-12 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
             {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-tint hover:text-ink"><X size={16} /></button>}
           </div>
-          {saved.length > 0 && (
-            <button type="button" aria-pressed={showSaved} onClick={() => setOnlySaved((v) => !v)}
-              className={`inline-flex h-14 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-bold ${showSaved ? 'border-accent bg-accent text-white' : 'border-field bg-white hover:border-accent'}`}>
-              <Heart size={17} aria-hidden="true" /> Saved ({saved.length})
+          {favourites > 0 && (
+            <button type="button" aria-pressed={showSaved} onClick={() => setOnlySaved(!onlySaved)}
+              className={`inline-flex h-14 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-semibold ${showSaved ? 'border-accent bg-accent text-white' : 'border-field bg-white hover:border-accent'}`}>
+              <Heart size={17} aria-hidden="true" /> Favourites ({favourites})
             </button>
           )}
           <Select ariaLabel="Sort accessories" value={sort} onChange={setSort} options={SORTS} className="sm:w-[230px] [&_button]:!min-h-14" />
@@ -149,25 +160,14 @@ export default function Shop() {
         ) : (
           <div className="mt-5 rounded-xl border-2 border-dashed border-field bg-white px-6 py-12 text-center">
             <span className="mx-auto grid size-14 place-items-center rounded-full bg-tint text-accent"><SearchX size={26} aria-hidden="true" /></span>
-            <h3 className="mt-4 text-xl font-extrabold">Nothing matches</h3>
+            <h3 className="mt-4 text-xl font-bold">Nothing matches</h3>
             <p className="mx-auto mt-2 max-w-[420px] text-[15px] text-muted">Try another word or see everything. We can often get what you need.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Button onClick={reset}>Show all accessories</Button>
-              <Button href={SITE.whatsapp} variant="secondary">Message us</Button>
+              <Button {...(SITE.whatsapp ? { href: SITE.whatsapp } : { to: '/contact' })} variant="secondary">Message us</Button>
             </div>
           </div>
         )}
-
-        <section className="mt-16 grid items-center gap-8 rounded-xl bg-tint/70 p-6 sm:p-8 lg:mt-[90px] lg:grid-cols-[minmax(0,1fr)_auto_auto]" aria-labelledby="promo-title">
-          <div>
-            <h2 id="promo-title" className="max-w-[420px] text-[clamp(26px,2.8vw,36px)] font-extrabold leading-[1.15] tracking-[-0.03em]">Get the Best Accessories for Your Phone</h2>
-            <p className="mt-2 text-sm text-body">Good quality • Fair prices • Brought to your door</p>
-          </div>
-          <div className="grid grid-cols-4 gap-2.5" aria-hidden="true">
-            {PROMO.map((id) => <img key={id} src={`/images/accessories/${id}.webp`} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover sm:w-[104px]" />)}
-          </div>
-          <Button size="lg" onClick={toList} className="justify-self-start">Shop Now <ArrowRight size={17} aria-hidden="true" /></Button>
-        </section>
       </div>
 
       <CartBar count={cart.count} total={cart.priced ? cart.total : null} />

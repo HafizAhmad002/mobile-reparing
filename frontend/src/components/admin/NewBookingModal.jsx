@@ -112,14 +112,14 @@ export default function NewBookingModal({ open, onClose, preset }) {
           {err('date')}
         </div>
         <div>
-          <p className="text-[13px] font-bold text-body">Arrival time</p>
+          <p className="text-[13px] font-semibold text-body">Arrival time</p>
           {!point ? <p className="mt-2 text-sm text-muted">Enter the postcode to see free times.</p>
             : !f.date ? <p className="mt-2 text-sm text-muted">Choose a day to see free times.</p>
               : !slots.length ? <p className="mt-2 text-sm text-muted">No free times that day.</p> : (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {slots.map((s) => (
                     <button key={s.start} type="button" aria-pressed={f.start === s.start} onClick={() => set({ start: s.start })}
-                      className={`h-10 rounded-xl border px-3.5 text-sm font-bold transition-colors ${f.start === s.start ? 'border-accent bg-accent text-white' : 'border-field hover:border-accent hover:text-accent'}`}>{s.label}</button>
+                      className={`h-10 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${f.start === s.start ? 'border-accent bg-accent text-white' : 'border-field hover:border-accent hover:text-accent'}`}>{s.label}</button>
                   ))}
                 </div>
               )}

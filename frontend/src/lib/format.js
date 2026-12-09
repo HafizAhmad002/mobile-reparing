@@ -103,6 +103,17 @@ export function deviceLabel(brand, model) {
   const lower = m.toLowerCase()
   const lastWord = b.split(/\s+/).pop().toLowerCase()
   if (lower.startsWith(b.toLowerCase()) || lower.startsWith(`${lastWord} `) || lower === lastWord) return m
+  const words = b.split(/\s+/)
+  // "Honor Pad" + "Honor MagicPad 2", "Xiaomi / Redmi Pad" + "Redmi Pad SE": the model says it all
+  if (b.includes('/') || lower.startsWith(`${words[0].toLowerCase()} `)) return m
+  // "Samsung Galaxy Tab" + "Galaxy Tab S9" -> "Samsung Galaxy Tab S9"
+  for (let n = words.length - 1; n > 1; n -= 1) {
+    const end = words.slice(-n).join(' ').toLowerCase()
+    if (lower === end) return b // "Google Pixel Tablet" + "Pixel Tablet"
+    if (lower.startsWith(`${end} `)) return `${words.slice(0, -n).join(' ')} ${m}`
+  }
+  // "Lenovo Tab" + "Yoga Tab 13" -> "Lenovo Yoga Tab 13"
+  if (words.length > 1 && lower.split(/\s+/).includes(lastWord)) return `${words.slice(0, -1).join(' ')} ${m}`
   return `${b} ${m}`
 }
 export const orderDevice = (o) => deviceLabel(o?.device?.brand, o?.device?.model)

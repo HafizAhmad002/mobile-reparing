@@ -1,37 +1,48 @@
-// The accessories cart and saved (♥) items. Kept in this browser, so they survive a page
-// refresh and moving around the website. There are no customer accounts.
+// The accessories cart and favourite (♥) items. Kept in cookies on the visitor's own device, so
+// each visitor sees their own after closing the website and coming back. No account needed.
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { useStored, write } from './store'
-import { refreshCatalog, useCatalog } from './stock'
-import { accessories } from '../data/accessories'
+import { toast } from '../components/ui/Toast'
+import { readCookie, useCookie, writeCookie } from './cookies'
+import { itemOf, refreshCatalog, useCatalog } from './stock'
 
 const CART = 'fp_cart' // { [productId]: quantity }
-const SAVED = 'fp_saved_items' // [productId]
+const SAVED = 'fp_favourites' // [productId]
 export const MAX_QTY = 20 // the server's limit per product
+const MAX_PRODUCTS = 20 // the server's limit of different products in one order
+const MAX_SAVED = 80 // a cookie holds only about 4 kB
 
-const read = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
+// Carts and favourites kept the old way move into the cookies once
+for (const [old, name] of [['fp_cart', CART], ['fp_saved_items', SAVED]]) {
+  try {
+    const value = JSON.parse(localStorage.getItem(old))
+    if (value && !readCookie(name)) writeCookie(name, value)
+    localStorage.removeItem(old)
+  } catch { /* nothing usable to move */ }
 }
 
 export function setQty(id, qty) {
-  const next = { ...read(CART, {}) }
+  const next = { ...readCookie(CART, {}) }
   const value = Math.min(MAX_QTY, Math.max(0, qty))
+  if (value && !next[id] && Object.keys(next).length >= MAX_PRODUCTS) {
+    toast(`One order can hold ${MAX_PRODUCTS} different products.`, { tone: 'info' })
+    return
+  }
   if (value) next[id] = value
   else delete next[id]
-  write(CART, next)
+  writeCookie(CART, next)
 }
-export const clearCart = () => write(CART, {})
+export const clearCart = () => writeCookie(CART, {})
 
 // The cart with today's prices from the server. Sold-out products drop out of the total.
 export function useCart() {
-  const stored = useStored(CART, {})
+  const stored = useCookie(CART, {})
   const catalog = useCatalog() // null until the server answers
   useEffect(() => { refreshCatalog() }, [])
   return useMemo(() => {
     const all = Object.entries(stored || {})
       .map(([id, qty]) => {
-        const item = accessories.find((a) => a.id === id)
-        return item && { ...item, qty, price: catalog?.[id]?.price ?? null, gone: Boolean(catalog && !catalog[id]) }
+        const item = itemOf(id, catalog)
+        return item && { ...item, qty, gone: Boolean(catalog && !catalog[id]) }
       })
       .filter(Boolean)
     const lines = all.filter((l) => !l.gone)
@@ -47,12 +58,12 @@ export function useCart() {
 }
 
 export function useSaved() {
-  const list = useStored(SAVED, [])
+  const list = useCookie(SAVED, [])
   return Array.isArray(list) ? list : []
 }
 export function toggleSaved(id) {
-  const list = read(SAVED, [])
-  write(SAVED, list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+  const list = readCookie(SAVED, [])
+  writeCookie(SAVED, list.includes(id) ? list.filter((x) => x !== id) : [...list, id].slice(-MAX_SAVED))
 }
 
 /* whether the cart panel is open */

@@ -23,9 +23,9 @@ export const PHONE_TILES = [
   tile('Nokia', 'nokia', 'nokia'),
   tile('Sony', 'sony', 'sony'),
   tile('ASUS', 'asus', 'asus'),
-  tile('Lenovo', 'lenovo'),
-  tile('TCL', 'tcl'),
-  tile('ZTE', 'zte'),
+  tile('Lenovo', 'lenovo', 'lenovo-phone'),
+  tile('TCL', 'tcl', 'tcl-phone'),
+  tile('ZTE', 'zte', 'zte-phone'),
   tile('Nothing', 'nothing', 'nothing'),
 ]
 

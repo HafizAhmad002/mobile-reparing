@@ -21,7 +21,7 @@ function BarChart({ data, format = String, tone = 'bg-accent' }) {
     <div className="flex h-[200px] items-end gap-[3px] sm:gap-2" role="img" aria-label={`Bar chart: ${data.map((d) => `${d.label} ${format(d.value)}`).join(', ')}`}>
       {data.map((d, i) => (
         <div key={d.key} className="group flex h-full min-w-0 flex-1 flex-col justify-end text-center">
-          <span className="mb-1 text-[10px] font-bold text-muted opacity-0 transition-opacity group-hover:opacity-100">{d.value ? format(d.value) : ''}</span>
+          <span className="mb-1 text-xs font-semibold text-muted opacity-0 transition-opacity group-hover:opacity-100">{d.value ? format(d.value) : ''}</span>
           <motion.div
             className={`w-full rounded-t-lg ${d.value ? tone : 'bg-line'}`}
             initial={reduce ? false : { height: 0 }}
@@ -30,7 +30,7 @@ function BarChart({ data, format = String, tone = 'bg-accent' }) {
             title={`${d.label}: ${format(d.value)}`}
           />
           {/* Phones: just the day number, so labels fit under thin bars */}
-          <span className="mt-1.5 truncate text-[10px] text-muted">
+          <span className="mt-1.5 truncate text-xs text-muted">
             <span className="sm:hidden">{d.short ?? d.label}</span><span className="hidden sm:inline">{d.label}</span>
           </span>
         </div>
@@ -71,7 +71,7 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
 
     const days = Array.from({ length: range }, (_, i) => {
       const d = new Date(); d.setDate(d.getDate() - (range - 1 - i))
-      return { key: dayKey(d), short: String(d.getDate()), label: range > 14 ? String(d.getDate()) : d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2) + ' ' + d.getDate(), orders: 0, revenue: 0 }
+      return { key: dayKey(d), short: String(d.getDate()), label: range > 7 ? String(d.getDate()) : d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2) + ' ' + d.getDate(), orders: 0, revenue: 0 }
     })
     const byDay = Object.fromEntries(days.map((d) => [d.key, d]))
     live.forEach((o) => {
@@ -121,22 +121,22 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
   const fresh = orders.filter((o) => o.status === 'new').sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon={CalendarDays} label="Visits today" value={visits.length} hint={next ? `Next: ${timeLabel(toMin(next.slot.start))} · ${next.customer?.name}` : `${s.today} new orders today · ${s.week} this week`} />
-        <Stat icon={PoundSterling} label={`Sales (last ${range} days)`} value={money(s.revenueRange)} hint={`${money(s.revenueAll)} in total · completed jobs with a price`} tone="bg-success-tint text-success" />
-        <Stat icon={Clock} label="Open orders" value={s.open} hint="New, confirmed, on the way or repairing" tone="bg-[#FFF4DB] text-[#9A6A00]" />
-        <Stat icon={CheckCircle2} label="Completed" value={s.completed} hint={s.unpriced ? `${s.unpriced} completed without a price` : 'All completed jobs are priced'} tone="bg-success-tint text-success" />
+        <Stat icon={PoundSterling} label={`Sales (last ${range} days)`} value={money(s.revenueRange)} hint={`${money(s.revenueAll)} in total · completed jobs with a price`} tone="text-success" />
+        <Stat icon={Clock} label="Open orders" value={s.open} hint="New, confirmed, on the way or repairing" tone="text-warning" />
+        <Stat icon={CheckCircle2} label="Completed" value={s.completed} hint={s.unpriced ? `${s.unpriced} completed without a price` : 'All completed jobs are priced'} tone="text-success" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-        <Card title="Today’s visits" action={<button type="button" onClick={() => onSchedule(today)} className="inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline">Open schedule <ArrowRight size={14} aria-hidden="true" /></button>}>
-          {visits.length === 0 ? <p className="rounded-2xl border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits booked for today.</p> : (
+      <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+        <Card title="Today’s visits" action={<button type="button" onClick={() => onSchedule(today)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Open schedule <ArrowRight size={14} aria-hidden="true" /></button>}>
+          {visits.length === 0 ? <p className="rounded-lg border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits booked for today.</p> : (
             <ul className="space-y-2">
               {visits.map((o) => (
                 <li key={o.id}>
-                  <button type="button" onClick={() => onOpen(o.id)} className={`flex w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left transition-colors hover:border-accent ${o === next ? 'border-accent bg-tint/50' : 'border-line'}`}>
-                    <span className="w-[68px] shrink-0 text-sm font-extrabold">{timeLabel(toMin(o.slot.start))}</span>
+                  <button type="button" onClick={() => onOpen(o.id)} className={`flex w-full items-center gap-4 rounded-lg border px-4 py-3 text-left transition-colors hover:border-accent ${o === next ? 'border-accent bg-tint/50' : 'border-line'}`}>
+                    <span className="w-[68px] shrink-0 text-sm font-bold">{timeLabel(toMin(o.slot.start))}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{o.customer?.name}{o.demo && <DemoTag />}</span>
                       <span className="block truncate text-xs text-muted">{orderWhat(o)} · {orderProblem(o)} · {o.customer?.postcode}</span>
@@ -149,11 +149,11 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
           )}
         </Card>
         <Card title={`New orders to confirm${fresh.length ? ` (${fresh.length})` : ''}`}>
-          {fresh.length === 0 ? <p className="rounded-2xl border border-dashed border-field px-4 py-6 text-center text-sm text-muted">All caught up. No new orders.</p> : (
+          {fresh.length === 0 ? <p className="rounded-lg border border-dashed border-field px-4 py-6 text-center text-sm text-muted">All caught up. No new orders.</p> : (
             <ul className="space-y-2">
               {fresh.slice(0, 5).map((o) => (
                 <li key={o.id}>
-                  <button type="button" onClick={() => onOpen(o.id)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 text-left transition-colors hover:border-accent">
+                  <button type="button" onClick={() => onOpen(o.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-line px-4 py-3 text-left transition-colors hover:border-accent">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{o.customer?.name}{o.demo && <DemoTag />}</span>
                       <span className="block truncate text-xs text-muted">{orderWhat(o)}{o.slot ? ` · ${formatDate(o.slot.date)}` : ''}</span>
@@ -167,9 +167,9 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-        <Card title="Today’s route" action={routeUrl && <a href={routeUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-accent hover:underline">Open full route in Google Maps</a>}>
-          {stops.length === 0 ? <p className="rounded-2xl border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits left to drive to today.</p> : (
+      <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+        <Card title="Today’s route" action={routeUrl && <a href={routeUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-accent hover:underline">Open full route in Google Maps</a>}>
+          {stops.length === 0 ? <p className="rounded-lg border border-dashed border-field px-4 py-6 text-center text-sm text-muted">No visits left to drive to today.</p> : (
             <Suspense fallback={<div className="h-[260px] animate-pulse rounded-[10px] bg-band" />}>
               <RouteMap start={SCHEDULE.BASE} stops={stops} className="h-[260px]" />
             </Suspense>
@@ -198,8 +198,8 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
           <ul className="grid gap-2 sm:grid-cols-2">
             {dueFollowUps.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => onCustomer(c.id)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 text-left transition-colors hover:border-accent">
-                  <span className="min-w-0"><span className="block truncate text-sm font-semibold">{c.name}</span><span className={`block text-xs font-bold ${c.followUpDate < today ? 'text-danger' : 'text-accent'}`}>{c.followUpDate < today ? `Overdue since ${formatDate(c.followUpDate)}` : 'Due today'}</span></span>
+                <button type="button" onClick={() => onCustomer(c.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-line px-4 py-3 text-left transition-colors hover:border-accent">
+                  <span className="min-w-0"><span className="block truncate text-sm font-semibold">{c.name}</span><span className={`block text-xs font-semibold ${c.followUpDate < today ? 'text-danger' : 'text-accent'}`}>{c.followUpDate < today ? `Overdue since ${formatDate(c.followUpDate)}` : 'Due today'}</span></span>
                   <ArrowRight size={16} className="shrink-0 text-accent" aria-hidden="true" />
                 </button>
               </li>
@@ -209,24 +209,24 @@ export default function Overview({ orders, onOpen, onSchedule, onCustomer }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold tracking-[-0.02em]">Trends</h2>
+        <h2 className="text-lg font-semibold">Trends</h2>
         <div className="inline-flex rounded-lg border border-line bg-white p-1" role="group" aria-label="Date range">
           {[7, 14, 30].map((r) => (
-            <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={`min-h-9 rounded-lg px-4 text-sm font-bold ${range === r ? 'bg-accent text-white' : 'text-body'}`}>{r} days</button>
+            <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)} className={`min-h-9 rounded-lg px-4 text-sm font-semibold ${range === r ? 'bg-accent text-white' : 'text-body'}`}>{r} days</button>
           ))}
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Orders per day"><BarChart data={s.days.map((d) => ({ key: d.key, label: d.label, short: d.short, value: d.orders }))} /></Card>
         <Card title="Sales per day (completed jobs)"><BarChart tone="bg-success" format={money} data={s.days.map((d) => ({ key: d.key, label: d.label, short: d.short, value: d.revenue }))} /></Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Repairs vs accessories">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-page p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
-            <div className="rounded-2xl bg-page p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-extrabold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
+            <div className="rounded-2xl bg-page p-4"><Smartphone size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-bold">{s.repairsCount}</p><p className="text-xs text-muted">Repairs</p></div>
+            <div className="rounded-2xl bg-page p-4"><ShoppingBag size={18} strokeWidth={2} className="text-accent" aria-hidden="true" /><p className="mt-2 text-2xl font-bold">{s.accessoryCount}</p><p className="text-xs text-muted">Accessory orders</p></div>
           </div>
           <p className="mt-4 text-sm text-muted">Accessory sales: <b className="text-ink">{money(s.accessoryRevenue)}</b></p>
         </Card>

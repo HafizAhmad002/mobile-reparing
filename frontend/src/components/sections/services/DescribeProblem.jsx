@@ -38,7 +38,7 @@ export default function DescribeProblem({ note, onNote, files, onFiles, onClose 
     <article className="grid overflow-hidden rounded-xl border border-line bg-white md:grid-cols-[280px_minmax(0,1fr)]" aria-labelledby="describe-title">
       <div className="bg-accent p-6 text-white">
         <span className="grid size-11 place-items-center rounded-lg bg-white/15"><PenLine size={20} aria-hidden="true" /></span>
-        <h3 id="describe-title" className="mt-4 text-[22px] font-extrabold leading-tight tracking-[-0.02em]">Describe your problem</h3>
+        <h3 id="describe-title" className="mt-4 text-[22px] font-bold leading-tight tracking-[-0.02em]">Describe your problem</h3>
         <p className="mt-2 text-sm leading-relaxed text-tint">Tell us what is happening and add a photo or video if you can.</p>
         <ul className="mt-5 space-y-2.5">
           {PROMISES.map((t) => (
@@ -52,7 +52,7 @@ export default function DescribeProblem({ note, onNote, files, onFiles, onClose 
           className="absolute right-2.5 top-2.5 grid size-10 place-items-center rounded-lg text-muted hover:bg-tint hover:text-ink">
           <X size={18} aria-hidden="true" />
         </button>
-        <p className="pr-10 text-sm font-bold">Common problems</p>
+        <p className="pr-10 text-sm font-semibold">Common problems</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {QUICK.map((t) => (
             <button key={t} type="button" onClick={() => addQuick(t)}
@@ -63,7 +63,7 @@ export default function DescribeProblem({ note, onNote, files, onFiles, onClose 
         </div>
         <ProblemBox id="svc-describe" className="mt-4" label="What is happening?" note={note} onNote={(v) => { onNote(v); setMissing(false) }} files={files} onFiles={(f) => { onFiles(f); setMissing(false) }} placeholder="e.g. The phone turns off when I make a call" />
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p role="status" className={`text-[13px] ${missing ? 'font-bold text-danger' : 'text-muted'}`}>
+          <p role="status" className={`text-[13px] ${missing ? 'font-semibold text-danger' : 'text-muted'}`}>
             {missing ? 'Please write a few words or add a photo first.' : 'You choose a time on the next step.'}
           </p>
           <Button type="submit" size="lg" className="w-full sm:w-auto">Book this repair <ArrowRight size={17} aria-hidden="true" /></Button>

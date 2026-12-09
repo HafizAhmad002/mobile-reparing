@@ -56,9 +56,18 @@ class Login(Schema):
     password: str = Field(min_length=1, max_length=128)
 
 
+class SignUp(Schema):
+    """A customer account. Admins are never made here."""
+
+    name: Name
+    email: Email
+    password: Password
+    phone: Phone | Literal[""] = ""
+
+
 class ChangePassword(Schema):
     current_password: str = Field(min_length=1, max_length=128)
-    new_password: str = Field(min_length=10, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 # ---------------------------------------------------------------- ordering
@@ -69,7 +78,7 @@ class Customer(Schema):
     phone: Phone
     email: Email | Literal[""] = ""
     address: str = Field(min_length=1, max_length=300)
-    postcode: str = Field(min_length=2, max_length=10)
+    postcode: str = Field(default="", max_length=10)  # optional
 
 
 class SlotChoice(Schema):
@@ -121,6 +130,8 @@ class Completion(Schema):
     payment: Literal["cash", "card", "bank", "unpaid"]
     warranty_months: int = Field(ge=0, le=36)
     notes: str = Field(default="", max_length=1000)
+    thank_you: str = Field(default="", max_length=1000)  # shown and emailed to the customer
+    discount: Money = 0  # taken off the price: `price` is what the customer pays after it
 
 
 class StatusChange(Schema):
@@ -135,6 +146,12 @@ class OrderPatch(Schema):
     pay_method: Literal["cash", "card", "bank"] | None = None
     admin_note: str | None = Field(default=None, max_length=4000)
     review_requested: bool | None = None
+    review_hidden: bool | None = None  # take a review off the website
+
+
+class CustomerReview(Schema):
+    rating: int = Field(ge=1, le=5)
+    text: str = Field(default="", max_length=1000)
 
 
 class Reason(Schema):
@@ -255,6 +272,8 @@ class Business(Schema):
     whatsapp: Phone | Literal[""] = ""
     email: Email | Literal[""] = ""
     hours: str = Field(default="", max_length=100)
+    instagram: str = Field(default="", max_length=300, pattern=r"^(https?://\S+)?$")
+    facebook: str = Field(default="", max_length=300, pattern=r"^(https?://\S+)?$")
 
 
 class PriceChange(Schema):
@@ -266,6 +285,74 @@ class PriceChange(Schema):
     hidden: bool | None = None
 
 
+class PriceDoc(Schema):
+    """One price: free, fixed, a range (min-max, `plus` for "£280+"), "from", or none = quoted."""
+
+    free: bool | None = None
+    min: Money | None = None
+    max: Money | None = None
+    fixed: Money | None = None
+    from_: Money | None = Field(default=None, alias="from")
+    plus: bool | None = None
+
+    @model_validator(mode="after")
+    def sensible(self):
+        if self.min is not None and self.max is not None and self.max < self.min:
+            raise ValueError("The highest price is lower than the lowest price.")
+        return self
+
+
+# "phone|apple|iphone 13|screen": the price of one repair on one model (written in lower case)
+ModelKey = Annotated[
+    str, Field(pattern=r"^(phone|tablet)\|[^|]{1,60}\|[^|]{1,80}\|[A-Za-z0-9-]{1,40}$")
+]
+
+
+class ServiceModel(Schema):
+    kind: Literal["phone", "tablet"]
+    brand: str = Field(min_length=1, max_length=60)
+    model: str = Field(min_length=1, max_length=80)
+    fee: Money | None = None  # this model's own price for the service
+
+
+class ServiceDiscount(Schema):
+    type: Literal["percent", "amount"]
+    value: float = Field(gt=0, le=100_000)
+    label: str = Field(default="", max_length=40)  # e.g. "Summer offer"
+    until: dt.date | None = None  # the last day the discount runs
+
+    @model_validator(mode="after")
+    def percent_is_small(self):
+        if self.type == "percent" and self.value > 100:
+            raise ValueError("A discount can't be more than 100%.")
+        return self
+
+
+class ServiceExtra(Schema):
+    label: str = Field(default="", max_length=40)  # e.g. "Urgent fee"
+    amount: Money
+
+
+class CustomService(Schema):
+    """A service the owner adds in Admin -> Settings -> Prices."""
+
+    id: str = Field(pattern=r"^svc-[a-z0-9]{4,24}$")
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(default="", max_length=300)
+    active: bool = True
+    price: PriceDoc = Field(default_factory=PriceDoc)
+    discount: ServiceDiscount | None = None
+    extra: ServiceExtra | None = None
+    only_models: bool = False  # offered only for the models listed below
+    models: list[ServiceModel] = Field(default_factory=list, max_length=400)
+
+    @model_validator(mode="after")
+    def models_needed(self):
+        if self.only_models and not self.models:
+            raise ValueError("Choose at least one model, or offer the service for every device.")
+        return self
+
+
 class SettingsChange(Schema):
     """Send only the parts you want to change."""
 
@@ -273,12 +360,39 @@ class SettingsChange(Schema):
     area: ServiceArea | None = None
     business: Business | None = None
     prices: dict[str, PriceChange] | None = None
+    model_prices: dict[ModelKey, PriceDoc] | None = Field(default=None, max_length=6000)
+    services: list[CustomService] | None = Field(default=None, max_length=100)
+
+    @model_validator(mode="after")
+    def unique_services(self):
+        ids = [s.id for s in self.services or []]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Two services have the same id.")
+        return self
+
+
+AccessoryGroup = Literal[
+    "cases", "chargers", "cables", "earphones", "powerbanks", "protectors", "other"
+]
 
 
 class AccessoryPatch(Schema):
+    """Any field can be sent alone. `photo`: a new picture, or "" to go back to the usual one."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    text: str | None = Field(default=None, max_length=200)
+    group: AccessoryGroup | None = None
+    photo: Photo | None = None
     price: Money | None = None
     stock: int | None = Field(default=None, ge=0, le=100_000)
     low: int | None = Field(default=None, ge=0, le=1000)
+
+
+class NewAccessory(AccessoryPatch):
+    name: str = Field(min_length=1, max_length=80)
+    group: AccessoryGroup = "other"
+    text: str = Field(default="", max_length=200)
+    low: int = Field(default=2, ge=0, le=1000)
 
 
 class Template(Schema):
@@ -291,7 +405,7 @@ class Template(Schema):
 class Preferences(Schema):
     desktop: bool = False
     sound: bool = False
-    email_orders: bool = False
+    email_orders: bool = True  # on unless the admin switches it off
 
 
 # ---------------------------------------------------------------- admin customers

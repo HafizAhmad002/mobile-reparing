@@ -1,6 +1,8 @@
 // Picture for an accessory. If the item has a real photo (`image` in data/accessories.js) it is shown,
 // otherwise a drawn illustration of the item is used. All illustrations are generic: no brands or logos.
 
+import { Package } from 'lucide-react'
+
 const STROKE = '#C9CED8'
 const DARK = '#2A2F3C'
 
@@ -178,7 +180,9 @@ export default function AccessoryImage({ item, className = '' }) {
   return (
     <div className={`relative grid place-items-center overflow-hidden bg-gradient-to-br from-tint to-white ${className}`}>
       {item.image ? (
-        <img src={item.image} alt={item.name} loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+        <img src={item.image} alt={item.name} loading="lazy" className="size-full object-cover transition duration-500" />
+      ) : !Art ? (
+        <Package size={56} strokeWidth={1.5} aria-label={item.name} className="text-accent/60" />
       ) : (
         <svg viewBox="0 0 240 180" role="img" aria-label={item.name} className="h-full w-full">
           <Shadow />

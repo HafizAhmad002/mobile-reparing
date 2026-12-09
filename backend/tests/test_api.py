@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import time
 
 import httpx
 from conftest import (
@@ -11,8 +12,9 @@ from conftest import (
     stored_files,
     tomorrow,
 )
+from fastapi.testclient import TestClient
 
-from app import admins, mail
+from app import admins, database, mail, main
 from app.config import get_settings
 from app.main import app
 
@@ -72,6 +74,29 @@ def test_prices_follow_the_price_list(client):
     assert price("Apple iPad", "iPad Air (2022)", "screen", "tablet") == "£55 – £280+"
     assert price("Samsung Galaxy Tab", "Galaxy Tab S9", "water-damage", "tablet") == "£25 – £75"
     assert price("Apple iPad", "iPad Air (2022)", "speaker-mic", "tablet") is None
+
+
+def test_server_works_before_the_database_does(mongo, monkeypatch):
+    real, tries = database.connect, []
+
+    async def blocked_at_first():
+        tries.append(1)
+        if len(tries) < 3:
+            raise database.DatabaseSetupError("DATABASE NOT CONNECTED\nAdd your IP address.")
+        await real()
+
+    monkeypatch.setattr(database, "connect", blocked_at_first)
+    monkeypatch.setattr(main, "RETRY_SECONDS", 0.2)
+    with TestClient(app) as client:
+        early = client.get(f"{API}/settings")
+        assert early.status_code == 503 and "database" in early.json()["detail"]
+        assert "Network Access" in client.post(f"{API}/auth/login", json=ADMIN).json()["detail"]
+        assert client.get("/health").json()["problem"].endswith("Add your IP address.")
+        for _ in range(50):  # it keeps trying, with no restart
+            if database.ready:
+                break
+            time.sleep(0.1)
+        assert client.get(f"{API}/settings").status_code == 200
 
 
 def test_health_and_public_information(client):
@@ -164,21 +189,16 @@ def test_admin_routes_are_protected(client):
     assert client.get(f"{API}/admin/orders", headers=forged).status_code == 401
 
 
-def test_there_are_no_customer_accounts(client):
-    assert client.post(f"{API}/auth/signup", json={}).status_code == 404
-    assert client.get(f"{API}/me/orders").status_code == 404
-
-
 def test_admin_login_and_lockout(client, admin, mongo):
     right = client.post(f"{API}/auth/login", json=ADMIN)
     assert right.status_code == 200 and "passwordHash" not in right.text
     assert client.get(f"{API}/auth/me", headers=admin).json()["email"] == ADMIN["email"]
-    # A leftover account that is not an admin can never log in.
+    # An account that is not an admin can log in, but never reaches the admin routes.
     mongo["fixpoint_test"]["users"].update_one({}, {"$set": {"role": "customer"}})
-    assert client.post(f"{API}/auth/login", json=ADMIN).status_code == 401
+    assert client.post(f"{API}/auth/login", json=ADMIN).status_code == 200
     assert client.get(f"{API}/admin/orders", headers=admin).status_code == 401
     wrong = {"email": ADMIN["email"], "password": "secret-typed-wrong"}
-    codes = [client.post(f"{API}/auth/login", json=wrong).status_code for _ in range(5)]
+    codes = [client.post(f"{API}/auth/login", json=wrong).status_code for _ in range(6)]
     assert codes[-1] == 429
 
 
@@ -255,19 +275,79 @@ def test_email_for_new_orders(client, admin, monkeypatch):
     config = get_settings()
     monkeypatch.setattr(config, "smtp_host", "smtp.example.com")
     monkeypatch.setattr(config, "smtp_user", "robot@example.com")
-    book(client, start="09:00")
-    assert FakeSMTP.sent == []  # switched off
+    first = book(client, start="09:00")
+    assert first["emailing"]
+    # The admin is emailed unless they switched it off
+    assert sorted(m["To"] for m in FakeSMTP.sent) == [ADMIN["email"], "sam@example.com"]
+    assert client.get(prefs, headers=admin).json()["emailOrders"] is True
 
-    saved = client.put(prefs, json={"emailOrders": True}, headers=admin).json()
-    assert saved["emailOrders"] and saved["emailReady"]
-    ref = book(client, start="11:00")["order"]["id"]
-    assert len(FakeSMTP.sent) == 1
-    message = FakeSMTP.sent[0]
+    off = client.put(prefs, json={"emailOrders": False}, headers=admin).json()
+    assert off["emailOrders"] is False and off["emailReady"]
+    FakeSMTP.sent = []
+    book(client, start="11:00")
+    assert [m["To"] for m in FakeSMTP.sent] == ["sam@example.com"]  # the switch is off
+
+    client.put(prefs, json={"emailOrders": True}, headers=admin)
+    FakeSMTP.sent = []
+    ref = book(client, start="13:00")["order"]["id"]
+    assert sorted(m["To"] for m in FakeSMTP.sent) == [ADMIN["email"], "sam@example.com"]
+    message = next(m for m in FakeSMTP.sent if m["To"] == ADMIN["email"])
     assert message["To"] == ADMIN["email"] and ref in message["Subject"]
     assert "Sam Taylor" in message.get_content()
 
+    # A customer's message reaches the admin's inbox by email too
+    FakeSMTP.sent = []
+    note = {"text": "Please ring the top bell"}
+    wrote = client.post(f"{API}/orders/{ref}/messages", json=note, headers=GUEST)
+    assert wrote.status_code == 201
+    assert [m["To"] for m in FakeSMTP.sent] == [ADMIN["email"]]
+    alert = FakeSMTP.sent[0]
+    assert "Please ring the top bell" in alert.get_content() and ref in alert["Subject"]
+
+    # The "Send me a test email" button
+    test = client.post(f"{prefs}/test-email", headers=admin)
+    assert test.json() == {"result": "sent"} and FakeSMTP.sent[-1]["To"] == ADMIN["email"]
+
     FakeSMTP.broken = True  # a mail problem must never stop a booking
-    book(client, start="14:00")
+    book(client, start="16:00")
+    assert client.post(f"{prefs}/test-email", headers=admin).json() == {"result": "failed"}
+
+
+def test_completing_sends_a_thank_you_and_asks_for_a_review(client, admin, monkeypatch):
+    FakeSMTP.sent, FakeSMTP.broken = [], False
+    monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+    ref = book(client)["order"]["id"]
+    for status in ("confirmed", "on-the-way", "repairing"):
+        move(client, admin, ref, status)
+    review = f"{API}/orders/{ref}/review"
+    assert client.post(review, json={"rating": 5}, headers=GUEST).status_code == 409  # too early
+
+    config = get_settings()
+    monkeypatch.setattr(config, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(config, "smtp_user", "robot@example.com")
+    discounted = {**DONE, "price": 80, "discount": 5, "thankYou": "Cheers Sam!"}  # £85 less £5
+    done = move(client, admin, ref, "completed", completion=discounted)
+    assert done["emailStatus"] == "sent" and done["receipt"]["thankYou"] == "Cheers Sam!"
+    assert done["price"] == 80 and done["receipt"]["discount"] == 5
+    text = FakeSMTP.sent[-1].get_content()
+    assert "Cheers Sam!" in text and "6 months" in text
+    assert "Price: £85.00" in text and "Discount: -£5.00" in text and "Final price: £80.00" in text
+    assert f"/track/{ref}?review=1" in text
+
+    assert client.get(f"{API}/reviews").json() == {"count": 0, "average": None, "reviews": []}
+    assert client.post(review, json={"rating": 6}, headers=GUEST).status_code == 422
+    sent = client.post(review, json={"rating": 4, "text": "Quick and tidy"}, headers=GUEST)
+    assert sent.status_code == 201 and sent.json()["review"]["rating"] == 4
+    assert client.post(review, json={"rating": 1}, headers=GUEST).status_code == 409  # only once
+
+    shown = client.get(f"{API}/reviews").json()
+    assert shown["count"] == 1 and shown["average"] == 4
+    assert shown["reviews"][0]["name"] == "Sam"  # first name only
+    assert "Taylor" not in str(shown) and ref not in str(shown)
+
+    hide = {"reviewHidden": True}
+    assert client.patch(f"{API}/admin/orders/{ref}", json=hide, headers=admin).status_code == 200
+    assert client.get(f"{API}/reviews").json()["count"] == 0
 
 
 def test_new_admin_password_must_be_long(client, admin):
@@ -319,6 +399,7 @@ def test_full_repair_journey(client, admin):
     assert "partsCost" not in mine["receipt"] and mine["warrantyUntil"]
 
     claim_url = f"{API}/orders/{ref}/warranty-claim"
+    FakeSMTP.sent, FakeSMTP.broken = [], False
     claim = client.post(claim_url, json={"text": "Screen flickers"}, headers=GUEST)
     assert claim.status_code == 201, claim.text
     assert claim.json()["warrantyOf"] == ref and claim.json()["price"] == 0
@@ -327,6 +408,8 @@ def test_full_repair_journey(client, admin):
     url = f"{API}/admin/notifications"
     inbox = client.get(url, headers=admin).json()
     assert {n["type"] for n in inbox["items"]} >= {"new_order", "warranty_claim"}
+    warranty = next(n for n in inbox["items"] if n["type"] == "warranty_claim")
+    assert warranty["link"] == "/admin?tab=warranty"  # opens the Warranty page
     one = inbox["items"][0]["id"]
     assert client.post(f"{url}/{one}/read", headers=admin).status_code == 200
     client.post(f"{url}/read-all", headers=admin)
@@ -335,6 +418,21 @@ def test_full_repair_journey(client, admin):
     report = client.get(f"{API}/admin/reports/summary", headers=admin).json()
     assert report["revenue"] == 85 and report["profit"] == 55
     assert ref in client.get(f"{API}/admin/reports/orders.csv", headers=admin).text
+
+
+def test_confirming_a_warranty_claim_says_so_in_the_email():
+    order = {
+        "_id": "FZ-2026-0009",
+        "source": "warranty",
+        "slot": {"date": "2030-01-07", "time": "10:00 – 11:00"},
+        "customer": {"name": "Sam Taylor", "address": "12 Wilmslow Road", "postcode": "M20 6AG"},
+        "device": {"brand": "Apple", "model": "iPhone 13"},
+    }
+    subject, body = mail.confirmation_text(order)
+    assert "warranty claim is accepted" in subject
+    assert "no charge" in body and "Our technician will visit you" in body
+    assert "Monday 7 January 2030, 10:00 – 11:00" in body
+    assert "booking" not in body
 
 
 def test_undo_returns_the_last_step(client, admin):
@@ -546,6 +644,59 @@ def test_accessory_prices_and_stock(client, admin):
     assert stock() == 3
 
 
+def test_owner_adds_edits_and_deletes_accessories(client, admin):
+    shop = f"{API}/admin/accessories"
+    new = client.post(
+        shop,
+        json={"name": "Mug", "text": "Hot", "price": 4.5, "stock": 2, "photo": PICTURE},
+        headers=admin,
+    )
+    assert new.status_code == 201
+    item = new.json()
+    assert item["id"].startswith("acc-") and item["custom"] and item["image"].startswith("http")
+    public = {a["id"]: a for a in client.get(f"{API}/accessories").json()}
+    assert public[item["id"]]["name"] == "Mug" and public[item["id"]]["group"] == "other"
+    assert public[item["id"]]["image"] == item["image"]
+
+    # A customer can order it, and it comes out of stock
+    cart = {
+        "customer": booking()["customer"],
+        "device": booking()["device"],
+        "items": [{"id": item["id"], "qty": 2}],
+    }
+    assert client.post(f"{API}/orders/accessories", json=cart).json()["order"]["price"] == 9
+
+    # A built-in item can be renamed, moved and given a picture, but not deleted
+    changed = client.patch(
+        f"{shop}/glass", json={"name": "Glass+", "group": "cases", "photo": PICTURE}, headers=admin
+    ).json()
+    assert changed["name"] == "Glass+" and changed["image"]
+    assert client.delete(f"{shop}/glass", headers=admin).status_code == 409
+    assert client.patch(f"{shop}/glass", json={"photo": ""}, headers=admin).json()["image"] is None
+    kept = client.patch(f"{shop}/glass", json={"name": None}, headers=admin)
+    assert kept.json()["name"] == "Glass+"
+    assert client.patch(f"{shop}/glass", json={"group": "x"}, headers=admin).status_code == 422
+    assert client.post(shop, json={"name": " "}, headers=admin).status_code == 422
+    assert client.post(shop, json={"name": "A"}).status_code == 401
+
+    assert client.delete(f"{shop}/{item['id']}", headers=admin).json() == {"deleted": True}
+    assert client.delete(f"{shop}/{item['id']}", headers=admin).status_code == 404
+    assert item["id"] not in {a["id"] for a in client.get(f"{API}/accessories").json()}
+
+
+def test_social_links_only_accept_web_addresses(client, admin):
+    settings = client.get(f"{API}/admin/settings", headers=admin).json()
+
+    def save(link):
+        business = {**settings["business"], "instagram": link}
+        return client.put(f"{API}/admin/settings", json={"business": business}, headers=admin)
+
+    assert save("javascript:alert(1)").status_code == 422
+    assert save("https://instagram.com/fixpoint").status_code == 200
+    assert client.get(f"{API}/settings").json()["business"]["instagram"].startswith("https://")
+    assert client.get(f"{API}/settings").json()["business"]["facebook"] == ""
+
+
 def test_settings_change_prices_and_working_days(client, admin):
     schedule = client.get(f"{API}/admin/settings", headers=admin).json()["schedule"]
     saved = client.put(
@@ -686,3 +837,191 @@ def test_templates_preferences_and_admin_login(client, admin):
     client.put(f"{API}/admin/preferences", json={"sound": True}, headers=admin)
     assert client.get(f"{API}/admin/preferences", headers=admin).json()["sound"]
     assert client.post(f"{API}/auth/login", json=ADMIN).json()["user"]["email"] == ADMIN["email"]
+
+
+# ---------------------------------------------------------------- customer accounts
+
+CUSTOMER = {"name": "Sam Customer", "email": "Sam@Example.com", "password": "sam-password-1"}
+
+
+def sign_up(client, **changes):
+    return client.post(f"{API}/auth/signup", json={**CUSTOMER, **changes})
+
+
+def test_customer_can_sign_up_and_log_in(client):
+    made = sign_up(client)
+    assert made.status_code == 201 and "passwordHash" not in made.text
+    assert made.json()["user"]["role"] == "customer"
+    assert made.json()["user"]["email"] == "sam@example.com"
+    login = client.post(f"{API}/auth/login", json={**CUSTOMER, "email": "sam@example.com"})
+    assert login.status_code == 200 and login.json()["user"]["role"] == "customer"
+    me = client.get(f"{API}/auth/me", headers=bearer(login.json()))
+    assert me.json()["name"] == "Sam Customer"
+    wrong = client.post(f"{API}/auth/login", json={**CUSTOMER, "password": "not-the-password"})
+    assert wrong.status_code == 401
+
+
+def test_sign_up_checks_the_details(client):
+    assert sign_up(client).status_code == 201
+    assert sign_up(client, email="sam@example.com").status_code == 409  # same email
+    assert sign_up(client, email="other@example.com", password="short").status_code == 422
+    assert sign_up(client, email="not-an-email").status_code == 422
+    assert sign_up(client, email="b@example.com", phone="abc").status_code == 422
+
+
+def test_sign_up_can_never_make_an_admin(client, admin, mongo):
+    for extra in ({"role": "admin"}, {"isAdmin": True}):
+        made = sign_up(client, email=f"x{len(extra)}{list(extra)[0]}@example.com", **extra)
+        assert made.json()["user"]["role"] == "customer"
+        assert client.get(f"{API}/admin/orders", headers=bearer(made.json())).status_code == 401
+    # an admin's email can't be taken over by signing up
+    assert sign_up(client, email=ADMIN["email"]).status_code == 409
+    users = mongo["fixpoint_test"]["users"]
+    assert users.count_documents({"role": "admin"}) == 1
+
+
+def test_customer_token_is_refused_everywhere_in_admin(client):
+    token = bearer(sign_up(client).json())
+    for path in ("orders", "customers", "messages", "notifications", "settings"):
+        assert client.get(f"{API}/admin/{path}", headers=token).status_code == 401, path
+
+
+def test_orders_made_while_logged_in_show_in_my_orders(client):
+    me = bearer(sign_up(client).json())
+    other = bearer(sign_up(client, email="other@example.com").json())
+    body = booking(start="10:00")
+    mine = client.post(f"{API}/orders/repairs", json=body, headers=me)
+    assert mine.status_code == 201
+    guest = client.post(f"{API}/orders/repairs", json=booking(start="14:00"))
+    assert guest.status_code == 201
+    listed = client.get(f"{API}/auth/my-orders", headers=me).json()["items"]
+    assert [o["id"] for o in listed] == [mine.json()["order"]["id"]]
+    assert "userId" not in mine.text and "userId" not in str(listed)
+    assert client.get(f"{API}/auth/my-orders", headers=other).json()["items"] == []
+    assert client.get(f"{API}/auth/my-orders").status_code == 401
+
+
+def test_a_bad_token_on_booking_still_books_as_a_guest(client):
+    forged = {"Authorization": "Bearer not-a-real-token"}
+    assert client.post(f"{API}/orders/repairs", json=booking(), headers=forged).status_code == 201
+
+
+# ------------------------------------------------ prices per model and custom services
+
+
+def put_settings(client, admin, **parts):
+    return client.put(f"{API}/admin/settings", json=parts, headers=admin)
+
+
+def estimate_for(client, model="iPhone 13", brand="Apple", kind="phone", issues=("screen",)):
+    body = {"device": {"kind": kind, "brand": brand, "model": model}, "issues": list(issues)}
+    return client.post(f"{API}/estimate", json=body).json()
+
+
+def test_a_price_for_one_model_beats_the_price_list(client, admin):
+    assert estimate_for(client)["min"] == 55  # from the price list
+    own = {"phone|Apple|iPhone 13|screen": {"fixed": 49.5}}
+    saved = put_settings(client, admin, modelPrices=own)
+    assert saved.status_code == 200
+    assert saved.json()["modelPrices"] == {"phone|apple|iphone 13|screen": {"fixed": 49.5}}
+    assert estimate_for(client)["min"] == 49.5
+    assert estimate_for(client, model="iPhone 12")["min"] != 49.5  # only that model changed
+    # visitors get it too, and a booking uses it
+    assert client.get(f"{API}/settings").json()["modelPrices"]
+    made = client.post(f"{API}/orders/repairs", json=booking()).json()["order"]
+    assert made["estimate"]["min"] == 49.5
+    # "quote" (no price at all), free, and going back to the list
+    put_settings(client, admin, modelPrices={"phone|apple|iphone 13|screen": {}})
+    assert estimate_for(client)["min"] is None
+    put_settings(client, admin, modelPrices={"phone|apple|iphone 13|screen": {"free": True}})
+    assert estimate_for(client)["max"] == 0
+    put_settings(client, admin, modelPrices={})
+    assert estimate_for(client)["min"] == 55
+
+
+def test_a_tablet_can_have_its_own_price(client, admin):
+    before = estimate_for(client, "iPad Air", "Apple", "tablet")["min"]
+    own = {"tablet|apple|ipad air|screen": {"min": 90, "max": 120}}
+    put_settings(client, admin, modelPrices=own)
+    air = estimate_for(client, "iPad Air", "Apple", "tablet")
+    assert (air["min"], air["max"], air["text"]) == (90, 120, "£90 – £120")
+    assert estimate_for(client, "iPad Pro", "Apple", "tablet")["min"] == before
+
+
+def service(**changes):
+    return {"id": "svc-test01", "name": "Camera clean", "price": {"fixed": 20}, **changes}
+
+
+def test_custom_service_with_discount_and_extra_charge(client, admin):
+    def price(**changes):
+        assert put_settings(client, admin, services=[service(**changes)]).status_code == 200
+        return estimate_for(client, issues=["svc-test01"])
+
+    assert price()["min"] == 20
+    assert price(discount={"type": "percent", "value": 25})["min"] == 15
+    assert price(discount={"type": "amount", "value": 5})["min"] == 15
+    assert price(extra={"label": "Urgent", "amount": 4})["min"] == 24
+    both = price(discount={"type": "percent", "value": 50}, extra={"amount": 3})
+    assert both["min"] == both["max"] == 13  # (20 - 50%) + 3
+    gone = price(discount={"type": "percent", "value": 50, "until": "2000-01-01"})
+    assert gone["min"] == 20  # the offer ended
+    ranged = price(price={"min": 20, "max": 40}, discount={"type": "percent", "value": 10})
+    assert (ranged["min"], ranged["max"]) == (18, 36)
+    assert price(price={})["min"] is None  # no price: quoted
+    assert price(active=False)["min"] is None  # switched off
+    assert price(price={"free": True})["max"] == 0
+
+
+def test_a_service_can_have_a_fee_for_each_model(client, admin):
+    models = [
+        {"kind": "phone", "brand": "Apple", "model": "iPhone 13", "fee": 30},
+        {"kind": "phone", "brand": "Samsung", "model": "Galaxy S22"},
+    ]
+    put_settings(client, admin, services=[service(models=models)])
+    assert estimate_for(client, issues=["svc-test01"])["min"] == 30  # its own fee
+    assert estimate_for(client, "Galaxy S22", "Samsung", issues=["svc-test01"])["min"] == 20
+    assert estimate_for(client, "iPhone 12", issues=["svc-test01"])["min"] == 20  # everyone else
+    put_settings(client, admin, services=[service(models=models, onlyModels=True)])
+    assert estimate_for(client, "iPhone 12", issues=["svc-test01"])["min"] is None  # not offered
+    assert estimate_for(client, issues=["svc-test01"])["min"] == 30
+
+
+def test_service_and_price_settings_are_checked(client, admin):
+    bad = [
+        {"services": [service(), service()]},  # same id twice
+        {"services": [service(id="screen")]},  # not a custom id
+        {"services": [service(price={"min": 50, "max": 10})]},
+        {"services": [service(discount={"type": "percent", "value": 150})]},
+        {"services": [service(onlyModels=True)]},  # "only these models" but none chosen
+        {"services": [service(name="")]},
+        {"modelPrices": {"phone|apple|iphone 13": {"fixed": 5}}},  # not a full key
+        {"modelPrices": {"watch|apple|x|screen": {"fixed": 5}}},
+        {"modelPrices": {"phone|apple|iphone 13|screen": {"min": 9, "max": 1}}},
+    ]
+    for body in bad:
+        assert put_settings(client, admin, **body).status_code == 422, body
+    # only the admin can change prices
+    assert client.put(f"{API}/admin/settings", json={"services": []}).status_code == 401
+    customer = bearer(client.post(f"{API}/auth/signup", json={
+        "name": "Sam", "email": "sam@example.com", "password": "sam-password-1"}).json())
+    refused = client.put(f"{API}/admin/settings", json={"services": []}, headers=customer)
+    assert refused.status_code == 401
+
+
+def test_a_deleted_service_keeps_its_name_for_old_orders(client, admin):
+    put_settings(client, admin, services=[service()])
+    made = client.post(f"{API}/orders/repairs", json=booking(issues=["svc-test01"])).json()["order"]
+    assert made["estimate"]["min"] == 20
+    put_settings(client, admin, services=[])
+    settings = client.get(f"{API}/settings").json()
+    assert settings["services"] == [] and settings["serviceNames"]["svc-test01"] == "Camera clean"
+    csv = client.get(f"{API}/admin/reports/orders.csv", headers=admin).text
+    assert "Camera clean" in csv
+
+
+def test_reset_puts_prices_back(client, admin):
+    own = {"phone|apple|iphone 13|screen": {"fixed": 1}}
+    put_settings(client, admin, modelPrices=own, services=[service()])
+    assert client.delete(f"{API}/admin/settings", headers=admin).status_code == 200
+    settings = client.get(f"{API}/settings").json()
+    assert settings["modelPrices"] == {} and settings["services"] == []

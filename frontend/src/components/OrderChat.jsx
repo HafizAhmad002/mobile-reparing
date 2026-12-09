@@ -9,20 +9,21 @@ const MAX_BYTES = 5 * 1024 * 1024
 
 /*
   Chat about one order, used on the customer's tracking page (side="customer") and in the admin
-  order drawer (side="admin"). Optional photo: jpg, png or webp up to 5 MB (made smaller before saving).
+  order page (side="admin"). Optional photo: jpg, png or webp up to 5 MB (made smaller before saving).
 */
 export default function OrderChat({ order, side }) {
   const [text, setText] = useState('')
   const [photo, setPhoto] = useState(null)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
-  const end = useRef(null)
+  const thread = useRef(null)
   const file = useRef(null)
   const list = order.messages || []
 
   // Reading the thread marks the other side's messages as read
   useEffect(() => { markOrderMessagesRead(order, side) }, [order, side])
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [list.length])
+  // Show the newest message. Only the chat box scrolls, never the whole page.
+  useEffect(() => { const box = thread.current; if (box) box.scrollTop = box.scrollHeight }, [list.length])
 
   const pick = async (e) => {
     const f = e.target.files?.[0]
@@ -45,7 +46,7 @@ export default function OrderChat({ order, side }) {
 
   return (
     <div>
-      <div className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-page p-3 [scrollbar-width:thin]">
+      <div ref={thread} className="max-h-[340px] space-y-2 overflow-y-auto rounded-2xl bg-page p-3 [scrollbar-width:thin]">
         {list.length === 0 && <p className="py-6 text-center text-sm text-muted">{side === 'customer' ? 'Questions about this repair? Send a message.' : 'No messages about this order yet.'}</p>}
         {list.map((m) => {
           const mine = m.from === side
@@ -55,11 +56,10 @@ export default function OrderChat({ order, side }) {
                 {m.photo && <a href={m.photo} target="_blank" rel="noreferrer"><img src={m.photo} alt="Photo sent in the chat" className="max-h-56 w-full object-cover" /></a>}
                 {m.text && <p className="whitespace-pre-line px-3.5 py-2">{m.text}</p>}
               </div>
-              <span className="mt-0.5 text-[10px] text-muted">{m.from === 'admin' ? (side === 'admin' ? 'You' : 'Technician') : (side === 'customer' ? 'You' : 'Customer')} · {formatDateTime(m.at)}{mine && m.readAt ? ' · Seen' : ''}</span>
+              <span className="mt-0.5 text-xs text-muted">{m.from === 'admin' ? (side === 'admin' ? 'You' : 'Technician') : (side === 'customer' ? 'You' : 'Customer')} · {formatDateTime(m.at)}{mine && m.readAt ? ' · Seen' : ''}</span>
             </div>
           )
         })}
-        <div ref={end} />
       </div>
       {photo && (
         <div className="relative mt-2 inline-block">
