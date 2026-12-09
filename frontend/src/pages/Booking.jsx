@@ -370,7 +370,7 @@ export default function Booking() {
         {uploadFailed > 0 && <p role="alert" className="mt-4 rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning">Your booking is made, but {uploadFailed} photo or video file{uploadFailed > 1 ? 's' : ''} could not be sent. You can send photos in the messages on the tracking page, or on WhatsApp.</p>}
         {done.slot?.date && <p className="mt-4 text-[15px] font-semibold">{formatDate(done.slot.date, { year: true })}, {done.slot.time}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button to={`/track/${done.id}?p=${String(done.customer?.phone || '').replace(/\D/g, '').slice(-4)}`} variant="dark">Track your repair</Button>
+          <Button to={`/track/${done.id}`} variant="dark">Track your repair</Button>
           <Button variant="secondary" href={`https://wa.me/?text=${encodeURIComponent(`My FixZeno repair is booked: ${done.id}${done.slot?.date ? `, ${formatDate(done.slot.date)} ${done.slot.time}` : ''}. Track it: ${window.location.origin}/track/${done.id}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</Button>
         </div>
         <Link to="/" className="mt-6 inline-block text-sm font-semibold text-accent">Back to home</Link>

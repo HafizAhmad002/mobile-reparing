@@ -132,7 +132,7 @@ def received_text(order: dict) -> tuple[str, str]:
         f"Your tracking number: {order['_id']}",
         *about,
         "",
-        "Track it here (enter the last 4 digits of your phone number):",
+        "Track your repair here:",
         _link(order),
         "",
         next_step,

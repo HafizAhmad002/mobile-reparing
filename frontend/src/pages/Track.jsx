@@ -10,7 +10,7 @@ import OrderChat from '../components/OrderChat'
 import OrderReview from '../components/OrderReview'
 import { RescheduleModal, CancelOrderModal, WarrantyModal } from '../components/CustomerOrderActions'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { STATUSES, forgetMyOrders, forgetOrder, lastFour, rememberOrder, statusLabel, useMyOrders } from '../lib/store'
+import { STATUSES, forgetMyOrders, forgetOrder, rememberOrder, statusLabel, useMyOrders } from '../lib/store'
 import { lookupOrder, useOrderList, useTrackedOrder } from '../lib/tracking'
 import { FLOW, PAYMENT_NAMES, answerQuote, customerCanChange, thankYouNote, warrantyUntil } from '../lib/orders'
 import { deviceLabel, formatDate, formatDateTime, orderPriceLabel } from '../lib/format'
@@ -97,7 +97,7 @@ function OrderView({ o, toReview }) {
             <div><dt className="text-muted">Warranty</dt><dd className="font-bold">{until ? `Until ${formatDate(until, { year: true })}` : 'None'}</dd></div>
           </dl>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-            <Link to={`/receipt/${o.id}?p=${lastFour(o.customer?.phone)}`} className="font-semibold text-accent underline">View or download receipt {o.receipt.number}</Link>
+            <Link to={`/receipt/${o.id}`} className="font-semibold text-accent underline">View or download receipt {o.receipt.number}</Link>
             {underWarranty && <Button variant="secondary" onClick={() => setModal('warranty')} className="!h-10 !text-sm">Problem again? Claim warranty</Button>}
           </div>
         </section>
@@ -193,7 +193,7 @@ function MyOrders({ list }) {
 
 /*
   /track: orders made on this device are listed straight away. On another device, enter the
-  reference and the last 4 digits of the phone number used to book. No account needed.
+  booking reference. No account needed.
 */
 export default function Track() {
   const { ref: routeRef } = useParams()
@@ -203,25 +203,22 @@ export default function Track() {
   const mine = useMyOrders()
   const clean = (v) => String(v || '').replace(/\s+/g, '').toUpperCase()
   const wanted = clean(routeRef || params.get('ref'))
-  const linkDigits = params.get('p') || ''
   const [ref, setRef] = useState(wanted)
-  const [digits, setDigits] = useState(linkDigits)
-  const [found, setFound] = useState(null) // { id, phone } typed in the form
+  const [found, setFound] = useState(null) // the reference typed in the form
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { setFound(null); setError(''); if (wanted) setRef(wanted) }, [wanted])
 
-  // Which order to show: typed in the form, remembered on this device, or in the link
-  const saved = mine.find((o) => o.id === wanted)?.phone
-  const phone = saved || (linkDigits.length >= 4 ? linkDigits : '')
-  const active = found || (wanted && phone ? { id: wanted, phone } : null)
-  const { data, loading, error: loadError } = useTrackedOrder(active?.id, active?.phone)
+  // Which order to show: typed in the form, or in the link (/track/FP-XXXXXX)
+  const saved = mine.some((o) => o.id === wanted)
+  const active = found || (wanted ? { id: wanted } : null)
+  const { data, loading, error: loadError } = useTrackedOrder(active?.id)
   const order = data?.order
 
   // Opened successfully: remember it on this device
   const openedId = order?.id
   useEffect(() => {
-    if (openedId && active) rememberOrder(openedId, active.phone)
+    if (openedId && active) rememberOrder(openedId)
   }, [openedId]) // eslint-disable-line react-hooks/exhaustive-deps -- once per opened order
   const gone = loadError?.status === 404 && saved ? wanted : ''
   useEffect(() => { if (gone) forgetOrder(gone) }, [gone])
@@ -230,14 +227,13 @@ export default function Track() {
 
   const submit = async (e) => {
     e.preventDefault()
-    const four = digits.replace(/\D/g, '').slice(-4)
-    if (!clean(ref) || four.length !== 4) { setError('Enter your booking reference and the last 4 digits of your phone number.'); return }
+    if (!clean(ref)) { setError('Enter your booking reference.'); return }
     setBusy(true)
     setError('')
     try {
-      const result = await lookupOrder(clean(ref), four)
-      rememberOrder(result.order.id, four)
-      setFound({ id: result.order.id, phone: four })
+      const result = await lookupOrder(clean(ref))
+      rememberOrder(result.order.id)
+      setFound({ id: result.order.id })
     } catch (err) {
       setError(err.message)
     }
@@ -253,10 +249,9 @@ export default function Track() {
         <>
           {list.length > 0 && <MyOrders list={list} />}
           {failed && <p role="alert" className="mt-4 text-sm font-semibold text-danger">We couldn’t load your orders just now. Please try again in a moment.</p>}
-          <p className="mx-auto mt-4 max-w-[560px] text-center text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD) and the last 4 digits of the phone number you booked with. No account needed.</p>
-          <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-6 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+          <p className="mx-auto mt-4 max-w-[560px] text-center text-[17px] leading-relaxed text-muted">Enter your booking reference (like FP-AB12CD). It is in your confirmation message. No account needed.</p>
+          <form onSubmit={submit} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-6 sm:grid-cols-[1fr_auto] sm:items-end">
             <Field label="Booking reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" />
-            <Field label="Last 4 digits of phone" inputMode="numeric" maxLength={4} value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="0123" />
             <Button type="submit" variant="dark" disabled={busy}><Truck size={16} strokeWidth={2} /> {busy ? 'Checking…' : 'Track'}</Button>
           </form>
           {problem && <p role="alert" className="mt-4 rounded-2xl bg-white p-5 text-[15px] text-body">{problem} Or <a href={SITE.whatsapp || '/contact'} className="font-semibold text-accent underline">message us</a>.</p>}

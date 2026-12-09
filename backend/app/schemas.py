@@ -117,7 +117,7 @@ class AccessoryOrder(Schema):
 
 class Lookup(Schema):
     ref: str = Field(min_length=5, max_length=12)
-    phone: str = Field(min_length=4, max_length=30)  # full number or last 4 digits
+    phone: str = Field(default="", max_length=30)  # no longer needed; accepted and ignored
 
 
 # ---------------------------------------------------------------- order actions

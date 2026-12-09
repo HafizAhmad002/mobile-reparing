@@ -25,17 +25,9 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 order_limit = limit("new-order", 10, 3600)
 
 
-async def _order_for_phone(ref: str, request: Request, phone: str | None) -> dict:
-    if not phone:
-        raise HTTPException(401, "Send the phone number used for this booking.")
-    return await bookings.lookup(ref, phone, client_ip(request))
-
-
-async def customer_order(
-    ref: str, request: Request, x_order_phone: Annotated[str | None, Header()] = None
-) -> dict:
-    """The phone number of the booking, or its last 4 digits, in the X-Order-Phone header."""
-    return await _order_for_phone(ref, request, x_order_phone)
+async def customer_order(ref: str, request: Request) -> dict:
+    """A customer's order. The booking reference in the address is the key."""
+    return await bookings.lookup(ref, client_ip(request))
 
 
 CustomerOrder = Annotated[dict, Depends(customer_order)]
@@ -80,7 +72,7 @@ async def _tracking(order: dict) -> dict:
 @router.post("/lookup")
 async def look_up(data: schemas.Lookup, request: Request):
     """Open an order from the Track page."""
-    return await _tracking(await bookings.lookup(data.ref, data.phone, client_ip(request)))
+    return await _tracking(await bookings.lookup(data.ref, client_ip(request)))
 
 
 @router.get("/{ref}")
@@ -194,7 +186,6 @@ async def add_attachment(
     request: Request,
     file: Annotated[UploadFile, File()],
     x_upload_token: Annotated[str | None, Header()] = None,
-    x_order_phone: Annotated[str | None, Header()] = None,
 ):
     """Photo (max 5 MB) or video (max 50 MB), up to 5 per order."""
     order = None
@@ -205,5 +196,5 @@ async def add_attachment(
             and found["uploadUntil"] > rules.utcnow()
         ):
             order = found
-    order = order or await _order_for_phone(ref, request, x_order_phone)
+    order = order or await bookings.lookup(ref, client_ip(request))
     return await bookings.add_attachment(order, file)

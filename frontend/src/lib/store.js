@@ -40,23 +40,22 @@ export const STATUSES = [
   { id: 'cancelled', label: 'Cancelled' },
 ]
 export const statusLabel = (id) => STATUSES.find((s) => s.id === id)?.label || id
-export const lastFour = (phone) => String(phone || '').replace(/\D/g, '').slice(-4)
+export const lastFour = (phone) => String(phone || '').replace(/\D/g, '').slice(-4)  // admin screens only
 
 /* ----------------------------- my orders ------------------------------ */
-// The website remembers which orders were made (or opened) on this device, with the last 4 phone
-// digits, so they can be tracked again without typing (guests need no account).
+// The website remembers which orders were made (or opened) on this device, so they can be tracked
+// again without typing (guests need no account). The booking reference is all that is needed.
 const MY_ORDERS_KEY = 'fp_my_orders'
-const cleanMine = (list) => (Array.isArray(list) ? list.filter((o) => o?.id && o?.phone) : [])
+const cleanMine = (list) => (Array.isArray(list) ? list.filter((o) => o?.id).map((o) => ({ id: o.id })) : [])
 export function useMyOrders() {
   const list = useStored(MY_ORDERS_KEY, [])
   return useMemo(() => cleanMine(list), [list])
 }
 const myOrders = () => cleanMine(parse(readRaw(MY_ORDERS_KEY), []))
-export function rememberOrder(id, phone) {
-  const digits = lastFour(phone)
+export function rememberOrder(id) {
   const list = myOrders()
-  if (list.some((o) => o.id === id && o.phone === digits)) return
-  write(MY_ORDERS_KEY, [{ id, phone: digits }, ...list.filter((o) => o.id !== id)].slice(0, 20))
+  if (list.some((o) => o.id === id)) return
+  write(MY_ORDERS_KEY, [{ id }, ...list].slice(0, 20))
 }
 export const forgetOrder = (id) => write(MY_ORDERS_KEY, myOrders().filter((o) => o.id !== id))
 export const forgetMyOrders = () => write(MY_ORDERS_KEY, [])

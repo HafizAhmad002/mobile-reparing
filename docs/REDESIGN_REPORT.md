@@ -78,7 +78,7 @@ The `before` screenshots of the receipt and a completed order exist for computer
 | Area | State |
 |---|---|
 | Admin addresses | Refuse visitors, made-up tokens and customer tokens (tested) |
-| Another customer's order | Needs the reference and the last 4 phone digits; wrong guesses are limited (tested) |
+| Another customer's order | Needs the random booking reference (no phone digits); wrong guesses are limited (tested) |
 | Database injection, typed markup | Refused, and shown as plain text (tested for the cases in `e2e/security.spec.js`) |
 | Uploads | Size limit, and the file's real content is checked (tested) |
 | Uploaded photos and videos | No login needed: anyone holding the exact link can open it. Names are long and random |

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Printer } from 'lucide-react'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { currentUser, isAdmin } from '../lib/auth'
-import { useMyOrders } from '../lib/store'
 import { api } from '../lib/api'
 import { warrantyUntil } from '../lib/orders'
 import { deviceLabel, formatDate, formatUkPhone } from '../lib/format'
@@ -15,25 +14,20 @@ const gbp = (n) => `£${Number(n).toFixed(2)}`
 
 /*
   Printable receipt (/receipt/FP-XXXX). "Print or save as PDF" uses the browser's print window.
-  Shown to the order's customer (logged in, or with ?p=<last 4 digits>) and to the admin.
+  Shown to the order's customer (anyone with the booking reference) and to the admin.
 */
 export default function Receipt() {
   const { id } = useParams()
-  const [params] = useSearchParams()
-  const mine = useMyOrders()
-  // Customers need the phone digits (from the link, or remembered here). The admin is logged in.
-  const linked = params.get('p')?.length === 4 ? params.get('p') : ''
-  const phone = linked || mine.find((x) => x.id === id)?.phone || ''
   const [state, setState] = useState({ loading: true, order: null, error: '' })
   useEffect(() => {
     let live = true
-    const asCustomer = async () => (phone ? (await api(`/orders/${id}`, { phone })).order : null)
+    const asCustomer = async () => (await api(`/orders/${id}`)).order
     const load = async () => {
       if (!isAdmin(currentUser())) return asCustomer()
       try {
         return await api(`/admin/orders/${id}`, { admin: true })
       } catch (error) {
-        if (!phone) throw error
+        if (error.status !== 404) throw error
         return asCustomer()
       }
     }
@@ -41,12 +35,12 @@ export default function Receipt() {
       .then((order) => live && setState({ loading: false, order, error: '' }))
       .catch((error) => live && setState({ loading: false, order: null, error: error.status === 404 ? '' : error.message }))
     return () => { live = false }
-  }, [id, phone])
+  }, [id])
   const o = state.order
   useDocumentTitle(`Receipt ${o?.receipt?.number || ''} — FixZeno`, 'Repair receipt', { hidden: true })
 
   if (!o?.receipt) {
-    const text = state.loading ? 'Loading…' : state.error || 'This receipt is not available. Open it from the Track page with your booking reference and phone digits.'
+    const text = state.loading ? 'Loading…' : state.error || 'This receipt is not available. Open it from the Track page with your booking reference.'
     return <div className="grid min-h-screen place-items-center bg-page p-6 text-center"><p className="max-w-[360px] text-muted">{text}</p></div>
   }
   const r = o.receipt

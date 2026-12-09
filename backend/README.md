@@ -66,7 +66,7 @@ Use `localhost:5173` exactly. For any other address, add it to `CORS_ORIGINS` in
 ## Who uses what
 
 - **Customers have no accounts on the website.** They get a booking reference, and on the Track
-  page they enter it with the last 4 digits of their phone. (The API still has `/auth/signup` and
+  page they enter just that reference. (The API still has `/auth/signup` and
   `/auth/my-orders`, but no page uses them.)
 - **Automatic emails to customers** (these need the SMTP settings below): a thank-you with the
   tracking number when they order, a confirmation when you confirm the visit, and a thank-you with
@@ -162,8 +162,9 @@ tests/
 
 **Who is asking**
 
-- A customer, for one order: header `X-Order-Phone: <phone number or last 4 digits>`. Wrong tries
-  are limited.
+- A customer, for one order: the booking reference in the address (`/orders/FP-AB12CD`). It is
+  random (about a billion possibilities) and wrong tries are limited per visitor. Treat it like a
+  password: anyone who has it can see and change that order (message, cancel, reschedule).
 - Photos straight after booking: header `X-Upload-Token: <uploadToken>` (1 hour).
 - A logged-in person: header `Authorization: Bearer <token>`. An admin's login lasts 12 hours, a
   customer's 30 days. Booking accepts the header but doesn't need it.

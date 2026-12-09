@@ -1,7 +1,7 @@
 // What customers do: book, track, change or cancel, review, buy accessories, send a message.
 // Plus the unhappy paths: wrong input, outside the area, server down, double clicks.
 import { ADMIN, ADMIN_SITE, API } from './env.js'
-import { DIDSBURY, adminHeaders, expect, lastFour, orders, test } from './fixtures.js'
+import { DIDSBURY, adminHeaders, expect, orders, test } from './fixtures.js'
 import { openAdmin, settle, sidewaysScroll, watchErrors } from './helpers.js'
 
 const BOOK = '/book?kind=phone&brand=Apple&model=iPhone+13&issue=screen'
@@ -176,11 +176,11 @@ test.describe('booking', () => {
 })
 
 test.describe('tracking', () => {
-  test('a wrong number shows no details', async ({ page, request }) => {
+  test('a wrong reference shows no details, and no phone digits are asked for', async ({ page, request }) => {
     const [one] = await orders(request)
     await page.goto('/track')
-    await page.getByLabel('Booking reference').fill(one.id)
-    await page.getByLabel('Last 4 digits of phone').fill('0000')
+    await expect(page.getByLabel('Last 4 digits of phone')).toHaveCount(0)
+    await page.getByLabel('Booking reference').fill('FP-ZZZZZZ')
     await page.getByRole('button', { name: 'Track' }).click()
     await expect(page.getByRole('alert')).toContainText('can’t find that booking')
     await expect(page.getByText(one.customer.name)).toHaveCount(0)
@@ -192,7 +192,6 @@ test.describe('tracking', () => {
     const mine = (await orders(request)).find((o) => o.status === 'new' && o.slot?.date >= tomorrow)
     await page.goto('/track')
     await page.getByLabel('Booking reference').fill(mine.id)
-    await page.getByLabel('Last 4 digits of phone').fill(lastFour(mine))
     await page.getByRole('button', { name: 'Track' }).click()
     await expect(page.getByText(mine.id).first()).toBeVisible()
     await page.getByPlaceholder('Write a message').fill('Please ring the top bell.')
@@ -210,10 +209,10 @@ test.describe('tracking', () => {
   test('a finished repair shows the thank-you, the review and a receipt', async ({ page, request }) => {
     const errors = watchErrors(page)
     const done = (await orders(request)).find((o) => o.status === 'completed')
-    await page.goto(`/track/${done.id}?p=${lastFour(done)}`)
+    await page.goto(`/track/${done.id}`)
     await settle(page)
     await expect(page.getByText(/thank you/i).first()).toBeVisible()
-    await page.goto(`/receipt/${done.id}?p=${lastFour(done)}`)
+    await page.goto(`/receipt/${done.id}`)
     await expect(page.getByText(done.receipt.number)).toBeVisible()
     await page.emulateMedia({ media: 'print' })
     await expect(page.getByText('£89').first()).toBeVisible()
@@ -222,18 +221,16 @@ test.describe('tracking', () => {
     expect(errors).toEqual([])
   })
 
-  test('a receipt cannot be opened without the phone digits', async ({ page, request }) => {
-    const done = (await orders(request)).find((o) => o.status === 'completed')
-    await page.goto(`/receipt/${done.id}`)
-    await settle(page)
-    await expect(page.getByText(done.customer.address)).toHaveCount(0)
+  test('a receipt only opens for a real booking reference', async ({ page }) => {
+    await page.goto('/receipt/FP-ZZZZZZ')
+    await expect(page.getByText(/receipt is not available/i)).toBeVisible()
   })
 
   test('the owner reply reaches the customer', async ({ request }) => {
     const one = (await orders(request)).find((o) => o.status === 'repairing')
     const sent = await request.post(`${API}/api/admin/orders/${one.id}/messages`, { headers: await adminHeaders(request), data: { text: 'Nearly done.' } })
     expect(sent.status()).toBe(201)
-    const seen = await (await request.get(`${API}/api/orders/${one.id}`, { headers: { 'X-Order-Phone': lastFour(one) } })).json()
+    const seen = await (await request.get(`${API}/api/orders/${one.id}`)).json()
     expect(JSON.stringify(seen.order)).toContain('Nearly done.')
   })
 })

@@ -120,32 +120,21 @@ def new_order(**fields) -> dict:
     }
 
 
-def _phone_matches(order: dict, phone: str) -> bool:
-    digits = re.sub(r"\D", "", phone)
-    saved = order["customer"]["phone"]
-    if len(digits) == 4:
-        return re.sub(r"\D", "", saved).endswith(digits)
-    return rules.same_phone(saved, phone)
+async def lookup(ref: str, ip: str) -> dict:
+    """How a customer opens their order: the booking reference (like FP-AB12CD) is the key.
 
-
-async def lookup(ref: str, phone: str, ip: str) -> dict:
-    """How a customer opens their order: reference + phone number.
-
-    Wrong tries are limited per visitor AND per order, so the 4 digits can't be guessed.
+    The reference is random (about a billion possibilities). Wrong tries are limited per visitor,
+    so it can't be guessed by trying many.
     """
     ref = ref.replace(" ", "").upper()
-    limits = [
-        (f"lookup-ip:{ip}", 10, 900),
-        (f"lookup-ref:{ref}", 8, 900),
-        (f"lookup-day:{ref}", 25, 86_400),
-    ]
+    limits = [(f"lookup-ip:{ip}", 10, 900), (f"lookup-day:{ip}", 60, 86_400)]
     for key, times, seconds in limits:
         limiter.check(key, times, seconds)
     order = await database.db.orders.find_one({"_id": ref})
-    if not order or not order["customer"]["phone"] or not _phone_matches(order, phone):
+    if not order:
         for key, _, _ in limits:
             limiter.add(key)
-        raise HTTPException(404, "We can’t find that booking. Check the reference and phone.")
+        raise HTTPException(404, "We can’t find that booking. Check the booking reference.")
     return order
 
 

@@ -2,7 +2,7 @@
 // Plus the everyday jobs: search, open an order, move it on, answer a message.
 import AxeBuilder from '@axe-core/playwright'
 import { API } from './env.js'
-import { expect, lastFour, orders, test } from './fixtures.js'
+import { expect, orders, test } from './fixtures.js'
 import { ADMIN_TABS } from './routes.js'
 import { openAdmin, settle, sidewaysScroll, watchErrors } from './helpers.js'
 
@@ -130,7 +130,6 @@ test('Messages has a Past customers tab with name, email and the service done', 
 test('a warranty claim shows on the Warranty page with what the customer wrote',async ({ page, request }) => {
   const done = (await orders(request)).find((o) => o.status === 'completed' && !o.warrantyOf)
   const sent = await request.post(`${API}/api/orders/${done.id}/warranty-claim`, {
-    headers: { 'X-Order-Phone': lastFour(done) },
     data: { text: 'The screen flickers again after a day' },
   })
   expect([201, 409]).toContain(sent.status()) // 409: a claim is already open from an earlier run

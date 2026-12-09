@@ -20,7 +20,7 @@ export function RescheduleModal({ order: o, onClose }) {
   useEffect(() => {
     if (!date) return
     let live = true
-    api(`/orders/${o.id}/availability?date=${date}`, { phone: o.customer.phone })
+    api(`/orders/${o.id}/availability?date=${date}`)
       .then((r) => live && setTimes({ date, slots: r.slots, error: '' }))
       .catch((e) => live && setTimes({ date, slots: [], error: e.message }))
     return () => { live = false }

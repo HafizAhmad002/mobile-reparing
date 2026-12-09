@@ -162,24 +162,21 @@ def test_availability_leaves_out_booked_times(client):
     assert client.get(f"{API}/availability/earliest", params=params).json()
 
 
-def test_guest_tracking_needs_the_right_phone(client):
+def test_guest_tracking_needs_only_the_booking_reference(client):
     ref = book(client)["order"]["id"]
-    url = f"{API}/orders/{ref}"
-    assert client.get(url).status_code == 401
-    assert client.get(url, headers={"X-Order-Phone": "9999"}).status_code == 404
-    assert client.get(url, headers=GUEST).status_code == 200
-    found = client.post(f"{API}/orders/lookup", json={"ref": ref.lower(), "phone": PHONE})
+    assert client.get(f"{API}/orders/{ref}").status_code == 200  # no phone digits needed
+    assert client.get(f"{API}/orders/FP-NOTREAL").status_code == 404
+    found = client.post(f"{API}/orders/lookup", json={"ref": ref.lower()})
     assert found.json()["order"]["id"] == ref
+    spaced = client.post(f"{API}/orders/lookup", json={"ref": f" {ref[:3]} {ref[3:]} "})
+    assert spaced.json()["order"]["id"] == ref
 
 
-def test_guessing_the_phone_digits_is_blocked(client):
+def test_guessing_booking_references_is_blocked(client):
     ref = book(client)["order"]["id"]
-    codes = [
-        client.get(f"{API}/orders/{ref}", headers={"X-Order-Phone": f"{n:04d}"}).status_code
-        for n in range(1000, 1012)
-    ]
+    codes = [client.get(f"{API}/orders/FP-WRONG{n:02d}").status_code for n in range(12)]
     assert codes[-1] == 429
-    assert client.get(f"{API}/orders/{ref}", headers=GUEST).status_code == 429
+    assert client.get(f"{API}/orders/{ref}").status_code == 429  # the guesser is stopped
 
 
 def test_admin_routes_are_protected(client):
@@ -478,8 +475,9 @@ def test_quote_reschedule_and_cancel(client, admin):
 def test_free_times_for_moving_a_visit(client):
     ref = book(client)["order"]["id"]
     url = f"{API}/orders/{ref}/availability"
-    assert client.get(url, params={"date": tomorrow()}).status_code == 401
-    found = client.get(url, params={"date": tomorrow()}, headers=GUEST).json()
+    nothing = client.get(f"{API}/orders/FP-NOTREAL/availability", params={"date": tomorrow()})
+    assert nothing.status_code == 404
+    found = client.get(url, params={"date": tomorrow()}).json()
     # Its own time still counts as free.
     assert "10:00" in [slot["start"] for slot in found["slots"]]
     chosen = next(slot for slot in found["slots"] if slot["start"] == "11:00")
@@ -534,7 +532,8 @@ def test_uploads_are_saved_on_disk_as_links(client, admin, mongo):
     assert client.post(url, files=disguised, headers=token).status_code == 422
     huge = {"file": ("big.jpg", JPEG + b"0" * (5 * 1024 * 1024), "image/jpeg")}
     assert client.post(url, files=huge, headers=token).status_code == 422
-    assert client.post(url, files={"file": ("a.jpg", JPEG)}).status_code == 401
+    unknown = client.post(f"{API}/orders/FP-NOTREAL/attachments", files={"file": ("a.jpg", JPEG)})
+    assert unknown.status_code == 404
     assert stored_files() == 0  # refused files leave nothing behind
 
     saved = client.post(url, files={"file": ("../../crack.jpg", JPEG)}, headers=token)

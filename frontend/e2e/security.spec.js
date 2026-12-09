@@ -1,6 +1,6 @@
 // What a stranger must not be able to do. These talk to the test server directly.
 import { API } from './env.js'
-import { adminHeaders, expect, fakeMaps, lastFour, orders, test } from './fixtures.js'
+import { adminHeaders, expect, fakeMaps, orders, test } from './fixtures.js'
 import { openAdmin, watchErrors } from './helpers.js'
 
 const ADMIN_PATHS = [
@@ -19,19 +19,18 @@ test('admin addresses refuse visitors and made-up tokens', async ({ request }) =
   expect((await request.patch(`${API}/api/admin/orders/${one.id}`, { data: { price: 1 } })).status()).toBe(401)
 })
 
-test('one customer cannot open another customer’s order', async ({ request }) => {
-  const list = await orders(request)
-  const [mine, theirs] = list.filter((o) => o.customer.phone)
-  const wrong = await request.get(`${API}/api/orders/${theirs.id}`, { headers: { 'X-Order-Phone': lastFour(mine) } })
+test('an order only opens with its own booking reference', async ({ request }) => {
+  const [mine] = await orders(request)
+  const wrong = await request.get(`${API}/api/orders/FP-ZZZZZZ`)
   expect(wrong.status()).toBe(404)
-  expect((await request.get(`${API}/api/orders/${theirs.id}`)).status()).toBe(401)
-  expect(await wrong.text()).not.toContain(theirs.customer.name)
+  expect(await wrong.text()).not.toContain(mine.customer.name)
+  expect((await request.get(`${API}/api/orders/${mine.id}`)).status()).toBe(200)
 })
 
 test('private details and admin notes are not sent to the customer', async ({ request }) => {
   const done = (await orders(request)).find((o) => o.status === 'completed')
   await request.patch(`${API}/api/admin/orders/${done.id}`, { headers: await adminHeaders(request), data: { adminNotes: 'SECRET-NOTE' } })
-  const seen = await request.get(`${API}/api/orders/${done.id}`, { headers: { 'X-Order-Phone': lastFour(done) } })
+  const seen = await request.get(`${API}/api/orders/${done.id}`)
   expect(await seen.text()).not.toContain('SECRET-NOTE')
   const reviews = await (await request.get(`${API}/api/reviews`)).text()
   for (const hidden of [done.customer.phone, done.customer.address, done.customer.email, 'Taylor']) expect(reviews).not.toContain(hidden)
@@ -77,8 +76,7 @@ test('the server adds protective headers', async ({ request }) => {
 })
 
 test('wrong guesses at a booking are limited', async ({ request }) => {
-  const [one] = await orders(request)
   const statuses = []
-  for (let i = 0; i < 12; i++) statuses.push((await request.post(`${API}/api/orders/lookup`, { data: { ref: one.id, phone: String(1000 + i) } })).status())
+  for (let i = 0; i < 12; i++) statuses.push((await request.post(`${API}/api/orders/lookup`, { data: { ref: `FP-WRONG${i}` } })).status())
   expect(statuses).toContain(429)
 })

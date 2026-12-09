@@ -129,6 +129,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.origins,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    # X-Order-Phone is no longer used; it stays allowed so pages opened before the update still work
     allow_headers=["Authorization", "Content-Type", "X-Order-Phone", "X-Upload-Token"],
     expose_headers=["Content-Disposition"],
 )
