@@ -5,7 +5,8 @@ import { ArrowRight, Heart, LayoutDashboard, Menu, ShoppingCart, Truck, X } from
 import Button from './ui/Button'
 import Logo from './ui/Logo'
 import useDialog from '../hooks/useDialog'
-import { isAdminSite } from '../lib/adminSite'
+import { ADMIN_URL } from '../lib/adminSite'
+import { cameFromAdmin } from '../lib/fromAdmin'
 import { openCart, useCart, useSaved } from '../lib/cart'
 import { useAccessories } from '../lib/stock'
 
@@ -20,18 +21,16 @@ export const NAV_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-// Only shown when the website is opened at the admin's own address. Customers never see it.
-function AdminLink() {
-  if (!isAdminSite) return null
-  return (
-    <Link to="/admin" aria-label="Admin panel" title="Admin panel" className="inline-flex size-11 items-center justify-center rounded-lg border border-accent text-accent hover:bg-tint">
-      <LayoutDashboard size={18} aria-hidden="true" />
-    </Link>
-  )
-}
-
 // Track an order without any account (an icon on smaller screens; phones also have it in the menu)
+// For the owner who came here with "View website" in the admin panel, it becomes a way back to the dashboard.
 function TrackLink() {
+  if (cameFromAdmin()) {
+    return (
+      <a href={ADMIN_URL} aria-label="Back to the admin dashboard" title="Back to the admin dashboard" className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-accent px-2.5 text-sm font-semibold text-accent transition-colors hover:bg-tint">
+        <LayoutDashboard size={19} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Dashboard</span>
+      </a>
+    )
+  }
   return (
     <NavLink to="/track" title="Track your order" className={({ isActive }) => `hidden h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-semibold transition-colors md:inline-flex ${isActive ? 'bg-tint text-accent' : 'text-body hover:bg-tint hover:text-accent'}`}>
       <Truck size={19} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Track order</span>
@@ -113,7 +112,6 @@ export default function Header() {
           {/* Right actions */}
           <div className="flex items-center gap-2">
             <TrackLink />
-            <AdminLink />
             <FavouritesButton />
             <CartButton />
             <div className="hidden sm:block">
@@ -167,12 +165,13 @@ export default function Header() {
                 </button>
               </div>
               <nav aria-label="Mobile" className="flex flex-1 flex-col overflow-y-auto">
-                <Link to="/track" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-semibold text-ink">
-                  <Truck size={19} className="text-accent" aria-hidden="true" /> Track your order
-                </Link>
-                {isAdminSite && (
-                  <Link to="/admin" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-semibold text-ink">
-                    <LayoutDashboard size={19} className="text-accent" aria-hidden="true" /> Admin panel
+                {cameFromAdmin() ? (
+                  <a href={ADMIN_URL} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-accent bg-white px-4 py-3.5 text-base font-semibold text-accent">
+                    <LayoutDashboard size={19} aria-hidden="true" /> Back to the dashboard
+                  </a>
+                ) : (
+                  <Link to="/track" onClick={() => setOpen(false)} className="mb-3 flex shrink-0 items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5 text-base font-semibold text-ink">
+                    <Truck size={19} className="text-accent" aria-hidden="true" /> Track your order
                   </Link>
                 )}
                 {NAV_LINKS.map((l) => (

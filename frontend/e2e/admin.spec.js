@@ -111,6 +111,7 @@ test('after "View website" the owner gets a Dashboard button back; ordinary visi
   await expect(page).toHaveURL(/\/$/)
   const back = page.getByRole('link', { name: 'Back to the admin dashboard' })
   await expect(back).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: /track/i })).toHaveCount(0) // it takes the place of the track-order icon
   await page.goto('/prices') // still there while looking around
   await expect(back).toBeVisible()
   await back.click()
@@ -119,6 +120,7 @@ test('after "View website" the owner gets a Dashboard button back; ordinary visi
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto('/')
   await expect(visitor.getByRole('link', { name: 'Back to the admin dashboard' })).toHaveCount(0)
+  await expect(visitor.getByRole('banner').getByRole('link', { name: /track/i })).toBeVisible()
   await visitor.close()
 })
 
