@@ -375,11 +375,12 @@ test.describe('admin address', () => {
     await page.locator('form button[type="submit"]').click()
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
     const link = page.getByRole('link', { name: 'View website' }).last()
-    await expect(link).toHaveAttribute('href', 'http://localhost:5174/') // the public address, not admin.…
+    await expect(link).toHaveAttribute('href', 'http://localhost:5174/?from=admin') // the public address, not admin.…
     await link.click()
     await expect(page).toHaveURL('http://localhost:5174/')
     await expect(page.locator('input[type="email"]')).toHaveCount(0) // the public home page, not the admin login
     await expect(page.getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Back to the admin dashboard' })).toBeVisible() // the owner can return
   })
 
   test('the admin address has no public pages', async ({ page }) => {

@@ -105,6 +105,23 @@ test('"View website" leaves the admin panel for the home page (desktop menu and 
   await expect(page.getByRole('navigation', { name: 'Admin sections' })).toHaveCount(0)
 })
 
+test('after "View website" the owner gets a Dashboard button back; ordinary visitors never do', async ({ page, browser }) => {
+  await openAdmin(page, 'overview')
+  await page.getByRole('link', { name: /view website/i }).first().click()
+  await expect(page).toHaveURL(/\/$/)
+  const back = page.getByRole('link', { name: 'Back to the admin dashboard' })
+  await expect(back).toBeVisible()
+  await page.goto('/prices') // still there while looking around
+  await expect(back).toBeVisible()
+  await back.click()
+  await expect(page).toHaveURL(/\/admin/)
+  await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+  const visitor = await (await browser.newContext()).newPage()
+  await visitor.goto('/')
+  await expect(visitor.getByRole('link', { name: 'Back to the admin dashboard' })).toHaveCount(0)
+  await visitor.close()
+})
+
 test('the numbers on the schedule can be clicked to see what they count', async ({ page }) => {
   await openAdmin(page, 'schedule')
   await page.getByRole('button', { name: /completed this week/i }).click()

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import WhatsAppButton from './WhatsAppButton'
+import AdminReturn from './AdminReturn'
 import CartDrawer from './cart/CartDrawer'
 import Toaster from './ui/Toast'
 
@@ -21,6 +22,7 @@ export default function Layout() {
         <Footer />
       </Suspense>
       <WhatsAppButton />
+      <AdminReturn />
       <CartDrawer />
       <Toaster />
     </div>

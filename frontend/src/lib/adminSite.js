@@ -13,3 +13,9 @@ export const adminOpensHere = isAdminSite || !ADMIN_HOST || ['localhost', '127.0
 // The address customers use, for links sent to them from the admin panel
 export const PUBLIC_ORIGIN = (import.meta.env.VITE_SITE_URL || '').replace(/\/$/, '')
   || (isAdminSite ? window.location.origin.replace('//admin.', '//') : window.location.origin)
+
+// Where the "Dashboard" button on the public website leads: the admin's own address when there is
+// one (admin.<domain>), else /admin (on your own computer)
+export const ADMIN_URL = ADMIN_HOST && !['localhost', '127.0.0.1', '[::1]'].includes(host)
+  ? `${window.location.protocol}//${ADMIN_HOST}/`
+  : '/admin'
