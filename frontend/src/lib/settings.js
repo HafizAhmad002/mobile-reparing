@@ -51,11 +51,22 @@ function applyContact() {
   SITE.phone = phone ? formatUkPhone(phone) : SITE_DEFAULTS.phone
   SITE.phoneLink = phone ? `tel:${phone}` : SITE_DEFAULTS.phoneLink
   SITE.whatsapp = number ? `https://wa.me/${number.replace(/\D/g, '')}` : SITE_DEFAULTS.whatsapp
+  SITE.whatsappNumber = whatsapp ? formatUkPhone(whatsapp) : ''
   SITE.email = email || SITE_DEFAULTS.email
   SITE.emailLink = email ? `mailto:${email}` : SITE_DEFAULTS.emailLink
   SITE.hours = hours || SITE_DEFAULTS.hours
-  SITE.instagram = instagram || ''
-  SITE.facebook = facebook || ''
+  SITE.instagram = socialLink(instagram, 'https://instagram.com/')
+  SITE.facebook = socialLink(facebook, 'https://facebook.com/')
+}
+
+// A social link must be a full address, or it would open a page on this website. Accepts
+// "https://instagram.com/x", "instagram.com/x" and "@x" / "x".
+function socialLink(value, home) {
+  const text = String(value || '').trim()
+  if (!text) return ''
+  if (/^https?:\/\//i.test(text)) return text
+  if (/^[\w-]+(\.[\w-]+)+\//.test(text)) return `https://${text}`
+  return `${home}${text.replace(/^@/, '')}`
 }
 
 let version = 0

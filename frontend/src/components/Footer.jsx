@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Mail, MessageCircle } from 'lucide-react'
+import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { SITE } from '../data/site'
 import { useSettings } from '../lib/settings'
 import { FacebookIcon, InstagramIcon } from './ui/SocialIcons'
@@ -29,13 +29,27 @@ const COLUMNS = [
 
 const soft = 'text-tint'
 
+// One contact detail as a button: the icon and the number / address next to it
+function ContactButton({ href, Icon, label, newTab = false, children }) {
+  return (
+    <a
+      href={href}
+      aria-label={`${label}: ${children}`}
+      {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg border border-white/25 px-3.5 py-2 text-white transition-colors hover:bg-white/10"
+    >
+      <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+      <span className="break-all">{children}</span>
+    </a>
+  )
+}
+
 export default function Footer() {
   useSettings() // phone, email and hours come from Admin → Settings
-  // Only the links that exist: the owner adds Instagram / Facebook / WhatsApp in Admin → Settings
+  // Social media: icons only, and only the ones the owner added in Admin → Settings. A click opens the page.
   const socials = [
     { label: 'Instagram', href: SITE.instagram, Icon: InstagramIcon },
     { label: 'Facebook', href: SITE.facebook, Icon: FacebookIcon },
-    { label: 'WhatsApp', href: SITE.whatsapp, Icon: (p) => <MessageCircle size={18} strokeWidth={2} {...p} /> },
   ].filter((s) => s.href)
   return (
     <footer className="on-dark bg-accent text-white">
@@ -70,16 +84,14 @@ export default function Footer() {
           <h2 className="mb-3 text-sm font-semibold">Contact</h2>
           <ul className={`space-y-2.5 text-sm ${soft}`}>
             <li><a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-block max-w-[240px] leading-relaxed hover:text-white hover:underline">{SITE.address}</a></li>
-            {SITE.phone && <li><a href={SITE.phoneLink} className="break-words hover:text-white hover:underline">{SITE.phone}</a></li>}
-            {/* The email set in Admin → Settings: one button with the icon and the address, opening a new email to it */}
-            {SITE.email && (
+            {/* Phone, WhatsApp and email (set in Admin → Settings): each is one button, icon + the number/address */}
+            {SITE.phone && <li><ContactButton href={SITE.phoneLink} Icon={Phone} label="Call us">{SITE.phone}</ContactButton></li>}
+            {SITE.whatsappNumber && (
               <li>
-                <a href={SITE.emailLink} className="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg border border-white/25 px-3.5 py-2 text-white transition-colors hover:bg-white/10">
-                  <Mail size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-                  <span className="break-all">{SITE.email}</span>
-                </a>
+                <ContactButton href={SITE.whatsapp} Icon={MessageCircle} label="Chat with us on WhatsApp" newTab>{SITE.whatsappNumber}</ContactButton>
               </li>
             )}
+            {SITE.email && <li><ContactButton href={SITE.emailLink} Icon={Mail} label="Email us">{SITE.email}</ContactButton></li>}
             {SITE.hours && <li>{SITE.hours}</li>}
           </ul>
           {socials.length > 0 && <div className="mt-4 flex gap-2.5">
@@ -87,7 +99,10 @@ export default function Footer() {
               <a
                 key={label}
                 href={href}
-                aria-label={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} (opens in a new tab)`}
+                title={label}
                 className="grid size-11 place-items-center rounded-lg border border-white/25 text-white transition-colors hover:bg-white/10"
               >
                 <Icon />

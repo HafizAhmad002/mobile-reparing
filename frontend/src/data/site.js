@@ -11,6 +11,7 @@ export const SITE = {
   directions: 'https://www.google.com/maps/search/?api=1&query=181+Oldham+Road%2C+Failsworth%2C+Manchester+M35+0BX',
   price: 'Price on request', // shown wherever a price is not set yet
   whatsapp: '', // a wa.me link once the owner adds a number
+  whatsappNumber: '', // the number itself, as shown next to the WhatsApp icon (only when set)
   phone: '',
   email: '',
   phoneLink: '',
