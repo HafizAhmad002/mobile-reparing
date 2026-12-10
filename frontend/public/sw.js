@@ -1,6 +1,6 @@
 // FixZeno service worker: caches the app shell only (HTML, JS, CSS, fonts, icons).
 // Never caches data or third-party APIs (maps, address search, postcodes).
-const CACHE = 'fixzeno-shell-v1'
+const CACHE = 'fixzeno-shell-v2'
 const SHELL = ['/', '/admin', '/manifest.webmanifest', '/images/brand/icon-192.png']
 
 self.addEventListener('install', (e) => {

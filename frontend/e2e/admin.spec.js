@@ -92,6 +92,19 @@ test('the Schedule number counts new visits only, and goes away once the admin h
   await expect(schedule).not.toContainText(/\d/)
 })
 
+test('"View website" leaves the admin panel for the home page (desktop menu and phone bar)', async ({ page }) => {
+  await openAdmin(page, 'overview')
+  await page.getByRole('link', { name: /view website/i }).first().click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Admin sections' })).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await openAdmin(page, 'overview')
+  await page.getByRole('link', { name: 'View website' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('navigation', { name: 'Admin sections' })).toHaveCount(0)
+})
+
 test('the numbers on the schedule can be clicked to see what they count', async ({ page }) => {
   await openAdmin(page, 'schedule')
   await page.getByRole('button', { name: /completed this week/i }).click()
