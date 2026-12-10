@@ -65,17 +65,30 @@ export function useAdminNotificationWatcher() {
     if (n.link) navigate(n.link)
   }
 
+  // New orders and messages appear without a refresh: every few seconds while the tab is open, and
+  // straight away when the admin comes back to it or the internet returns
   useEffect(() => {
     let timer
     let stopped = false
+    const reload = () => Promise.all([notificationsResource, ordersResource, messagesResource, customersResource].map((r) => r.refresh()))
     const loop = () => {
       timer = setTimeout(async () => {
-        await Promise.all([notificationsResource, ordersResource, messagesResource, customersResource].map((r) => r.refresh()))
+        await reload()
         if (!stopped) loop()
-      }, document.visibilityState === 'visible' ? 20000 : 60000)
+      }, document.visibilityState === 'visible' ? 8000 : 60000)
     }
+    const now = () => { if (document.visibilityState === 'visible') reload() }
     loop()
-    return () => { stopped = true; clearTimeout(timer) }
+    document.addEventListener('visibilitychange', now)
+    window.addEventListener('focus', now)
+    window.addEventListener('online', now)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', now)
+      window.removeEventListener('focus', now)
+      window.removeEventListener('online', now)
+    }
   }, [])
 
   // Announce new ones (toast / browser notification / sound)

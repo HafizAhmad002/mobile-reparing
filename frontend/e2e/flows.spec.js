@@ -237,6 +237,25 @@ test.describe('tracking', () => {
     expect(errors).toEqual([])
   })
 
+  test('when the admin confirms, the customer sees it without refreshing the page', async ({ page, request }) => {
+    const free = await (await request.get(`${API}/api/availability/earliest?lat=53.4167&lon=-2.2306`)).json()
+    const slot = free[free.length - 1]
+    const made = await request.post(`${API}/api/orders/repairs`, { data: {
+      customer: { name: 'Live Lee', phone: '07700 900777', email: 'live@example.com', address: '1 Live Road', postcode: 'M20 6AG' },
+      device: { kind: 'phone', brand: 'Apple', model: 'iPhone 12' }, issues: ['screen'], location: { lat: 53.4167, lon: -2.2306 },
+      slot: { date: slot.date, start: slot.start },
+    } })
+    expect(made.status()).toBe(201)
+    const ref = (await made.json()).order.id
+    await page.goto(`/track/${ref}`)
+    await expect(page.getByText('Thank you for your booking!')).toBeVisible()
+    // The admin confirms the visit; the page is not reloaded
+    const confirm = await request.post(`${API}/api/admin/orders/${ref}/status`, { data: { status: 'confirmed' }, headers: await adminHeaders(request) })
+    expect(confirm.ok()).toBeTruthy()
+    await expect(page.getByText('Thank you for your booking!')).toHaveCount(0, { timeout: 15_000 })
+    await expect(page.getByText('Confirmed').first()).toBeVisible()
+  })
+
   test('a receipt only opens for a real booking reference', async ({ page }) => {
     await page.goto('/receipt/FP-ZZZZZZ')
     await expect(page.getByText(/receipt is not available/i)).toBeVisible()
