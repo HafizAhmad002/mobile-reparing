@@ -252,22 +252,39 @@ async def completed(order: dict, google_review_link: str = "") -> str:
     return await _to_customer(order, completed_text(order, google_review_link))
 
 
-async def _to_admins(order: dict, subject: str, body: str) -> None:
-    """Every admin who has not switched "Email me" off in Admin -> Settings."""
-    if not ready():
-        return
+async def _admin_recipients() -> list[str]:
+    """Every admin who has not switched "Email me" off in Admin -> Settings, plus the business email
+    saved in Admin -> Settings (the address the owner actually reads). No address twice."""
+    found = []
     async for admin in database.db.users.find(
         {"role": "admin", "adminPrefs.emailOrders": {"$ne": False}}
     ):
+        found.append(admin["email"])
+    if not found:
+        return []  # every admin switched the emails off
+    saved = await database.db.config.find_one({"_id": "settings"}) or {}
+    business = str(saved.get("business", {}).get("email", "")).strip()
+    if business and "@" in business:
+        found.append(business)
+    unique: dict[str, str] = {}
+    for address in found:
+        unique.setdefault(address.lower(), address)
+    return list(unique.values())
+
+
+async def _to_admins(ref: str, subject: str, body: str) -> None:
+    if not ready():
+        return
+    for address in await _admin_recipients():
         try:
-            await run_in_threadpool(_send, admin["email"], subject, body)
+            await run_in_threadpool(_send, address, subject, body)
         except (OSError, smtplib.SMTPException) as error:
-            log.warning("Email about %s was not sent: %s", order["_id"], type(error).__name__)
+            log.warning("Email about %s was not sent: %s", ref, type(error).__name__)
 
 
 async def new_order(order: dict) -> None:
     """Runs after the customer has had their answer. A mail problem never affects the order."""
-    await _to_admins(order, *_text(order))
+    await _to_admins(order["_id"], *_text(order))
 
 
 async def new_message(order: dict, text: str) -> None:
@@ -282,7 +299,24 @@ async def new_message(order: dict, text: str) -> None:
         "",
         f"{_admin_address()}/admin?tab=orders&open={order['_id']}",
     ]
-    await _to_admins(order, f"New message about {order['_id']}", "\n".join(lines))
+    await _to_admins(order["_id"], f"New message about {order['_id']}", "\n".join(lines))
+
+
+async def new_contact(message_id: str, data) -> None:
+    """Someone filled in the Contact form: tell the admin by email too."""
+    lines = [
+        f"From: {data.name}",
+        f"Email or phone: {data.contact}",
+        *([f"Phone: {data.phone}"] if data.phone else []),
+        *([f"Phone model: {data.phone_model}"] if data.phone_model else []),
+        f"Topic: {data.topic}",
+        "",
+        _one_line(data.message, 1000),
+        "",
+        f"{_admin_address()}/admin?tab=messages&open={message_id}",
+    ]
+    subject = f"New message from {_one_line(data.name, 60)}: {_one_line(data.topic, 60)}"
+    await _to_admins(message_id, subject, "\n".join(lines))
 
 
 async def test_message(to: str) -> str:

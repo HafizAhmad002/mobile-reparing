@@ -310,6 +310,41 @@ def test_email_for_new_orders(client, admin, monkeypatch):
     assert client.post(f"{prefs}/test-email", headers=admin).json() == {"result": "failed"}
 
 
+def test_business_email_and_contact_form_reach_the_owner_by_email(client, admin, monkeypatch):
+    FakeSMTP.sent, FakeSMTP.broken = [], False
+    monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+    config = get_settings()
+    monkeypatch.setattr(config, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(config, "smtp_user", "robot@example.com")
+    business = {"techName": "Ali", "warrantyMonths": 3, "email": "Owner@Shop.example.com"}
+    saved = client.put(f"{API}/admin/settings", json={"business": business}, headers=admin)
+    assert saved.status_code == 200
+
+    # A new order: the admin login and the business email both get it
+    book(client, start="09:00")
+    owners = sorted(m["To"] for m in FakeSMTP.sent)
+    assert owners == sorted([ADMIN["email"], "owner@shop.example.com", "sam@example.com"])
+
+    # The Contact form: both get it, with what the person wrote
+    FakeSMTP.sent = []
+    form = {
+        "name": "Kim", "contact": "kim@example.com", "topic": "Screen",
+        "message": "Do you fix a Pixel 8?",
+    }
+    assert client.post(f"{API}/contact", json=form).status_code == 201
+    got = sorted(m["To"] for m in FakeSMTP.sent)
+    assert got == sorted([ADMIN["email"], "owner@shop.example.com"])
+    first = FakeSMTP.sent[0]
+    assert "Do you fix a Pixel 8?" in first.get_content() and "Kim" in first["Subject"]
+
+    # Every admin switched the emails off: nothing is sent to the business email either
+    client.put(f"{API}/admin/preferences", json={"emailOrders": False}, headers=admin)
+    FakeSMTP.sent = []
+    assert client.post(f"{API}/contact", json=form).status_code == 201
+    assert FakeSMTP.sent == []
+    client.delete(f"{API}/admin/settings", headers=admin)
+
+
 def test_completing_sends_a_thank_you_and_asks_for_a_review(client, admin, monkeypatch):
     FakeSMTP.sent, FakeSMTP.broken = [], False
     monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)

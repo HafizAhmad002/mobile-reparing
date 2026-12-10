@@ -5,9 +5,9 @@ from datetime import date, timedelta
 from pathlib import PurePosixPath
 from typing import Annotated
 
-from fastapi import APIRouter, File, Header, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Header, HTTPException, Query, UploadFile
 
-from app import bookings, database, files, rules, schemas
+from app import bookings, database, files, mail, rules, schemas
 from app.security import limit, token_hash
 from app.shared import load_settings, notify_admin
 
@@ -136,7 +136,7 @@ async def earliest(lat: Latitude, lon: Longitude, postcode: Postcode = ""):
 
 
 @router.post("/contact", status_code=201, dependencies=[limit("contact", 5, 3600)])
-async def contact(data: schemas.Contact):
+async def contact(data: schemas.Contact, tasks: BackgroundTasks):
     """`id` and `uploadToken` let the sender add photos for 1 hour (header X-Upload-Token)."""
     if data.website:  # only robots fill in the hidden field
         return {"ok": True}
@@ -157,6 +157,7 @@ async def contact(data: schemas.Contact):
         f"{data.name} · {data.message[:80]}",
         f"/admin?tab=messages&open={result.inserted_id}",
     )
+    tasks.add_task(mail.new_contact, str(result.inserted_id), data)
     return {"ok": True, "id": str(result.inserted_id), "uploadToken": upload_token}
 
 
