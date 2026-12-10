@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import WebsiteLink from './WebsiteLink'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import { H1 } from '../sections/home/HomeHeading'
@@ -56,7 +56,7 @@ export default function AdminLogin() {
           {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
           <Button type="submit" variant="dark" size="lg" disabled={busy} className="w-full">{busy ? 'Please wait…' : 'Log in'}</Button>
         </form>
-        <Link to="/" className="mt-6 block text-center text-sm font-semibold text-accent hover:underline">Back to the website</Link>
+        <WebsiteLink className="mt-6 block text-center text-sm font-semibold text-accent hover:underline">Back to the website</WebsiteLink>
       </div>
     </div>
   )

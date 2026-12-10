@@ -352,6 +352,20 @@ test.describe('admin address', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
   })
 
+  test('"View website" in the admin panel leaves the admin address for the public website', async ({ page }) => {
+    await page.goto(ADMIN_SITE)
+    await page.locator('input[type="email"]').fill(ADMIN.email)
+    await page.locator('input[type="password"]').fill(ADMIN.password)
+    await page.locator('form button[type="submit"]').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+    const link = page.getByRole('link', { name: 'View website' }).last()
+    await expect(link).toHaveAttribute('href', 'http://localhost:5174/') // the public address, not admin.…
+    await link.click()
+    await expect(page).toHaveURL('http://localhost:5174/')
+    await expect(page.locator('input[type="email"]')).toHaveCount(0) // the public home page, not the admin login
+    await expect(page.getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
+  })
+
   test('the admin address has no public pages', async ({ page }) => {
     await page.goto(`${ADMIN_SITE}/services`)
     await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()

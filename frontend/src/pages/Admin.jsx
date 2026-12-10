@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ButtonSize } from '../components/ui/buttonSize'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { BarChart3, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LogOut, Mail, MessageCircle, Navigation, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react'
 import Button from '../components/ui/Button'
+import WebsiteLink from '../components/admin/WebsiteLink'
 import AdminLogin from '../components/admin/AdminLogin'
 import Overview from '../components/admin/Overview'
 import Orders from '../components/admin/Orders'
@@ -219,7 +220,7 @@ function Dashboard() {
         </div>
         <nav className="mt-6 space-y-0.5" aria-label="Admin sections">{SECTIONS.map((s) => navItem(s, false))}</nav>
         <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
-          <Link to="/" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-tint hover:bg-white/10 hover:text-white"><ExternalLink size={18} aria-hidden="true" /> View website</Link>
+          <WebsiteLink className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-tint hover:bg-white/10 hover:text-white"><ExternalLink size={18} aria-hidden="true" /> View website</WebsiteLink>
           <button type="button" onClick={lock} className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-tint hover:bg-white/10 hover:text-white"><LogOut size={18} aria-hidden="true" /> Log out</button>
         </div>
       </aside>
@@ -234,7 +235,7 @@ function Dashboard() {
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setSearching(true)} aria-label="Search" className="grid size-10 place-items-center rounded-full text-body hover:bg-white"><Search size={18} /></button>
             <NotificationBell onViewAll={() => go('notifications')} />
-            <Link to="/" aria-label="View website" className="grid size-10 place-items-center rounded-full text-body hover:bg-white"><ExternalLink size={18} /></Link>
+            <WebsiteLink aria-label="View website" className="grid size-10 place-items-center rounded-full text-body hover:bg-white"><ExternalLink size={18} /></WebsiteLink>
             <button type="button" onClick={lock} aria-label="Log out" className="grid size-10 place-items-center rounded-full text-body hover:bg-white"><LogOut size={18} /></button>
           </div>
         </div>
