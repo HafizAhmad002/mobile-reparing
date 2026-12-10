@@ -89,6 +89,22 @@ test.describe('booking', () => {
     await expect(page.getByRole('button', { name: 'Review' })).toBeDisabled()
   })
 
+  test('an address we cannot place or an outside postcode explains it under the map, even after a day is picked', async ({ page }) => {
+    await page.route(/photon\.komoot\.io\/api/, (r) => r.fulfill({ json: { features: [] } }))
+    await toDetails(page)
+    const address = page.getByRole('combobox', { name: /Address we should visit/ })
+    // An address that is not on the map and no postcode: the customer is told what to do
+    await address.fill('12 Nowhere Lane, Atlantis')
+    await page.getByLabel('Full name').click()
+    await page.getByRole('button', { name: /Preferred day/ }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /^Tomorrow$/ }).click()
+    await expect(page.getByText(/couldn’t (find|place) that address/).first()).toBeVisible()
+    // A postcode outside Manchester: the red "we don't cover this area" box shows under the map
+    await page.getByLabel('Postcode (optional)').fill('LS1 4AP')
+    await expect(page.getByRole('alert').filter({ hasText: 'Sorry, we don’t cover this area yet' }).first()).toBeVisible()
+    await expect(page.getByText('Times are only shown for addresses in our service area.')).toBeVisible()
+  })
+
   test('book a repair, see the tracking number, and the draft is cleared', async ({ page, request }) => {
     const errors = watchErrors(page)
     await toDetails(page)

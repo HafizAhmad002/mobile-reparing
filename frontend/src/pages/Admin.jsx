@@ -28,6 +28,11 @@ import { dayKey } from '../components/admin/shared'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { clearAdminData, deleteMessage, messagesResource, notificationsResource, ordersResource, prefsResource, setMessageRead, useMessages, useOrders } from '../lib/store'
 
+// Which scheduled visits the admin has already looked at (kept on this device)
+const SEEN_KEY = 'fixzeno.seenVisits'
+const readSeenVisits = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)) || []) } catch { return new Set() } }
+const saveSeenVisits = (set) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...set])) } catch { /* storage full or blocked: the badge just shows again */ } }
+
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, text: 'Your business at a glance.' },
   { id: 'current', label: 'Current order', icon: Navigation, text: 'The job to do now. Complete it and the next one appears.' },
@@ -186,8 +191,21 @@ function Dashboard() {
   const openOrder = orders.find((o) => o.id === openId)
   const section = [...SECTIONS, ...EXTRA].find((s) => s.id === tab)
   const today = dayKey(new Date())
+  // Schedule badge: visits (today or later) that this admin has not looked at yet. Opening Schedule clears it;
+  // a new booking, or a visit moved to another time, shows it again. Finished and cancelled visits never count.
+  const visitKeys = orders
+    .filter((o) => o.type === 'repair' && !['cancelled', 'completed'].includes(o.status) && o.slot?.start && o.slot.date >= today)
+    .map((o) => `${o.id}|${o.slot.date}|${o.slot.start}`)
+  const [seenVisits, setSeenVisits] = useState(readSeenVisits)
+  const visitsSig = visitKeys.join(',')
+  useEffect(() => {
+    if (tab !== 'schedule') return
+    const next = new Set(visitsSig ? visitsSig.split(',') : [])
+    setSeenVisits((prev) => { const same = prev.size === next.size && [...next].every((k) => prev.has(k)); return same ? prev : next })
+    saveSeenVisits(next)
+  }, [tab, visitsSig])
   const badges = {
-    schedule: orders.filter((o) => o.type === 'repair' && o.status !== 'cancelled' && o.slot?.date === today && o.slot.start).length,
+    schedule: visitKeys.filter((k) => !seenVisits.has(k)).length,
     orders: orders.filter((o) => o.status === 'new' && !o.warrantyOf).length,
     warranty: orders.filter((o) => o.warrantyOf && o.status === 'new').length,
     messages: messages.filter((m) => !m.read).length,

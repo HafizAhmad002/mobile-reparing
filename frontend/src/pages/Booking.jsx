@@ -211,10 +211,12 @@ export default function Booking() {
   const point = spot || pcPoint
   // We only repair inside our Manchester service area (map pin first, else the looked-up postcode)
   const area = serviceStatus({ point, postcode: form.postcode })
-  const outOfArea = area === 'out'
+  // The server has the final say: when it answers "we don’t cover this area", show that too
+  const [serverOut, setServerOut] = useState('') // the address (as sent to the server) it said no to
+  const where = point && area !== 'out' ? `lat=${point.lat}&lon=${point.lon}&postcode=${encodeURIComponent(form.postcode.trim().slice(0, 10))}` : ''
+  const outOfArea = area === 'out' || (Boolean(where) && serverOut === where)
   // Free times come from the server: it knows the technician's other visits
   const [reload, setReload] = useState(0) // raised to ask again, e.g. after a time was taken
-  const where = point && !outOfArea ? `lat=${point.lat}&lon=${point.lon}&postcode=${encodeURIComponent(form.postcode.trim().slice(0, 10))}` : ''
   const dayKey = where && form.date ? `${where}&date=${form.date}#${reload}` : ''
   const [dayTimes, setDayTimes] = useState({ key: '', slots: [], taken: [], error: '' })
   useEffect(() => {
@@ -223,7 +225,11 @@ export default function Booking() {
     // A short wait, so typing or dragging the map doesn't send a request each time
     const timer = setTimeout(() => {
       api(`/availability?${dayKey.split('#')[0]}`, { signal: ctrl.signal })
-        .then((r) => setDayTimes({ key: dayKey, slots: r.slots.map(toSlot), taken: (r.taken || []).map(toTaken), error: '' }))
+        .then((r) => {
+          const out = /cover this area/i.test(r.closedReason || '')
+          setServerOut(out ? dayKey.split('&date=')[0] : '')
+          setDayTimes({ key: dayKey, slots: r.slots.map(toSlot), taken: (r.taken || []).map(toTaken), error: '' })
+        })
         .catch((e) => { if (e.name !== 'AbortError') setDayTimes({ key: dayKey, slots: [], taken: [], error: e.message }) })
     }, 300)
     return () => { clearTimeout(timer); ctrl.abort() }
@@ -504,6 +510,9 @@ export default function Booking() {
                       </Suspense>
                       {notFound && !point && <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">We couldn’t find that address on the map. Type your postcode below to see the free times.</p>}
                       {pinBusy && <p className="mt-1.5 text-xs font-semibold text-accent" role="status">Finding your address and postcode…</p>}
+                      {!point && !pinBusy && !outOfArea && !notFound && (form.address.trim() || form.postcode.trim()) && (
+                        <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">We couldn’t place that address, so we can’t tell if we cover it. We only repair phones in Manchester. Pick an address from the list, move the pin, or type a full Manchester postcode (for example M20 4AB).</p>
+                      )}
                       {outOfArea ? (
                         <div className="mt-2 rounded-lg border border-[#F4C7C3] bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
                           <p className="font-bold">Sorry, we don’t cover this area yet</p>

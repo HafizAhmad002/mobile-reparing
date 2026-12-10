@@ -64,6 +64,34 @@ test('completing a repair: the discount comes off the price and cannot be bigger
   expect((await orders(request)).find((o) => o.id === one.id).status).toBe('repairing')
 })
 
+test('the Schedule number counts new visits only, and goes away once the admin has looked', async ({ page, request }) => {
+  const free = await (await request.get(`${API}/api/availability/earliest?lat=53.4167&lon=-2.2306`)).json()
+  const book = (n, slot) => request.post(`${API}/api/orders/repairs`, { data: {
+    customer: { name: `Badge ${n}`, phone: `07700 90041${n}`, email: `badge${n}@example.com`, address: '1 Badge Road', postcode: 'M20 6AG' },
+    device: { kind: 'phone', brand: 'Apple', model: 'iPhone 12' }, issues: ['screen'], location: { lat: 53.4167, lon: -2.2306 },
+    slot: { date: slot.date, start: slot.start },
+  } })
+  expect((await book(1, free[0])).status()).toBe(201)
+  const menu = page.getByRole('navigation', { name: 'Admin sections' }).first()
+  const schedule = menu.getByRole('button', { name: /^Schedule/ })
+  await page.addInitScript(() => { if (!sessionStorage.getItem('badge-test')) { localStorage.removeItem('fixzeno.seenVisits'); sessionStorage.setItem('badge-test', '1') } })
+  await openAdmin(page, 'overview')
+  await expect(schedule).toContainText(/\d/) // a visit nobody has looked at yet
+  await schedule.click()
+  await expect(schedule).not.toContainText(/\d/) // opened: the number is gone
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+  await page.getByRole('button', { name: /^Overview/ }).first().click()
+  await expect(schedule).not.toContainText(/\d/) // and stays gone
+  // A new booking brings it back (1), until Schedule is opened again
+  expect((await book(2, free[1] || free[0])).status()).toBeLessThan(500)
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+  await expect(schedule).toContainText('1')
+  await schedule.click()
+  await expect(schedule).not.toContainText(/\d/)
+})
+
 test('the numbers on the schedule can be clicked to see what they count', async ({ page }) => {
   await openAdmin(page, 'schedule')
   await page.getByRole('button', { name: /completed this week/i }).click()
