@@ -142,7 +142,7 @@ export default function Select({
               aria-label={`Search ${label || ariaLabel || 'options'}`}
               aria-controls={ids.list}
               aria-activedescendant={shown[active] ? ids.opt(active) : undefined}
-              className="h-11 w-full rounded-lg bg-page pl-9 pr-3 text-[15px] outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
+              className="h-11 w-full rounded-lg bg-page pl-9 pr-3 text-[15px] outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
         )}

@@ -71,6 +71,13 @@
     @apply font-sans bg-page text-ink antialiased;
   }
 
+  /* Example text inside empty boxes: light grey, so it reads as a hint, not as something typed in */
+  ::placeholder {
+    color: #a7b0aa;
+    opacity: 1;
+    font-weight: 400;
+  }
+
   /* One clear focus ring for keyboard users, everywhere */
   :focus-visible {
     outline: 2px solid var(--color-accent);

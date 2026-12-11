@@ -118,7 +118,7 @@ export default function PriceTable() {
           <Search size={17} strokeWidth={2.2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input id="price-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={kind === 'phone' ? 'e.g. iPhone 14 Pro or A54' : 'e.g. iPad Air or Tab S9'}
             onKeyDown={(e) => { if (e.key === 'Enter' && !shownModel && offered.length) { e.preventDefault(); pickModel(offered[0].brand, offered[0].model) } }}
-            className="h-12 w-full rounded-lg border border-field bg-white pl-11 pr-11 text-[15px] outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
+            className="h-12 w-full rounded-lg border border-field bg-white pl-11 pr-11 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-tint hover:text-ink"><X size={15} /></button>}
         </div>
         {offered.length > 0 && (

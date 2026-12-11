@@ -63,7 +63,7 @@ function TrackBox() {
       <label htmlFor="contact-ref" className="mt-4 block text-sm text-muted">Booking reference (shown after you book)</label>
       <div className="mt-2 flex gap-2">
         <input id="contact-ref" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="FP-XXXXXX" maxLength={12}
-          className="h-12 min-w-0 flex-1 rounded-lg border border-field bg-white px-4 text-[15px] uppercase outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" />
+          className="h-12 min-w-0 flex-1 rounded-lg border border-field bg-white px-4 text-[15px] uppercase outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
         <Button type="submit">Track</Button>
       </div>
     </form>

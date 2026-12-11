@@ -17,7 +17,7 @@ function SearchBox({ id, label, value, onChange, placeholder }) {
       <label htmlFor={id} className="sr-only">{label}</label>
       <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
       <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="h-[52px] w-full rounded-lg border border-field bg-white pl-12 pr-4 text-[15px] outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" />
+        className="h-[52px] w-full rounded-lg border border-field bg-white pl-12 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
     </div>
   )
 }

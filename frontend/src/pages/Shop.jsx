@@ -141,7 +141,7 @@ export default function Shop() {
             <label htmlFor="shop-search" className="sr-only">Search accessories</label>
             <Search size={19} strokeWidth={2} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input id="shop-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search accessories, e.g. USB-C cable"
-              className="h-14 w-full rounded-lg border border-field bg-white pl-14 pr-12 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
+              className="h-14 w-full rounded-lg border border-field bg-white pl-14 pr-12 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
             {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-tint hover:text-ink"><X size={16} /></button>}
           </div>
           {favourites > 0 && (

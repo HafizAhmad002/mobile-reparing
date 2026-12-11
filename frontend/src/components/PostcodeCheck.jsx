@@ -31,7 +31,7 @@ export default function PostcodeCheck({ id = 'postcode-check', placeholder = 'Yo
         <input
           id={id} value={pc} onChange={(e) => { setPc(e.target.value.toUpperCase()); setResult(null) }}
           placeholder={placeholder} autoComplete="postal-code"
-          className="h-[52px] min-w-0 shrink-0 rounded-lg border border-field bg-white px-4 sm:flex-1 text-[15px] outline-none placeholder:normal-case placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent"
+          className="h-[52px] min-w-0 shrink-0 rounded-lg border border-field bg-white px-4 sm:flex-1 text-[15px] outline-none placeholder:normal-case focus:border-accent focus:ring-2 focus:ring-accent"
         />
         <button type="submit" disabled={busy} className="h-[52px] shrink-0 rounded-lg bg-accent px-6 text-[15px] font-semibold text-white hover:bg-accent-dark disabled:bg-field">{busy ? 'Checking…' : 'Find your area'}</button>
       </form>
