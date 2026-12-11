@@ -7,7 +7,13 @@ import { formatDate } from './format'
 import { PUBLIC_ORIGIN } from './adminSite'
 
 export const FLOW = ['new', 'confirmed', 'on-the-way', 'repairing', 'completed']
-export const nextStatus = (s) => FLOW[FLOW.indexOf(s) + 1] || null
+// Accessories are delivered, not repaired: no "repairing" step, and the steps have delivery names
+export const ACCESSORY_FLOW = ['new', 'confirmed', 'on-the-way', 'completed']
+export const flowFor = (o) => (o?.type === 'accessory' ? ACCESSORY_FLOW : FLOW)
+const ACCESSORY_LABELS = { new: 'Order placed', confirmed: 'Confirmed', 'on-the-way': 'Out for delivery', completed: 'Delivered' }
+// The name of a status for this order (accessory orders use delivery words)
+export const stepLabel = (o, status, fallback) => (o?.type === 'accessory' && ACCESSORY_LABELS[status]) || fallback
+export const nextStatus = (s, o) => { const flow = flowFor(o); return flow[flow.indexOf(s) + 1] || null }
 export const canCancel = (s) => !['completed', 'cancelled'].includes(s)
 export const UNDO_MIN = 10
 export const CANCEL_REASONS = ['Customer cancelled', 'No answer at the door', 'Not repairable', 'Other']
@@ -45,10 +51,12 @@ const completedText = (o) => {
 }
 export const reviewRequestText = (o) => `Hi ${firstName(o)}, thank you for choosing FixZeno! Could you leave us a quick review? ${reviewLink(o)}`
 export const MESSAGES = {
-  confirmed: (o) => (o.warrantyOf
+  confirmed: (o) => (o.type === 'accessory' ? `Your order ${o.id} is confirmed. We will let you know when it is on its way.` : o.warrantyOf
     ? `Your warranty claim ${o.id} is accepted. Our technician will visit you: ${visitText(o)}.`
     : `Your repair request ${o.id} is accepted. Technician visit: ${visitText(o)}.`),
-  'on-the-way': (o) => `Your technician is on the way. Booking details: ${trackLink(o)}`,
+  'on-the-way': (o) => (o.type === 'accessory'
+    ? `Your order ${o.id} is on its way to you. Details: ${trackLink(o)}`
+    : `Your technician is on the way. Booking details: ${trackLink(o)}`),
   repairing: () => 'Your repair has started.',
   completed: completedText,
   cancelled: (o) => `Your booking ${o.id} has been cancelled${o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.`,

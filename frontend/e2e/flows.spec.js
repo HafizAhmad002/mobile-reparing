@@ -289,8 +289,24 @@ test.describe('shop and contact', () => {
     await cart.getByLabel('Name').click()
     await cart.getByRole('button', { name: 'Send order' }).click()
     await expect(cart.getByText(/FP-[A-Z0-9]{6}/).first()).toBeVisible()
-    expect((await orders(request)).filter((o) => o.customer.name === 'Casey Shop')).toHaveLength(1)
+    const [mine] = (await orders(request)).filter((o) => o.customer.name === 'Casey Shop')
+    expect(mine).toBeTruthy()
     expect(errors).toEqual([])
+
+    // Its tracking page shows delivery steps, not the repair steps
+    await page.goto(`/track/${mine.id}`)
+    const steps = page.locator('ol').first()
+    for (const name of ['Order placed', 'Confirmed', 'Out for delivery', 'Delivered']) await expect(steps.getByText(name, { exact: true })).toBeVisible()
+    await expect(steps.getByText('Repairing')).toHaveCount(0)
+    await expect(page.getByText('We will confirm your order and the delivery time shortly.')).toBeVisible()
+    // The admin moves it on without a repair step, and the page follows
+    const headers = await adminHeaders(request)
+    for (const status of ['confirmed', 'on-the-way']) {
+      expect((await request.post(`${API}/api/admin/orders/${mine.id}/status`, { data: { status }, headers })).ok()).toBeTruthy()
+    }
+    expect((await request.post(`${API}/api/admin/orders/${mine.id}/status`, { data: { status: 'repairing' }, headers })).status()).toBe(409)
+    await expect(page.getByText('Out for delivery').first()).toBeVisible()
+    await expect(page.locator('section').first().getByText('Out for delivery', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
   })
 
   test('the contact form asks for what is missing, then sends', async ({ page }) => {

@@ -34,8 +34,9 @@ def move(client, admin, ref, status, **extra):
     return response.json()
 
 
-def finish(client, admin, ref):
-    for status in ("confirmed", "on-the-way", "repairing"):
+def finish(client, admin, ref, accessory=False):
+    steps = ("confirmed", "on-the-way") if accessory else ("confirmed", "on-the-way", "repairing")
+    for status in steps:
         move(client, admin, ref, status)
     return move(client, admin, ref, "completed", completion=DONE)
 
@@ -673,7 +674,12 @@ def test_accessory_prices_and_stock(client, admin):
         rows = client.get(f"{API}/admin/accessories", headers=admin).json()
         return next(r for r in rows if r["id"] == "glass")["stock"]
 
-    finish(client, admin, order["id"])
+    # Accessories are delivered: there is no "repairing" step
+    move(client, admin, order["id"], "confirmed")
+    move(client, admin, order["id"], "on-the-way")
+    url = f"{API}/admin/orders/{order['id']}/status"
+    assert client.post(url, json={"status": "repairing"}, headers=admin).status_code == 409
+    move(client, admin, order["id"], "completed", completion=DONE)
     assert stock() == 1
     client.post(f"{API}/admin/orders/{order['id']}/undo", headers=admin)
     assert stock() == 3

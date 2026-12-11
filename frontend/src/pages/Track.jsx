@@ -12,7 +12,7 @@ import { RescheduleModal, CancelOrderModal, WarrantyModal } from '../components/
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { STATUSES, forgetMyOrders, forgetOrder, rememberOrder, statusLabel, useMyOrders } from '../lib/store'
 import { lookupOrder, useOrderList, useTrackedOrder } from '../lib/tracking'
-import { FLOW, PAYMENT_NAMES, answerQuote, customerCanChange, thankYouNote, warrantyUntil } from '../lib/orders'
+import { PAYMENT_NAMES, flowFor, stepLabel, answerQuote, customerCanChange, thankYouNote, warrantyUntil } from '../lib/orders'
 import { deviceLabel, formatDate, formatDateTime, orderPriceLabel } from '../lib/format'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
@@ -23,17 +23,18 @@ const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
 // Steps with the time each one happened
 function Timeline({ o }) {
   const reduce = useReducedMotion()
-  const idx = FLOW.indexOf(o.status)
+  const flow = flowFor(o) // accessory orders: delivery steps, no repair
+  const idx = flow.indexOf(o.status)
   const when = (s) => (s === 'new' ? o.createdAt : [...(o.statusHistory || [])].reverse().find((h) => h.to === s)?.at)
-  const pct = idx <= 0 ? 0 : (idx / (FLOW.length - 1)) * 100
+  const pct = idx <= 0 ? 0 : (idx / (flow.length - 1)) * 100
   return (
     <div className="relative">
       <div className="absolute left-[17px] top-4 bottom-4 w-0.5 bg-line sm:left-4 sm:right-4 sm:top-[17px] sm:bottom-auto sm:h-0.5 sm:w-auto" aria-hidden="true" />
       {/* Progress line (desktop): grows when the status moves on */}
       <motion.div className="absolute left-4 top-[17px] hidden h-0.5 bg-accent sm:block" aria-hidden="true"
-        initial={false} animate={{ width: `calc(${pct}% * 0.8)` }} transition={{ duration: reduce ? 0 : 0.6 }} />
-      <ol className="relative grid gap-4 sm:grid-cols-5">
-        {FLOW.map((s, i) => {
+        initial={false} animate={{ width: `calc(${pct}% * ${(flow.length - 1) / flow.length})` }} transition={{ duration: reduce ? 0 : 0.6 }} />
+      <ol className={`relative grid gap-4 ${flow.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-5'}`}>
+        {flow.map((s, i) => {
           const done = i <= idx
           const current = i === idx
           return (
@@ -43,7 +44,7 @@ function Timeline({ o }) {
                 <span className="relative">{done ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>
               </span>
               <span className="sm:mt-2 sm:block">
-                <span className={`block text-sm font-semibold ${done ? 'text-ink' : 'text-muted'}`}>{label(s)}</span>
+                <span className={`block text-sm font-semibold ${done ? 'text-ink' : 'text-muted'}`}>{stepLabel(o, s, label(s))}</span>
                 {done && when(s) && <span className="block text-xs text-muted">{formatDateTime(when(s))}</span>}
               </span>
             </li>
@@ -58,9 +59,10 @@ function OrderView({ o, toReview }) {
   const [modal, setModal] = useState(null)
   const prev = useRef(o.status)
   // Tell the customer when the status changes while the page is open
+  const statusName = stepLabel(o, o.status, label(o.status))
   useEffect(() => {
-    if (prev.current !== o.status) { toast(`Update: ${label(o.status)}`, { tone: 'info' }); prev.current = o.status }
-  }, [o.status])
+    if (prev.current !== o.status) { toast(`Update: ${statusName}`, { tone: 'info' }); prev.current = o.status }
+  }, [o.status, statusName])
   const until = warrantyUntil(o)
   const underWarranty = o.type === 'repair' && o.status === 'completed' && until && until > new Date()
   const wa = SITE.whatsapp && `${SITE.whatsapp}?text=${encodeURIComponent(`Hi, it’s about my repair ${o.id}`)}`
@@ -73,17 +75,17 @@ function OrderView({ o, toReview }) {
             <p className="text-sm text-muted">{o.id}</p>
             <h2 className="text-2xl font-bold tracking-[-0.02em]">{o.type === 'accessory' ? 'Accessories order' : deviceLabel(o.device?.brand, o.device?.model)}</h2>
           </div>
-          <span className={`rounded-lg px-4 py-1.5 text-sm font-semibold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-danger-tint text-danger' : 'bg-tint text-accent'}`}>{statusLabel(o.status)}</span>
+          <span className={`rounded-lg px-4 py-1.5 text-sm font-semibold ${o.status === 'completed' ? 'bg-success-tint text-success' : o.status === 'cancelled' ? 'bg-danger-tint text-danger' : 'bg-tint text-accent'}`}>{stepLabel(o, o.status, statusLabel(o.status))}</span>
         </div>
         {o.status === 'cancelled'
-          ? <p className="mt-6 rounded-2xl bg-danger-tint p-4 text-sm text-danger">This booking was cancelled{o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.</p>
+          ? <p className="mt-6 rounded-2xl bg-danger-tint p-4 text-sm text-danger">This {o.type === 'accessory' ? 'order' : 'booking'} was cancelled{o.cancelReason ? ` (${o.cancelReason.toLowerCase()})` : ''}.</p>
           : <div className="mt-8"><Timeline o={o} /></div>}
       </section>
 
       {o.status === 'new' && (
         <section className="rounded-xl border border-line bg-success-tint p-5">
           <h2 className="text-lg font-bold text-success">Thank you for your {o.type === 'accessory' ? 'order' : 'booking'}!</h2>
-          <p className="mt-1 text-sm text-body">Your tracking number is <b>{o.id}</b>. We will confirm the time and price shortly.</p>
+          <p className="mt-1 text-sm text-body">Your tracking number is <b>{o.id}</b>. {o.type === 'accessory' ? 'We will confirm your order and the delivery time shortly.' : 'We will confirm the time and price shortly.'}</p>
         </section>
       )}
 

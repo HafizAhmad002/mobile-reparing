@@ -74,7 +74,7 @@ async def change_status(ref: str, change: schemas.StatusChange) -> dict:
     # One transaction: the status, receipt number and stock change together or not at all.
     async def work(session):
         order = await bookings.get(ref, session)
-        if not rules.can_move(order["status"], change.status):
+        if not rules.can_move(order["status"], change.status, order["type"]):
             raise HTTPException(409, f"Can’t go from “{order['status']}” to “{change.status}”.")
         now = rules.utcnow()
         if change.status == "cancelled":

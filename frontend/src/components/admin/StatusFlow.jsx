@@ -9,13 +9,15 @@ import { toast } from '../ui/Toast'
 import { STATUSES, getOrders, updateOrder } from '../../lib/store'
 import { BUSINESS } from '../../data/business'
 import { SCHEDULE } from '../../data/schedule'
-import { CANCEL_REASONS, FLOW, MESSAGES, PAYMENT_NAMES, UNDO_MIN, canCancel, canUndo, changeStatus, nextStatus, reviewRequestText, thankYouNote, undoStatus, whatsappLink } from '../../lib/orders'
+import { CANCEL_REASONS, MESSAGES, flowFor, PAYMENT_NAMES, UNDO_MIN, canCancel, canUndo, changeStatus, nextStatus, reviewRequestText, thankYouNote, undoStatus, whatsappLink } from '../../lib/orders'
 import { freeSlots, isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../../lib/schedule'
 import { formatDate, formatDateTime, lastBookableDay } from '../../lib/format'
 
 const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
 // The four buttons, in order. Only the next one can be pressed.
 const STEPS = [['confirmed', 'Confirm', 'Confirmed'], ['on-the-way', 'On the way', 'On the way'], ['repairing', 'Repairing', 'Repairing'], ['completed', 'Complete', 'Completed']]
+// Accessory orders are delivered: no repair step
+const DELIVERY_STEPS = [['confirmed', 'Confirm', 'Confirmed'], ['on-the-way', 'Out for delivery', 'Out for delivery'], ['completed', 'Delivered', 'Delivered']]
 // The same for the thank-you sent when a job is completed
 const DONE_NOTE = {
   sent: ['The thank-you has been emailed.', 'success'],
@@ -63,7 +65,7 @@ export function ConfirmModal({ o, onClose }) {
     onClose()
   }
   return (
-    <Modal open onClose={onClose} title={claim ? 'Confirm the warranty visit' : 'Confirm the visit'} text={claim ? 'Choose the day and time. The customer is emailed that the warranty claim is accepted and when the technician will come.' : 'Check the time, then confirm. The customer gets a confirmation email.'} width={560}>
+    <Modal open onClose={onClose} title={claim ? 'Confirm the warranty visit' : o.type === 'accessory' ? 'Confirm the order and delivery time' : 'Confirm the visit'} text={claim ? 'Choose the day and time. The customer is emailed that the warranty claim is accepted and when the technician will come.' : 'Check the time, then confirm. The customer gets a confirmation email.'} width={560}>
       <div className="space-y-4">
         <DatePicker label="Day" min={todayISO()} max={lastBookableDay()} value={date} onChange={(v) => { setDate(v); setStart(null) }} isDisabled={(iso) => (!isWorkDay(iso) ? 'closed' : timeOffOn(iso) ? 'time off' : false)} />
         <div>
@@ -80,7 +82,7 @@ export function ConfirmModal({ o, onClose }) {
         {chosen && <p className="rounded-2xl bg-page p-3.5 text-sm text-body">Message: “{MESSAGES.confirmed({ ...o, slot: { date, time: `${timeLabel(chosen.start)} – ${timeLabel(chosen.start + SCHEDULE.serviceMin)}` } })}”</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={!chosen || busy}><Check size={16} /> Confirm visit</Button>
+          <Button onClick={save} disabled={!chosen || busy}><Check size={16} /> {o.type === 'accessory' ? 'Confirm order' : 'Confirm visit'}</Button>
         </div>
       </div>
     </Modal>
@@ -182,9 +184,12 @@ function CancelModal({ o, onClose }) {
 /* ------------------------------- status flow ------------------------------- */
 export default function StatusFlow({ o }) {
   const [modal, setModal] = useState(null) // 'confirm' | 'complete' | 'cancel'
-  const next = nextStatus(o.status)
+  const next = nextStatus(o.status, o)
   const cancelled = o.status === 'cancelled'
-  const idx = FLOW.indexOf(o.status)
+  const flow = flowFor(o)
+  const idx = flow.indexOf(o.status)
+  const delivery = o.type === 'accessory'
+  const steps = delivery ? DELIVERY_STEPS : STEPS
   const msg = MESSAGES[o.status] && o.status !== 'new' ? MESSAGES[o.status](o) : null
   const wa = msg ? whatsappLink(o, msg) : null
 
@@ -198,14 +203,14 @@ export default function StatusFlow({ o }) {
     const r = await changeStatus(o, next)
     setBusy(false)
     if (!r.ok) return
-    toast(next === 'on-the-way' ? 'On the way.' : 'Repair started.')
+    toast(next === 'on-the-way' ? (delivery ? 'Out for delivery.' : 'On the way.') : 'Repair started.')
   }
 
   return (
     <div>
-      <ol className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Order progress">
-        {STEPS.map(([id, todo, doneText], i) => {
-          const done = !cancelled && FLOW.indexOf(id) <= idx
+      <ol className={`grid grid-cols-2 gap-2 ${delivery ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`} aria-label="Order progress">
+        {steps.map(([id, todo, doneText], i) => {
+          const done = !cancelled && flow.indexOf(id) <= idx
           const active = !cancelled && id === next
           return (
             <li key={id}>

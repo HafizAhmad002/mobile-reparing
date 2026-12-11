@@ -423,15 +423,24 @@ def fits_at(schedule: dict, visits: list[Visit], day: date, start: int, point: d
 # ---------------------------------------------------------------- order steps
 
 FLOW = ["new", "confirmed", "on-the-way", "repairing", "completed"]
+# Accessories are delivered, not repaired: no "repairing" step
+ACCESSORY_FLOW = ["new", "confirmed", "on-the-way", "completed"]
 OPEN_STATUSES = FLOW[:-1]
 UNDO_MINUTES = 10
 CHANGE_LIMIT_HOURS = 2
 
 
-def can_move(from_status: str, to_status: str) -> bool:
+def flow_for(order_type: str) -> list[str]:
+    return ACCESSORY_FLOW if order_type == "accessory" else FLOW
+
+
+def can_move(from_status: str, to_status: str, order_type: str = "repair") -> bool:
     if to_status == "cancelled":
         return from_status in OPEN_STATUSES
-    return from_status in OPEN_STATUSES and to_status == FLOW[FLOW.index(from_status) + 1]
+    flow = flow_for(order_type)
+    if from_status not in flow[:-1]:
+        return False
+    return to_status == flow[flow.index(from_status) + 1]
 
 
 def customer_can_change(order: dict) -> bool:
