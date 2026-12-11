@@ -402,6 +402,34 @@ test.describe('admin address', () => {
     await expect(page.getByRole('link', { name: 'Back to the admin dashboard' })).toBeVisible() // the owner can return
   })
 
+  test('the admin login has "Forgot password?", and the emailed link opens a new-password form', async ({ page }) => {
+    await page.goto(ADMIN_SITE)
+    await page.getByRole('button', { name: 'Forgot password?' }).click()
+    await expect(page.getByRole('heading', { name: 'Forgot password' })).toBeVisible()
+    // Without email set up on the server, the owner is told so
+    await page.getByLabel('Email').fill(ADMIN.email)
+    await page.getByRole('button', { name: 'Email me a link' }).click()
+    await expect(page.getByRole('alert')).toContainText(/email is not set up/i)
+    // With email set up: "check your email"
+    await page.route(`${API}/api/auth/forgot-password`, (r) => r.fulfill({ json: { ok: true } }))
+    await page.getByRole('button', { name: 'Email me a link' }).click()
+    await expect(page.getByText('Check your email')).toBeVisible()
+    await page.getByRole('button', { name: 'Back to log in' }).click()
+    await expect(page.getByRole('heading', { name: 'Admin' })).toBeVisible()
+
+    // The link from the email: an old or wrong one is refused with a clear message
+    await page.goto(`${ADMIN_SITE}/?reset=not-a-real-token-1234567890`)
+    await expect(page.getByRole('heading', { name: 'New password' })).toBeVisible()
+    await page.getByLabel('New password', { exact: true }).fill('short')
+    await page.getByLabel('New password again').fill('short')
+    await page.getByRole('button', { name: 'Save and log in' }).click()
+    await expect(page.getByRole('alert')).toContainText('at least 10 characters')
+    await page.getByLabel('New password', { exact: true }).fill('a-long-new-password')
+    await page.getByLabel('New password again').fill('a-long-new-password')
+    await page.getByRole('button', { name: 'Save and log in' }).click()
+    await expect(page.getByRole('alert')).toContainText(/expired|already used/i)
+  })
+
   test('the admin address has no public pages', async ({ page }) => {
     await page.goto(`${ADMIN_SITE}/services`)
     await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()

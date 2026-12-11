@@ -40,13 +40,14 @@ async def create_admin(email: str, name: str, password: str) -> None:
 async def create_first_admin() -> None:
     """Make the admin named by ADMIN_EMAIL and ADMIN_PASSWORD in `.env`, if it doesn't exist.
 
-    An existing admin is left alone, so restarting never changes a password.
+    Once any admin exists nothing is done, so restarting never changes a password, and an admin
+    who changed their login email in Admin -> Settings does not get the old account back.
     """
     config = get_settings()
     email = config.admin_email.strip().lower()
     if not email or not config.admin_password:
         return
-    if await database.db.users.find_one({"email": email, "role": "admin"}):
+    if await database.db.users.find_one({"role": "admin"}):
         return
     if len(config.admin_password) < MIN_PASSWORD:
         log.warning("Admin not created: ADMIN_PASSWORD needs %s+ characters.", MIN_PASSWORD)

@@ -35,7 +35,7 @@ const SECTIONS = [
   { id: 'templates', label: 'Templates', icon: MessageSquareText },
   { id: 'stock', label: 'Accessories', icon: Package },
   { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'password', label: 'Password', icon: Lock },
+  { id: 'password', label: 'Login & password', icon: Lock },
 ]
 const PRICE_VIEWS = [['models', 'By phone or tablet model'], ['services', 'My services'], ['groups', 'Whole groups (bulk)']]
 

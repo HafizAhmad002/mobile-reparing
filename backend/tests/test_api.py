@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import re
 import time
 
 import httpx
@@ -1059,3 +1060,59 @@ def test_reset_puts_prices_back(client, admin):
     assert client.delete(f"{API}/admin/settings", headers=admin).status_code == 200
     settings = client.get(f"{API}/settings").json()
     assert settings["modelPrices"] == {} and settings["services"] == []
+
+
+def test_forgot_password_emails_a_one_time_link(client, admin, monkeypatch):
+    FakeSMTP.sent, FakeSMTP.broken = [], False
+    monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+    config = get_settings()
+    forgot = f"{API}/auth/forgot-password"
+    # Without email set up the owner is told, instead of waiting for nothing
+    assert client.post(forgot, json={"email": ADMIN["email"]}).status_code == 503
+    monkeypatch.setattr(config, "smtp_host", "smtp.example.com")
+    monkeypatch.setattr(config, "smtp_user", "robot@example.com")
+
+    # Unknown address: the same answer, and no email
+    assert client.post(forgot, json={"email": "nobody@example.com"}).json() == {"ok": True}
+    assert FakeSMTP.sent == []
+    assert client.post(forgot, json={"email": ADMIN["email"]}).json() == {"ok": True}
+    [message] = FakeSMTP.sent
+    assert message["To"] == ADMIN["email"]
+    token = re.search(r"reset=([\w-]+)", message.get_content()).group(1)
+
+    reset = f"{API}/auth/reset-password"
+    short = client.post(reset, json={"token": token, "newPassword": "short-pw"})
+    assert short.status_code == 422
+    done = client.post(reset, json={"token": token, "newPassword": "brand-new-password-1"})
+    assert done.status_code == 200 and done.json()["user"]["role"] == "admin"
+    # Once only; the old password and old logins stop working
+    again = client.post(reset, json={"token": token, "newPassword": "another-password-2"})
+    assert again.status_code == 400
+    assert client.get(f"{API}/auth/me", headers=admin).status_code == 401
+    login = client.post(f"{API}/auth/login", json=ADMIN)
+    assert login.status_code == 401
+    new = {"email": ADMIN["email"], "password": "brand-new-password-1"}
+    assert client.post(f"{API}/auth/login", json=new).status_code == 200
+
+
+def test_admin_can_change_the_login_email(client, admin):
+    url = f"{API}/auth/change-email"
+    wrong = {"currentPassword": "not-it", "newEmail": "boss@shop.example.com"}
+    assert client.post(url, json=wrong, headers=admin).status_code == 422
+    right = {"currentPassword": ADMIN["password"], "newEmail": "Boss@Shop.example.com"}
+    changed = client.post(url, json=right, headers=admin)
+    assert changed.status_code == 200
+    assert changed.json()["user"]["email"] == "boss@shop.example.com"
+    assert client.get(f"{API}/auth/me", headers=admin).status_code == 401  # others logged out
+    new = {"email": "boss@shop.example.com", "password": ADMIN["password"]}
+    assert client.post(f"{API}/auth/login", json=new).status_code == 200
+    assert client.post(f"{API}/auth/login", json=ADMIN).status_code == 401
+    # A restart does not bring the old admin back from .env
+    config = get_settings()
+    old = config.admin_email, config.admin_password
+    config.admin_email, config.admin_password = ADMIN["email"], ADMIN["password"]
+    try:
+        client.portal.call(admins.create_first_admin)
+    finally:
+        config.admin_email, config.admin_password = old
+    assert client.post(f"{API}/auth/login", json=ADMIN).status_code == 401

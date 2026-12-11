@@ -2,12 +2,14 @@
 customers to their own orders. Sign-up only ever makes customers; admins are made in code
 (`.env` or `create_admin.py`)."""
 
+import secrets
+from datetime import timedelta
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pymongo.errors import DuplicateKeyError
 
-from app import bookings, database, schemas
+from app import bookings, database, mail, schemas
 from app.config import get_settings
 from app.rules import utcnow
 from app.security import (
@@ -17,12 +19,14 @@ from app.security import (
     hash_password,
     limit,
     limiter,
+    token_hash,
     verify_password,
 )
 
 router = APIRouter(prefix="/auth", tags=["login"])
 MIN_ADMIN_PASSWORD = 10
 THIS_COMPUTER = {"localhost", "127.0.0.1", "::1"}
+RESET_MINUTES = 30
 PROXY_HEADERS = ("x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip",
                  "forwarded", "via")
 
@@ -150,4 +154,63 @@ async def change_password(data: schemas.ChangePassword, user: CurrentUser):
     if user["role"] == "admin" and len(data.new_password) < MIN_ADMIN_PASSWORD:
         raise HTTPException(422, f"Admin passwords need at least {MIN_ADMIN_PASSWORD} characters.")
     updated = await _end_sessions(user, passwordHash=hash_password(data.new_password))
+    return _logged_in(updated)
+
+
+@router.post("/change-email")
+async def change_email(data: schemas.ChangeEmail, user: CurrentUser):
+    """A new login email. Needs the current password; other devices are logged out."""
+    key = f"email:{user['_id']}"
+    limiter.check(key, 5, 900)
+    if not verify_password(data.current_password, user["passwordHash"]):
+        limiter.add(key)
+        raise HTTPException(422, "Your current password is not correct.")
+    if data.new_email == user["email"]:
+        raise HTTPException(422, "That is already your login email.")
+    if await database.db.users.find_one({"email": data.new_email}):
+        raise HTTPException(409, "Another account already uses this email.")
+    try:
+        updated = await _end_sessions(user, email=data.new_email)
+    except DuplicateKeyError as error:
+        raise HTTPException(409, "Another account already uses this email.") from error
+    return _logged_in(updated)
+
+
+def _reset_link(token: str) -> str:
+    config = get_settings()
+    if config.admin_url:
+        return f"{config.admin_url.rstrip('/')}/?reset={token}"
+    return f"{config.frontend_url.rstrip('/')}/admin?reset={token}"
+
+
+@router.post("/forgot-password", dependencies=[limit("forgot", 5, 3600)])
+async def forgot_password(data: schemas.ForgotPassword, tasks: BackgroundTasks):
+    """Emails an admin a link to choose a new password. The answer is the same whether or not the
+    email belongs to an admin, so nobody can use this to find out who the admin is."""
+    if not mail.ready():
+        raise HTTPException(503, "Email is not set up on the server yet, so no link can be sent.")
+    limiter.hit(f"forgot:{data.email}", 3, 3600)
+    user = await database.db.users.find_one({"email": data.email, "role": "admin"})
+    if user:
+        token = secrets.token_urlsafe(32)
+        reset = {"hash": token_hash(token), "until": utcnow() + timedelta(minutes=RESET_MINUTES)}
+        await database.db.users.update_one({"_id": user["_id"]}, {"$set": {"reset": reset}})
+        # Sent after answering, so the time taken does not tell whether the email is an admin's
+        tasks.add_task(mail.password_reset, user["email"], _reset_link(token))
+    return {"ok": True}
+
+
+@router.post("/reset-password", dependencies=[limit("reset", 10, 3600)])
+async def reset_password(data: schemas.ResetPassword):
+    """Sets the new password from the emailed link (once), logs out every device, logs in here."""
+    user = await database.db.users.find_one(
+        {"reset.hash": token_hash(data.token), "reset.until": {"$gt": utcnow()}}
+    )
+    if not user:
+        raise HTTPException(400, "This link has expired or was already used. Ask for a new one.")
+    if user["role"] == "admin" and len(data.new_password) < MIN_ADMIN_PASSWORD:
+        raise HTTPException(422, f"Admin passwords need at least {MIN_ADMIN_PASSWORD} characters.")
+    await database.db.users.update_one({"_id": user["_id"]}, {"$unset": {"reset": ""}})
+    updated = await _end_sessions(user, passwordHash=hash_password(data.new_password))
+    limiter.clear(f"forgot:{user['email']}")
     return _logged_in(updated)

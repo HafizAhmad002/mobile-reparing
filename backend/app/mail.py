@@ -319,6 +319,32 @@ async def new_contact(message_id: str, data) -> None:
     await _to_admins(message_id, subject, "\n".join(lines))
 
 
+def _reset_text(link: str) -> tuple[str, str]:
+    body = "\n".join(
+        [
+            "Someone asked to reset the password for the FixZeno admin panel.",
+            "",
+            "Choose a new password here (the link works for 30 minutes, once):",
+            link,
+            "",
+            "If this was not you, ignore this email: your password stays the same.",
+        ]
+    )
+    return "Reset your FixZeno admin password", body
+
+
+async def password_reset(to: str, link: str) -> bool:
+    """The "Forgot password?" email. False when it could not be sent."""
+    if not ready():
+        return False
+    try:
+        await run_in_threadpool(_send, to, *_reset_text(link))
+    except (OSError, smtplib.SMTPException) as error:
+        log.warning("Password reset email was not sent: %s", type(error).__name__)
+        return False
+    return True
+
+
 async def test_message(to: str) -> str:
     """For the "Send me a test email" button: "sent", "off", "login" or "failed" (no secrets)."""
     if not ready():

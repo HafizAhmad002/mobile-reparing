@@ -70,6 +70,20 @@ class ChangePassword(Schema):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class ChangeEmail(Schema):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_email: Email
+
+
+class ForgotPassword(Schema):
+    email: Email
+
+
+class ResetPassword(Schema):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 # ---------------------------------------------------------------- ordering
 
 
