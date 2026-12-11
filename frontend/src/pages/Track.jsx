@@ -20,6 +20,15 @@ import { H1 } from '../components/sections/home/HomeHeading'
 
 const label = (id) => STATUSES.find((s) => s.id === id)?.label || id
 
+// Accessory orders: when the parcel left, or when it arrived
+const stepAt = (o, status) => [...(o.statusHistory || [])].reverse().find((h) => h.to === status)?.at
+function deliveryWhen(o) {
+  if (o.status === 'completed' && stepAt(o, 'completed')) return `Delivered ${formatDateTime(stepAt(o, 'completed'))}`
+  if (o.status === 'on-the-way' && stepAt(o, 'on-the-way')) return `Out for delivery since ${formatDateTime(stepAt(o, 'on-the-way'))}`
+  if (o.status === 'confirmed') return 'Confirmed. We will let you know when it is out for delivery.'
+  return 'We will confirm your order soon.'
+}
+
 // Steps with the time each one happened
 function Timeline({ o }) {
   const reduce = useReducedMotion()
@@ -121,7 +130,7 @@ function OrderView({ o, toReview }) {
 
       {o.status === 'on-the-way' && (
         <p className="flex items-center gap-2 rounded-xl border border-line bg-white p-5 text-lg font-bold">
-          <span className="size-2.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> Your technician is on the way
+          <span className="size-2.5 animate-pulse rounded-full bg-success" aria-hidden="true" /> {o.type === 'accessory' ? `Your order is out for delivery${stepAt(o, 'on-the-way') ? ` (left at ${formatDateTime(stepAt(o, 'on-the-way'))})` : ''}` : 'Your technician is on the way'}
         </p>
       )}
 
@@ -129,7 +138,7 @@ function OrderView({ o, toReview }) {
         <section className="rounded-xl border border-line bg-white p-5">
           <h2 className="text-lg font-bold">{o.type === 'accessory' ? 'Delivery' : 'Your visit'}</h2>
           <dl className="mt-3 space-y-2.5 text-sm">
-            <div className="flex gap-3"><CalendarDays size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">When</dt><dd className="font-semibold">{o.slot?.date ? `${formatDate(o.slot.date, { year: true })}, ${o.slot.time || ''}` : 'We will call you to arrange a time'}</dd></div></div>
+            <div className="flex gap-3"><CalendarDays size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">When</dt><dd className="font-semibold">{o.type === 'accessory' ? deliveryWhen(o) : o.slot?.date ? `${formatDate(o.slot.date, { year: true })}, ${o.slot.time || ''}` : 'We will call you to arrange a time'}</dd></div></div>
             <div className="flex gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">Address</dt><dd className="font-semibold">{[o.customer?.address, o.customer?.postcode].filter(Boolean).join(', ') || '—'}</dd>{o.notes && <dd className="text-xs text-muted">Access notes: {o.notes}</dd>}</div></div>
             <div className="flex gap-3"><Wallet size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">Price</dt><dd className="font-semibold">{o.price != null ? `£${Number(o.price).toFixed(2)}` : orderPriceLabel(o) === '—' ? (o.type === 'accessory' ? 'We will confirm the price with you' : 'Confirmed with you before we start') : orderPriceLabel(o)}</dd>{o.price == null && o.type !== 'accessory' && <dd className="text-xs text-muted">Final price agreed before any work starts.</dd>}</div></div>
           </dl>

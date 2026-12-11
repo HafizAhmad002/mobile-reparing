@@ -217,6 +217,25 @@ def completed_text(order: dict, google_review_link: str = "") -> tuple[str, str]
     return f"Thank you from FixZeno ({order['_id']})", "\n".join(lines)
 
 
+def out_for_delivery_text(order: dict) -> tuple[str, str]:
+    """Accessory orders: the parcel has left."""
+    person = order["customer"]
+    now = rules.london_now()
+    when = rules.time_label(now.hour * 60 + now.minute)
+    lines = [
+        _hello(order),
+        "",
+        f"Your order {order['_id']} left us at {when} and is on its way to you.",
+        f"Address: {', '.join(x for x in (person['address'], person['postcode']) if x)}",
+        "",
+        "Follow your order here:",
+        _link(order),
+        "",
+        "FixZeno",
+    ]
+    return f"Your order is out for delivery ({order['_id']})", "\n".join(lines)
+
+
 def will_email(order: dict) -> bool:
     return bool(order["customer"].get("email")) and ready()
 
@@ -246,6 +265,10 @@ async def received(order: dict) -> None:
 
 async def confirmed(order: dict) -> str:
     return await _to_customer(order, confirmation_text(order))
+
+
+async def out_for_delivery(order: dict) -> str:
+    return await _to_customer(order, out_for_delivery_text(order))
 
 
 async def completed(order: dict, google_review_link: str = "") -> str:

@@ -32,6 +32,13 @@ const EMAIL_NOTE = {
   off: ['Confirmed. Emails are switched off for now, so tell the customer yourself.', 'info'],
   none: ['Confirmed. This customer has no email, so tell them yourself.', 'info'],
 }
+// What happened to the "out for delivery" email (accessory orders)
+const SENT_NOTE = {
+  sent: ['The customer has been emailed.', 'success'],
+  failed: ['The email could not be sent, so tell the customer yourself.', 'error'],
+  off: ['Emails are switched off for now.', 'info'],
+  none: ['This customer has no email.', 'info'],
+}
 const pounds = (n) => `£${Number(n).toFixed(2)}`
 const PAYMENTS = Object.entries(PAYMENT_NAMES).map(([value, label]) => ({ value, label }))
 
@@ -91,6 +98,7 @@ export function ConfirmModal({ o, onClose }) {
 
 /* -------------------------------- complete -------------------------------- */
 function CompleteModal({ o, onClose }) {
+  const delivery = o.type === 'accessory' // delivered, not repaired: no parts or warranty
   const [f, setF] = useState({ price: o.price ?? o.estimate?.max ?? '', discount: '', parts: '', partsCost: '', payment: 'cash', warrantyMonths: BUSINESS.warrantyMonths || 3, notes: '', thankYou: thankYouNote(o) })
   const [sendWa, setSendWa] = useState(Boolean(o.customer?.phone))
   const [error, setError] = useState('')
@@ -108,7 +116,7 @@ function CompleteModal({ o, onClose }) {
     // The WhatsApp tab is opened by the click itself, or the browser would block it
     const tab = sendWa ? window.open('', '_blank') : null
     // `price` sent on is what the customer pays, after the discount
-    const r = await changeStatus(o, 'completed', { completion: { ...f, price: pays, discount } })
+    const r = await changeStatus(o, 'completed', { completion: { ...f, price: pays, discount, ...(delivery ? { parts: '', partsCost: '', warrantyMonths: 0 } : {}) } })
     if (!r.ok) { tab?.close(); setBusy(false); return setError(r.error) }
     const wa = whatsappLink(r.order, MESSAGES.completed(r.order))
     if (tab && wa) {
@@ -117,20 +125,22 @@ function CompleteModal({ o, onClose }) {
       updateOrder(r.order.id, { reviewRequestedAt: new Date().toISOString() })
     } else tab?.close()
     const [text, tone] = DONE_NOTE[r.order.emailStatus] || ['', 'success']
-    toast(`Completed. Receipt ${r.order.receipt.number}. ${text}`, { tone, action: wa && !tab ? { label: 'WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') } : undefined })
+    toast(`${delivery ? 'Delivered' : 'Completed'}. Receipt ${r.order.receipt.number}. ${text}`, { tone, action: wa && !tab ? { label: 'WhatsApp', onClick: () => window.open(wa, '_blank', 'noopener') } : undefined })
     onClose()
   }
   return (
-    <Modal open onClose={onClose} title="Complete the repair" text="This creates a receipt and sends the customer a thank-you with the price, warranty and review link." width={560}>
+    <Modal open onClose={onClose} title={delivery ? 'Mark as delivered' : 'Complete the repair'} text={delivery ? 'This creates a receipt and sends the customer a thank-you with the price.' : 'This creates a receipt and sends the customer a thank-you with the price, warranty and review link.'} width={560}>
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Price (£)" type="number" min="0" step="0.01" inputMode="decimal" value={f.price} onChange={(e) => { set({ price: e.target.value }); setError('') }} />
           <Field label="Discount (£, optional)" type="number" min="0" step="0.01" inputMode="decimal" value={f.discount} onChange={(e) => { set({ discount: e.target.value }); setError('') }} placeholder="0.00" />
           <Select label="Payment" value={f.payment} onChange={(v) => set({ payment: v })} options={PAYMENTS} />
           <p className="flex items-end pb-2 text-sm text-body" aria-live="polite">{discount > 0 && discount <= price ? <span>Customer pays <b className="text-ink">{pounds(pays)}</b> <span className="text-muted">({pounds(price)} less {pounds(discount)})</span></span> : <span className="text-muted">Customer pays <b className="text-ink">{pounds(price)}</b></span>}</p>
+          {!delivery && <>
           <Field label="Parts used (optional)" value={f.parts} onChange={(e) => set({ parts: e.target.value })} placeholder="e.g. Screen, adhesive" />
           <Field label="Parts cost (£, optional)" type="number" min="0" step="0.01" value={f.partsCost} onChange={(e) => set({ partsCost: e.target.value })} />
           <Select label="Warranty" value={f.warrantyMonths} onChange={(v) => set({ warrantyMonths: v })} options={[1, 3, 6, 12].map((m) => ({ value: m, label: `${m} month${m > 1 ? 's' : ''}` }))} />
+          </>}
           <Field label="Notes (optional)" value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Work done" />
         </div>
         <label className="block">
@@ -149,7 +159,7 @@ function CompleteModal({ o, onClose }) {
         {error && <p className="text-sm font-semibold text-danger">{error}</p>}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>Not yet</Button>
-          <Button onClick={save} disabled={busy}><Check size={16} /> Complete</Button>
+          <Button onClick={save} disabled={busy}><Check size={16} /> {delivery ? 'Delivered' : 'Complete'}</Button>
         </div>
       </div>
     </Modal>
@@ -196,14 +206,20 @@ export default function StatusFlow({ o }) {
   const [busy, setBusy] = useState(false)
 
   const advance = async () => {
-    if (next === 'confirmed') return setModal('confirm')
+    // Accessory orders are not tied to the visit schedule: "Confirm" confirms straight away, any time
+    if (next === 'confirmed' && !delivery) return setModal('confirm')
     if (next === 'completed') return setModal('complete')
     if (busy) return
     setBusy(true)
     const r = await changeStatus(o, next)
     setBusy(false)
     if (!r.ok) return
-    toast(next === 'on-the-way' ? (delivery ? 'Out for delivery.' : 'On the way.') : 'Repair started.')
+    if (next === 'confirmed') return toast('Order confirmed.')
+    if (next === 'on-the-way' && delivery) {
+      const [text, tone] = SENT_NOTE[r.order.emailStatus] || ['', 'success']
+      return toast(`Out for delivery. The customer can see the time it left.${text ? ` ${text}` : ''}`, { tone })
+    }
+    toast(next === 'on-the-way' ? 'On the way.' : 'Repair started.')
   }
 
   return (

@@ -305,8 +305,35 @@ test.describe('shop and contact', () => {
       expect((await request.post(`${API}/api/admin/orders/${mine.id}/status`, { data: { status }, headers })).ok()).toBeTruthy()
     }
     expect((await request.post(`${API}/api/admin/orders/${mine.id}/status`, { data: { status: 'repairing' }, headers })).status()).toBe(409)
-    await expect(page.getByText('Out for delivery').first()).toBeVisible()
-    await expect(page.locator('section').first().getByText('Out for delivery', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+    // The customer sees, without refreshing, that the parcel is out and when it left
+    await expect(page.getByText(/Your order is out for delivery \(left at/)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(/Out for delivery since/)).toBeVisible()
+  })
+
+  test('the admin confirms an accessory order with one click (no day or time to choose), then sends it out', async ({ page, request }) => {
+    const items = await (await request.get(`${API}/api/accessories`)).json()
+    const item = (items.items || items).find((i) => i.stock == null || i.stock > 0)
+    const made = await request.post(`${API}/api/orders/accessories`, { data: {
+      customer: { name: 'Parcel Pat', phone: '07700 900555', email: '', address: '3 Parcel Road', postcode: 'M20 6AG' },
+      device: { kind: 'phone', brand: 'Apple', model: 'iPhone 12' }, items: [{ id: item.id, qty: 1 }],
+    } })
+    expect(made.status(), await made.text()).toBe(201)
+    const mine = (await made.json()).order
+    await openAdmin(page, 'orders', `&open=${mine.id}`)
+    await page.getByRole('button', { name: /^1?\s*Confirm$/ }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0) // no "choose a day" box
+    await expect.poll(async () => (await orders(request)).find((o) => o.id === mine.id).status).toBe('confirmed')
+    await page.getByRole('button', { name: /Out for delivery/ }).click()
+    await expect.poll(async () => (await orders(request)).find((o) => o.id === mine.id).status).toBe('on-the-way')
+    // "Delivered" asks only for the price and payment (no parts or warranty)
+    await page.getByRole('button', { name: /Delivered/ }).first().click()
+    const box = page.getByRole('dialog', { name: 'Mark as delivered' })
+    await expect(box).toBeVisible()
+    await expect(box.getByText('Parts used (optional)')).toHaveCount(0)
+    await box.getByLabel('Price (£)').fill('12')
+    await box.getByRole('checkbox').uncheck().catch(() => {})
+    await box.getByRole('button', { name: 'Delivered' }).click()
+    await expect.poll(async () => (await orders(request)).find((o) => o.id === mine.id).status).toBe('completed')
   })
 
   test('the contact form asks for what is missing, then sends', async ({ page }) => {

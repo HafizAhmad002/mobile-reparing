@@ -99,6 +99,8 @@ async def change_status(ref: str, change: schemas.StatusChange):
     view = bookings.admin_view(order)
     if change.status == "confirmed" and order["type"] == "repair":
         view["emailStatus"] = await mail.confirmed(order)
+    if change.status == "on-the-way" and order["type"] == "accessory":
+        view["emailStatus"] = await mail.out_for_delivery(order)
     if change.status == "completed":
         business = (await load_settings())["business"]
         view["emailStatus"] = await mail.completed(order, business.get("reviewLink", ""))
