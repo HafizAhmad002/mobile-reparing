@@ -404,6 +404,15 @@ test.describe('admin address', () => {
 
   test('the admin login has "Forgot password?", and the emailed link opens a new-password form', async ({ page }) => {
     await page.goto(ADMIN_SITE)
+    // The eye button shows and hides the password as it is typed
+    const password = page.locator('input[autocomplete="current-password"]')
+    await password.fill('secret-123')
+    await expect(password).toHaveAttribute('type', 'password')
+    await page.getByRole('button', { name: 'Show password' }).click()
+    await expect(password).toHaveAttribute('type', 'text')
+    await expect(password).toHaveValue('secret-123')
+    await page.getByRole('button', { name: 'Hide password' }).click()
+    await expect(password).toHaveAttribute('type', 'password')
     await page.getByRole('button', { name: 'Forgot password?' }).click()
     await expect(page.getByRole('heading', { name: 'Forgot password' })).toBeVisible()
     // Without email set up on the server, the owner is told so
