@@ -127,7 +127,7 @@ function OrderView({ o, toReview }) {
 
       <div className="grid gap-5 md:grid-cols-[1fr_300px]">
         <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-bold">Your visit</h2>
+          <h2 className="text-lg font-bold">{o.type === 'accessory' ? 'Delivery' : 'Your visit'}</h2>
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex gap-3"><CalendarDays size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">When</dt><dd className="font-semibold">{o.slot?.date ? `${formatDate(o.slot.date, { year: true })}, ${o.slot.time || ''}` : 'We will call you to arrange a time'}</dd></div></div>
             <div className="flex gap-3"><MapPin size={17} className="mt-0.5 shrink-0 text-accent" /><div><dt className="sr-only">Address</dt><dd className="font-semibold">{[o.customer?.address, o.customer?.postcode].filter(Boolean).join(', ') || '—'}</dd>{o.notes && <dd className="text-xs text-muted">Access notes: {o.notes}</dd>}</div></div>
@@ -141,7 +141,7 @@ function OrderView({ o, toReview }) {
           )}
         </section>
         <section className="rounded-xl border border-line bg-white p-5">
-          <h2 className="text-lg font-bold">Your technician</h2>
+          <h2 className="text-lg font-bold">{o.type === 'accessory' ? 'Need help?' : 'Your technician'}</h2>
           <div className="mt-3 flex items-center gap-3">
             <Avatar name={BUSINESS.techName} photo={BUSINESS.techPhoto} size="md" />
             <div><p className="font-semibold">{BUSINESS.techName}</p><p className="text-xs text-muted">FixZeno, Manchester</p></div>
@@ -245,7 +245,7 @@ export default function Track() {
 
   return (
     <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 md:pb-16 lg:pt-[60px]">
-      <h1 className={`${H1} ${order ? '' : 'text-center'}`}>Where is my repair?</h1>
+      <h1 className={`${H1} ${order ? '' : 'text-center'}`}>{order?.type === 'accessory' ? 'Where is my order?' : 'Where is my repair?'}</h1>
       {loading && <p className="mt-8 text-muted" role="status">Loading your order…</p>}
       {!order && !loading && (
         <>
