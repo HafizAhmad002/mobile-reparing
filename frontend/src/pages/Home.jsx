@@ -28,7 +28,7 @@ export default function Home() {
       <ServiceAreas />
       <Reviews />
       <FaqSection />
-      <CtaBand />
+      <CtaBand className="band-y" />
     </>
   )
 }

@@ -23,7 +23,8 @@ export default function Reviews() {
   )
 
   return (
-    <section className="wrap section">
+    <section className="band-y bg-[#F7F4F0]">
+     <div className="wrap">
       <h2 className={H2}>What customers say</h2>
       {failed ? (
         <div role="alert" className="mt-5 flex flex-col items-start gap-4 rounded-xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -34,7 +35,7 @@ export default function Reviews() {
         <p className="mt-5 text-[15px] text-muted" role="status">Loading reviews…</p>
       ) : list.length === 0 ? (
         <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-white p-6 sm:flex-row sm:items-center">
-          <p className="text-[15px] leading-relaxed text-body"><strong className="font-semibold text-ink">No reviews yet.</strong> Only customers who have had a repair can leave one, so they will appear here as repairs are completed.</p>
+          <p className="text-[15px] leading-relaxed text-body"><strong className="font-semibold text-ink">No reviews yet.</strong> Be the first to book a repair and share your experience with us.</p>
           {google}
         </div>
       ) : (
@@ -57,6 +58,7 @@ export default function Reviews() {
           </ul>
         </>
       )}
+     </div>
     </section>
   )
 }

@@ -17,8 +17,8 @@ const questions = (months) => [
 export default function FaqSection() {
   useSettings()
   return (
-    <section className="wrap section">
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+    <section className="band-y bg-white">
+      <div className="wrap grid items-start gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
         <div>
           <h2 className={H2}>Frequently asked questions</h2>
           <p className="mt-3 text-base leading-relaxed text-muted">Something else? <Link to="/contact" className="font-semibold text-accent underline underline-offset-4">Ask us</Link> and a real person will reply.</p>

@@ -81,9 +81,9 @@ export default function QuickQuote() {
   const brandListShown = allBrands || (brand && !logos.some((t) => t.brand === brand))
 
   return (
-    <section id="quote" className="wrap section scroll-mt-[72px]" aria-labelledby="quote-title">
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-        <div>
+    <section id="quote" className="band-y scroll-mt-[72px] bg-[#EDF2F6]" aria-labelledby="quote-title">
+      <div className="wrap grid items-center gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <div className="lg:border-r lg:border-line lg:pr-12">
           <h2 id="quote-title" className={H2}>Get a repair quote</h2>
           <p className="mt-3 text-base leading-relaxed text-muted">Choose your device and the problem. See the price from our list, then book if it suits you.</p>
           <ul className="mt-5 space-y-2">
@@ -93,7 +93,7 @@ export default function QuickQuote() {
           </ul>
         </div>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-[0_4px_16px_rgba(32,37,34,0.06)]">
           <div className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
             <p className="text-sm font-semibold">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
             {step > 0 && (

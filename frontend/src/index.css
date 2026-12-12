@@ -147,6 +147,18 @@
   }
 }
 
+/* Homepage sections: each one is a full-width band with its own quiet background.
+   Padding: 40px on phones, 56px on tablets, 72px on desktops. */
+@utility band-y {
+  padding-block: 40px;
+  @variant md {
+    padding-block: 56px;
+  }
+  @variant lg {
+    padding-block: 72px;
+  }
+}
+
 /* Space above and below a page section. Two sections in a row are then 48px apart on phones
    and 80px apart on wide screens. */
 @utility section {

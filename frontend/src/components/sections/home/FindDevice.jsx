@@ -8,7 +8,7 @@ import { PHONE_TILES, TABLET_TILES } from '../../../data/deviceBrands'
 const POPULAR = 5 // models shown before "Show all"
 const MAX_SEARCH = 40
 
-const chip = 'inline-flex min-h-11 items-center rounded-md border border-line bg-white px-4 text-sm font-semibold hover:border-accent hover:text-accent'
+const chip = 'inline-flex min-h-11 items-center rounded-md border border-line bg-white px-4 text-sm font-semibold transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none'
 const bookUrl = (kind, brand, model) => `/book?${new URLSearchParams({ kind, brand, ...(model && { model }) })}`
 
 function SearchBox({ id, label, value, onChange, placeholder }) {
@@ -17,7 +17,7 @@ function SearchBox({ id, label, value, onChange, placeholder }) {
       <label htmlFor={id} className="sr-only">{label}</label>
       <Search size={18} strokeWidth={2} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
       <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="h-[52px] w-full rounded-lg border border-field bg-white pl-12 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
+        className="h-12 w-full rounded-lg border border-field bg-white pl-12 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent" />
     </div>
   )
 }
@@ -51,12 +51,13 @@ export default function FindDevice() {
   }
 
   return (
-    <section className="wrap section" aria-labelledby="find-title">
+    <section className="band-y bg-[#F2F4F6]" aria-labelledby="find-title">
+      <div className="wrap">
       <div className="grid items-center gap-8 lg:grid-cols-2">
         <div>
           <h2 id="find-title" className={H2}>Find your model</h2>
           <p className="mt-2 text-base text-muted">Know your device? Pick it here and start your booking straight away.</p>
-          <div className="mt-5 inline-flex rounded-lg bg-band p-1" role="group" aria-label="Device type">
+          <div className="mt-5 inline-flex rounded-lg border border-line bg-white p-1" role="group" aria-label="Device type">
             {[['phone', 'Mobile', Smartphone], ['tablet', 'Tablet', Tablet]].map(([k, label, Icon]) => (
               <button key={k} type="button" aria-pressed={kind === k} onClick={() => switchKind(k)}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors ${kind === k ? 'bg-accent text-white' : 'text-ink hover:text-accent'}`}>
@@ -94,7 +95,7 @@ export default function FindDevice() {
           return (
             <li key={t.name}>
               <button type="button" aria-pressed={on} onClick={() => { setPicked(t.name); setShowAll(false) }}
-                className={`flex h-[112px] w-full flex-col items-center justify-center gap-2 rounded-lg border bg-white px-2 transition-colors ${on ? 'border-accent ring-1 ring-accent' : 'border-line hover:border-accent'}`}>
+                className={`flex h-[112px] w-full flex-col items-center justify-center gap-2 rounded-lg border bg-white px-2 shadow-[0_1px_3px_rgba(32,37,34,0.06)] transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none ${on ? 'border-accent ring-1 ring-accent' : 'border-line hover:border-accent hover:shadow-[0_4px_12px_rgba(32,37,34,0.08)]'}`}>
                 {t.logo
                   ? <img src={t.logo} alt="" loading="lazy" className="h-[54px] w-full object-contain" />
                   : <span className="grid h-[54px] place-items-center text-accent" aria-hidden="true"><Tablet size={28} /></span>}
@@ -133,6 +134,7 @@ export default function FindDevice() {
             We repair {tile.name} devices too. <Link to={bookUrl(kind, tile.name)} className="font-semibold text-accent underline">Tell us your model and book →</Link>
           </p>
         )}
+      </div>
       </div>
     </section>
   )

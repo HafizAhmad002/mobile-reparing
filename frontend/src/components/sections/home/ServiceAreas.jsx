@@ -7,8 +7,8 @@ import MapCard from '../../MapCard'
 const CHIPS = ['City Centre', 'Didsbury', 'Chorlton', 'Fallowfield', 'Salford Quays', 'Stockport', 'Sale']
 export default function ServiceAreas() {
   return (
-    <section className="wrap section">
-      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+    <section className="band-y bg-[#F8FAF9]">
+      <div className="wrap grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
           <h2 className={`${H2} max-w-[460px]`}>Phone repairs across Manchester</h2>
           <p className="mt-3 max-w-[560px] text-base leading-relaxed text-muted">

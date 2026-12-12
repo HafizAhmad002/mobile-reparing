@@ -13,13 +13,13 @@ export default function TrustStrip() {
     { Icon: MapPin, title: 'Local Manchester service', text: 'Home, office or café' },
   ]
   return (
-    <section className="border-b border-line bg-white" aria-label="Why FixZeno">
-      <ul className="wrap grid grid-cols-2 gap-x-4 gap-y-4 py-5 lg:grid-cols-4 lg:gap-6">
+    <section className="border-y border-line bg-white" aria-label="Why FixZeno">
+      <ul className="wrap grid grid-cols-1 gap-x-6 gap-y-5 py-6 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:py-8">
         {items.map(({ Icon, title, text }) => (
-          <li key={title} className="flex items-start gap-3">
-            <Icon size={20} strokeWidth={2} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+          <li key={title} className="flex items-center gap-4">
+            <Icon size={32} strokeWidth={1.5} className="shrink-0 text-accent" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold leading-snug">{title}</p>
+              <p className="text-base font-semibold leading-snug text-ink">{title}</p>
               <p className="text-sm text-muted">{text}</p>
             </div>
           </li>
