@@ -44,7 +44,7 @@ export default function About() {
   useDocumentTitle('About — FixZeno Manchester', 'Meet the person who repairs your phone. Doorstep phone and tablet repair in Manchester.')
   useSettings() // name and WhatsApp number come from Admin → Settings
   const name = BUSINESS.techName && !BUSINESS.techName.startsWith('[') ? BUSINESS.techName : '[Your name]'
-  const message = BUSINESS.whatsapp || BUSINESS.phone ? { href: SITE.whatsapp } : { to: '/contact' }
+  const message = SITE.whatsapp ? { href: SITE.whatsapp } : { to: '/contact' }
 
   return (
     <>

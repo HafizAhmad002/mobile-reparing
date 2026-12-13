@@ -16,7 +16,7 @@ export default function WhatsAppButton() {
       <span className="sr-only sm:not-sr-only">How can I help you?</span>
     </>
   )
-  if (!SITE.whatsapp) return pathname === '/contact' ? null : <Link to="/contact" className={look}>{inside}</Link>
+  if (!SITE.whatsapp) return pathname === '/contact' ? null : <Link to="/contact#message" className={look}>{inside}</Link>
   return (
     <a href={`${SITE.whatsapp}?text=${encodeURIComponent('Hi, I need help with my phone repair')}`} target="_blank" rel="noreferrer" title="Chat with us on WhatsApp" className={look}>
       {inside}

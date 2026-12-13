@@ -54,7 +54,7 @@ function ChatButton() {
   )
   return SITE.whatsapp
     ? <Button href={SITE.whatsapp} target="_blank" rel="noreferrer" variant="whatsapp" size="sm" title="Chat on WhatsApp">{inside}</Button>
-    : <Button to="/contact" variant="whatsapp" size="sm" title="Send us a message">{inside}</Button>
+    : <Button to="/contact#message" variant="whatsapp" size="sm" title="Send us a message">{inside}</Button>
 }
 
 // Favourite items: shown everywhere once there is one, and opens the list of them

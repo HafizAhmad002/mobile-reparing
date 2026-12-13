@@ -10,7 +10,7 @@ import { SCHEDULE } from '../data/schedule'
 import { SERVICE_AREA } from '../data/areas'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
-import { formatUkPhone } from './format'
+import { formatUkPhone, normaliseUkPhone } from './format'
 import { androidRows, custom, extraRows, honorRows, iphoneRows, motorolaRows, oneplusRows, oppoRows, pixelRows, samsungRows, tabletRows, xiaomiRows } from '../data/prices'
 
 const PRICE_FIELDS = ['free', 'min', 'max', 'fixed', 'from', 'hidden'] // hidden: not shown on the website
@@ -47,10 +47,11 @@ const SITE_DEFAULTS = clone(SITE)
 // The owner's phone, WhatsApp, email and hours, used all over the website
 function applyContact() {
   const { phone, whatsapp, email, hours, instagram, facebook } = BUSINESS
-  const number = whatsapp || phone
   SITE.phone = phone ? formatUkPhone(phone) : SITE_DEFAULTS.phone
   SITE.phoneLink = phone ? `tel:${phone}` : SITE_DEFAULTS.phoneLink
-  SITE.whatsapp = number ? `https://wa.me/${number.replace(/\D/g, '')}` : SITE_DEFAULTS.whatsapp
+  // Only the WhatsApp number the owner entered (never the phone number): without one, the chat
+  // buttons open the contact form. "07700 900123" becomes 447700900123, as wa.me needs.
+  SITE.whatsapp = whatsapp ? `https://wa.me/${(normaliseUkPhone(whatsapp) || whatsapp).replace(/\D/g, '')}` : SITE_DEFAULTS.whatsapp
   SITE.whatsappNumber = whatsapp ? formatUkPhone(whatsapp) : ''
   SITE.email = email || SITE_DEFAULTS.email
   SITE.emailLink = email ? `mailto:${email}` : SITE_DEFAULTS.emailLink

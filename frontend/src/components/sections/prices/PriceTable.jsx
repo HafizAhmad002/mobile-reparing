@@ -4,7 +4,6 @@ import { ArrowRight, MessageCircle, Search, Smartphone, X } from 'lucide-react'
 import Button from '../../ui/Button'
 import Select from '../../ui/Select'
 import { phoneBrands, tabletBrands } from '../../../data/catalog'
-import { BUSINESS } from '../../../data/business'
 import { SITE } from '../../../data/site'
 import { deviceLabel } from '../../../lib/format'
 import { CATEGORIES, bookUrl, pick, priceRows, searchModels, suggestions } from '../../../lib/priceTable'
@@ -35,7 +34,7 @@ function Price({ row, className = '' }) {
 
 // The answer for one repair on one model, large and clear
 function Result({ row, device, to }) {
-  const hasNumber = Boolean(BUSINESS.whatsapp || BUSINESS.phone)
+  const hasNumber = Boolean(SITE.whatsapp)
   const ask = `Hi, how much is ${row.repair.toLowerCase()} for my ${device}?`
   const note = row.free ? 'No charge for this one.'
     : row.quote ? 'We look at the fault and give you a price before any work starts.'

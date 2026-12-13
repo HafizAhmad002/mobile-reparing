@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Camera, Check, Mail, MapPin, MessageCircle, Phone, X } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
@@ -107,6 +107,11 @@ function Attach({ files, onChange }) {
 export default function Contact() {
   useDocumentTitle('Contact — FixZeno Manchester', 'Message FixZeno on WhatsApp, call, email or use the form. We repair phones at your door in Manchester.')
   useSettings() // phone, email and hours come from Admin → Settings
+  // The chat buttons lead here when there is no WhatsApp number: go straight to the form
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#message') document.getElementById('message')?.scrollIntoView({ block: 'start' })
+  }, [hash])
   const [form, setForm] = useState(EMPTY)
   const [files, setFiles] = useState([])
   const [errors, setErrors] = useState({})
@@ -196,7 +201,7 @@ export default function Contact() {
           <div className="mt-8 flex flex-1 flex-col"><TrackBox /></div>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="min-w-0 rounded-xl border border-line bg-white p-5 sm:p-8" aria-labelledby="message-title">
+        <form id="message" onSubmit={onSubmit} noValidate className="min-w-0 scroll-mt-24 rounded-xl border border-line bg-white p-5 sm:p-8" aria-labelledby="message-title">
           <h2 id="message-title" className="text-[28px] font-bold tracking-[-0.02em]">Send a message</h2>
           {sent ? (
             <div role="status" className="mt-6 rounded-xl bg-success-tint p-8 text-center">

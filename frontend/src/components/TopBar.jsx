@@ -29,7 +29,7 @@ export default function TopBar() {
           {SITE.email && <li className="hidden sm:block"><a href={SITE.emailLink} className={link}><Mail size={14} aria-hidden="true" />{SITE.email}</a></li>}
           {SITE.whatsapp
             ? <li><a href={SITE.whatsapp} target="_blank" rel="noreferrer" className={link}><WhatsAppIcon width={15} height={15} />WhatsApp</a></li>
-            : <li><Link to="/contact" className={link}><WhatsAppIcon width={15} height={15} />Message us</Link></li>}
+            : <li><Link to="/contact#message" className={link}><WhatsAppIcon width={15} height={15} />Message us</Link></li>}
         </ul>
       </div>
     </div>
