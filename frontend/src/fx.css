@@ -139,9 +139,13 @@ footer.on-dark {
 
 /* ---------- Menu and footer links ---------- */
 
-/* The top menu has one line only, under the page you are on; hovering just lights the word */
+/* The top menu: the page you are on has a box round it; the one under the mouse gets a line */
 header nav a {
-  transition: color 0.2s, text-shadow 0.3s;
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-repeat: no-repeat;
+  background-position: 10px calc(100% - 5px);
+  background-size: 0 2px;
+  transition: color 0.2s, border-color 0.2s, background-size 0.3s var(--fx-ease);
 }
 footer li a {
   background-image: linear-gradient(var(--fx-glow), var(--fx-light));
@@ -151,12 +155,12 @@ footer li a {
   transition: color 0.2s, background-size 0.3s var(--fx-ease), text-shadow 0.3s;
 }
 @media (hover: hover) {
-  header nav a:hover,
-  footer li a:hover {
-    text-shadow: 0 0 14px rgb(47 163 106 / 0.55);
+  header nav a:not([aria-current="page"]):hover {
+    background-size: calc(100% - 20px) 2px;
   }
   footer li a:hover {
     background-size: 100% 2px;
+    text-shadow: 0 0 14px rgb(47 163 106 / 0.55);
   }
 }
 

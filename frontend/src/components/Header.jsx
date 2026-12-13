@@ -97,7 +97,7 @@ export default function Header() {
                 to={l.to}
                 end={l.to === '/'}
                 className={({ isActive }) =>
-                  `inline-flex h-11 items-center border-b-2 px-2.5 text-[15px] transition-colors xl:px-[13px] ${
+                  `inline-flex h-11 items-center rounded-lg border-2 px-2.5 text-[15px] transition-colors xl:px-[13px] ${
                     isActive
                       ? 'border-accent font-semibold text-accent'
                       : 'border-transparent font-medium text-body hover:text-accent'
