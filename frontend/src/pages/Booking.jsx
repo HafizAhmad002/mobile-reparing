@@ -420,7 +420,7 @@ export default function Booking() {
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         {/* Step content */}
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white p-5 md:p-6">
+        <div className="fx-moving-in min-w-0 overflow-hidden rounded-xl border border-line bg-white p-5 md:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} {...slide}>
               {step === 0 && (

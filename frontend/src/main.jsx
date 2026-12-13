@@ -4,8 +4,12 @@ import { BrowserRouter } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { loadPublicSettings } from './lib/settings'
 import { adminOpensHere, isAdminSite } from './lib/adminSite'
+import { startFx } from './lib/fx'
 import App from './App'
 import './index.css'
+import './fx.css'
+
+startFx()
 
 // The owner's settings (hours, area, prices) usually arrive before the first page is drawn.
 // If the server is slow, the page is shown anyway after a moment and updates when they arrive.

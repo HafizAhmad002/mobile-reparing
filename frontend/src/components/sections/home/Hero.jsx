@@ -5,7 +5,7 @@ import Button from '../../ui/Button'
 export default function Hero() {
   const toQuote = () => document.getElementById('quote')?.scrollIntoView({ block: 'start' })
   return (
-    <section className="bg-[#F4F6F5]">
+    <section className="fx-aurora bg-[#F4F6F5]">
       <div className="wrap grid items-center gap-8 py-10 md:py-12 lg:grid-cols-[minmax(0,11fr)_minmax(0,10fr)] lg:gap-16 lg:py-16">
         <div className="min-w-0">
           <p className="mb-5 inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-body shadow-[0_1px_2px_rgba(32,37,34,0.06)]">
@@ -19,7 +19,7 @@ export default function Hero() {
             Book a convenient phone or tablet repair in Manchester, at home or at work. Know your price before we start.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button size="lg" onClick={toQuote}>Get a repair quote <ArrowRight size={17} aria-hidden="true" /></Button>
+            <Button size="lg" className="fx-moving" onClick={toQuote}>Get a repair quote <ArrowRight size={17} aria-hidden="true" /></Button>
             <Button to="/prices" size="lg" variant="secondary">View repair prices</Button>
           </div>
         </div>

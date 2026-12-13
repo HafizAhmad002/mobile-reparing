@@ -1,0 +1,221 @@
+/* FixZeno motion and glow system: one place for every animation on the site.
+
+   It styles the patterns the pages already use (bordered white cards, green buttons, boxes to
+   type in), so new pages get the same effects without extra classes. lib/fx.js tells these
+   rules where the mouse is (--mx, --my) and reveals blocks as they are scrolled to.
+
+   The extra classes, for the few places that should stand out:
+     fx-moving     a light that travels round the outside of a main button
+     fx-moving-in  the same, inside the edge of a panel or a dark band
+     fx-aurora     a large soft light that follows the mouse across a band
+   Unlayered on purpose, so these win over the utility classes on the same element. */
+
+@property --fx-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --fx-glow: #2fa36a; /* a brighter forest green: visible on white, same family as the buttons */
+  --fx-light: #7ee2ae;
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Cards, tiles and outlined buttons: border and light follow the mouse ---------- */
+
+:is(a, button):is(.rounded-xl, .rounded-2xl, .rounded-lg, .rounded-md).border.bg-white {
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.3s var(--fx-ease), translate 0.3s var(--fx-ease);
+}
+
+@media (hover: hover) {
+  :is(.rounded-xl, .rounded-2xl).border.bg-white:hover,
+  :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
+    border-color: transparent;
+    background:
+      radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.17), transparent 65%) padding-box,
+      linear-gradient(#fff, #fff) padding-box,
+      radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), var(--fx-glow) 0%, var(--fx-light) 35%, var(--color-line) 75%) border-box;
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 0 1px rgb(47 163 106 / 0.18), 0 14px 34px -8px rgb(29 107 73 / 0.32);
+  }
+
+  /* Only things that can be clicked lift: panels with forms in them stay still */
+  :is(a, button):is(.rounded-xl, .rounded-2xl).border.bg-white:not(:disabled):hover {
+    translate: 0 -5px;
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 0 6px rgb(47 163 106 / 0.12), 0 18px 40px -10px rgb(29 107 73 / 0.38);
+  }
+  :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
+    translate: 0 -2px;
+  }
+
+  /* Outlined green buttons: a light runs round the border */
+  :is(a, button).border.border-accent.bg-white:not(:disabled):hover {
+    background:
+      radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgb(47 163 106 / 0.2), transparent 70%) padding-box,
+      linear-gradient(#fff, #fff) padding-box,
+      conic-gradient(from var(--fx-angle), var(--color-accent), var(--fx-light), var(--fx-glow), var(--color-accent), var(--fx-light), var(--color-accent)) border-box;
+    animation: fx-spin 2.4s linear infinite;
+  }
+}
+
+/* ---------- Filled buttons: glow under them, light at the mouse, shine across ---------- */
+
+:is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled),
+.on-dark :is(a, button).bg-white:not(:disabled) {
+  background-image:
+    linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.34) 50%, transparent 62%),
+    radial-gradient(110px circle at var(--mx, -200px) var(--my, -200px), rgb(126 226 174 / 0.45), transparent 70%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  background-repeat: no-repeat;
+  transition: color 0.2s, background-color 0.2s, background-position 0.8s var(--fx-ease), box-shadow 0.3s, translate 0.2s var(--fx-ease);
+}
+
+@media (hover: hover) {
+  :is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled):hover,
+  .on-dark :is(a, button).bg-white:not(:disabled):hover {
+    background-position: -60% 0, 0 0;
+    box-shadow: 0 0 0 4px rgb(47 163 106 / 0.22), 0 10px 30px -4px rgb(47 163 106 / 0.6);
+    translate: 0 -2px;
+  }
+}
+:is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled):active {
+  translate: 0 0;
+}
+
+/* ---------- Moving border ---------- */
+
+.fx-moving,
+.fx-moving-in {
+  position: relative;
+}
+.fx-moving::before,
+.fx-moving-in::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  padding: 2px;
+  background: conic-gradient(from var(--fx-angle), transparent 0 50%, var(--fx-glow) 70%, var(--fx-light) 85%, transparent 97%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: fx-spin 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.fx-moving-in::before {
+  inset: 0;
+}
+
+/* ---------- Soft light across the large bands ---------- */
+
+main#main > section:not(.wrap),
+.fx-aurora {
+  background-image: radial-gradient(640px circle at var(--mx, 78%) var(--my, 25%), rgb(47 163 106 / 0.13), transparent 62%);
+}
+.on-dark.fx-aurora,
+footer.on-dark {
+  background-image: radial-gradient(520px circle at var(--mx, 82%) var(--my, 20%), rgb(126 226 174 / 0.24), transparent 62%);
+}
+
+/* ---------- Photos ---------- */
+
+.overflow-hidden > img {
+  transition: scale 0.6s var(--fx-ease);
+}
+@media (hover: hover) {
+  a:hover .overflow-hidden > img,
+  .overflow-hidden:hover > img {
+    scale: 1.08;
+  }
+  button > img {
+    transition: scale 0.3s var(--fx-ease);
+  }
+  button:hover > img {
+    scale: 1.14;
+  }
+}
+
+/* ---------- Menu and footer links ---------- */
+
+header nav a,
+footer li a {
+  background-image: linear-gradient(var(--fx-glow), var(--fx-light));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 2px;
+  transition: color 0.2s, background-size 0.3s var(--fx-ease), text-shadow 0.3s;
+}
+@media (hover: hover) {
+  header nav a:hover,
+  footer li a:hover {
+    background-size: 100% 2px;
+    text-shadow: 0 0 14px rgb(47 163 106 / 0.55);
+  }
+}
+
+/* ---------- Boxes to type in ---------- */
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select) {
+  transition: border-color 0.2s, box-shadow 0.25s;
+}
+@media (hover: hover) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):not(:disabled):hover {
+    border-color: var(--fx-glow);
+  }
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px rgb(47 163 106 / 0.22), 0 0 22px rgb(47 163 106 / 0.3);
+}
+
+/* ---------- Steps, progress and questions ---------- */
+
+[role="progressbar"] > div,
+[aria-current="step"] .bg-accent {
+  box-shadow: 0 0 10px var(--fx-glow);
+}
+main#main h3 > button[aria-expanded] {
+  border-radius: 8px;
+  transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+@media (hover: hover) {
+  main#main h3 > button[aria-expanded]:hover {
+    color: var(--color-accent);
+    background-color: rgb(47 163 106 / 0.08);
+    box-shadow: 0 0 0 8px rgb(47 163 106 / 0.08);
+  }
+}
+
+/* ---------- Movement: only for people who have not asked for less of it ---------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A new page slides in */
+  main#main > * {
+    animation: fx-page 0.45s var(--fx-ease) backwards;
+  }
+  /* Waiting to be scrolled to (set and cleared by lib/fx.js) */
+  [data-reveal="wait"] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-moving::before,
+  .fx-moving-in::before {
+    animation: none;
+  }
+}
+
+@keyframes fx-spin {
+  to {
+    --fx-angle: 360deg;
+  }
+}
+@keyframes fx-page {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}

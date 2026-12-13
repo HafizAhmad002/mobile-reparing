@@ -93,7 +93,7 @@ export default function QuickQuote() {
           </ul>
         </div>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-[0_4px_16px_rgba(32,37,34,0.06)]">
+        <div className="fx-moving-in min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-[0_4px_16px_rgba(32,37,34,0.06)]">
           <div className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
             <p className="text-sm font-semibold">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
             {step > 0 && (
@@ -203,7 +203,7 @@ export default function QuickQuote() {
                   {price ? 'From our price list. ' : ''}Your exact price is agreed before any work starts.
                 </p>
               </div>
-              <Button onClick={book} size="lg" className="mt-3.5 w-full">Continue to booking <ArrowRight size={17} aria-hidden="true" /></Button>
+              <Button onClick={book} size="lg" className="fx-moving mt-3.5 w-full">Continue to booking <ArrowRight size={17} aria-hidden="true" /></Button>
             </div>
           )}
         </motion.div>

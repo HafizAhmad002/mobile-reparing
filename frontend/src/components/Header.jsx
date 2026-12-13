@@ -115,7 +115,7 @@ export default function Header() {
             <FavouritesButton />
             <CartButton />
             <div className="hidden sm:block">
-              <Button to="/book" size="sm">Book a repair</Button>
+              <Button to="/book" size="sm" className="fx-moving">Book a repair</Button>
             </div>
             <button
               type="button"
