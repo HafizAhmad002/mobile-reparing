@@ -22,39 +22,68 @@
   --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- Cards, tiles and outlined buttons: border and light follow the mouse ---------- */
+/* ---------- Cards, tiles and outlined buttons: they turn the green of "Book a repair" ---------- */
 
-:is(a, button):is(.rounded-xl, .rounded-2xl, .rounded-lg, .rounded-md).border.bg-white {
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.3s var(--fx-ease), translate 0.3s var(--fx-ease);
+main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group) {
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, translate 0.3s var(--fx-ease);
 }
 
 @media (hover: hover) {
-  :is(.rounded-xl, .rounded-2xl).border.bg-white:hover,
-  :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
-    border-color: transparent;
-    background:
-      radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.07), transparent 65%) padding-box,
-      linear-gradient(#fff, #fff) padding-box,
-      radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.6) 0%, var(--color-line) 75%) border-box;
-    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 18px rgb(47 163 106 / 0.2), 0 8px 22px -10px rgb(29 107 73 / 0.22);
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: #fff;
+  }
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover :not(img) {
+    color: #fff;
+  }
+  /* icon circles and the tick stay easy to see on the green */
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover :is(.bg-tint, .bg-page) {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover :is(.bg-accent, .fx-more),
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover :is(.bg-accent, .fx-more) * {
+    background-color: #fff;
+    color: var(--color-accent);
+  }
+  /* brand logos keep a white label behind them */
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):hover img.object-contain {
+    border-radius: 8px;
+    background-color: #fff;
   }
 
-  /* Only things that can be clicked lift: panels with forms in them stay still */
-  :is(a, button):is(.rounded-xl, .rounded-2xl).border.bg-white:not(:disabled):hover {
-    translate: 0 -5px;
-    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 20px rgb(47 163 106 / 0.22), 0 14px 28px -12px rgb(29 107 73 / 0.3);
+  /* only things that can be clicked lift */
+  main#main :is(a, button):is(.rounded-xl, .rounded-2xl):is(.border, .border-2):is(.bg-white, .group):not(:disabled):hover {
+    translate: 0 -4px;
   }
-  :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
+  main#main :is(a, button):is(.rounded-lg, .rounded-md):is(.border, .border-2).bg-white:not(:disabled):not([aria-haspopup]):hover {
     translate: 0 -2px;
   }
+}
 
-  /* Outlined green buttons: a light runs round the border */
-  :is(a, button).border.border-accent.bg-white:not(:disabled):hover {
-    background:
-      radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgb(47 163 106 / 0.09), transparent 70%) padding-box,
-      linear-gradient(#fff, #fff) padding-box,
-      conic-gradient(from var(--fx-angle), var(--color-accent), var(--fx-light), var(--fx-glow), var(--color-accent), var(--fx-light), var(--color-accent)) border-box;
-    animation: fx-spin 2.4s linear infinite;
+/* Touch screens have no mouse: the same green answers the finger */
+@media (hover: none) {
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: #fff;
+  }
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active :not(img) {
+    color: #fff;
+  }
+  /* icon circles and the tick stay easy to see on the green */
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active :is(.bg-tint, .bg-page) {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active :is(.bg-accent, .fx-more),
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active :is(.bg-accent, .fx-more) * {
+    background-color: #fff;
+    color: var(--color-accent);
+  }
+  /* brand logos keep a white label behind them */
+  main#main :is(a, button):is(.border, .border-2):is(.bg-white, [aria-pressed], .group):not(:disabled):not([aria-haspopup]):active img.object-contain {
+    border-radius: 8px;
+    background-color: #fff;
   }
 }
 
@@ -79,15 +108,6 @@
 }
 :is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled):active {
   translate: 0 0;
-}
-
-/* Touch screens have no mouse to follow: the card or tile answers the finger instead */
-@media (hover: none) {
-  :is(a, button):is(.rounded-xl, .rounded-2xl, .rounded-lg, .rounded-md).border.bg-white:not(:disabled):active {
-    border-color: var(--fx-glow);
-    box-shadow: 0 0 16px rgb(47 163 106 / 0.25);
-    translate: 0 -2px;
-  }
 }
 
 /* ---------- Moving border ---------- */

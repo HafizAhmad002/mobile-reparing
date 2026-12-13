@@ -1,6 +1,6 @@
 import { ArrowRight, Handshake, Headphones, MessageCircle, ShieldCheck, User, Wrench, Zap } from 'lucide-react'
 import Button from '../components/ui/Button'
-import { H1, H2 } from '../components/sections/home/HomeHeading'
+import { H2 } from '../components/sections/home/HomeHeading'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { BUSINESS } from '../data/business'
 import { SITE } from '../data/site'
@@ -20,26 +20,6 @@ const REASONS = [
   { Icon: Headphones, title: 'Expert Support', text: 'Friendly help whenever you need.', icon: 'text-accent' },
 ]
 
-// The photo in its slanted frame, with the green shapes behind it
-function Portrait({ name }) {
-  const frame = 'M92 500 L150 100 Q160 34 228 28 L548 6 Q604 4 594 62 L538 418 Q528 478 466 486 Q380 498 300 500 Z'
-  return (
-    <svg viewBox="0 0 620 500" className="block h-auto w-full overflow-visible" role="img" aria-label={`${name}, the FixZeno technician`}>
-      <defs><clipPath id="portrait-frame"><path d={frame} /></clipPath></defs>
-      <path d="M2 500 C-18 392 52 318 168 292 L140 500 Z" className="fill-sky opacity-50" />
-      <path d="M44 500 L116 96 Q130 18 216 12 L590 -6 Q660 -6 644 70 L572 430 Q556 500 470 500 Z" className="fill-accent" />
-      <path d="M590 500 C640 420 690 330 700 200 L760 500 Z" className="fill-sky opacity-40" />
-      <path d={frame} fill="none" stroke="#fff" strokeWidth="8" />
-      <image href="/images/about/ali.jpg" x="92" y="0" width="502" height="573" preserveAspectRatio="xMidYMin slice" clipPath="url(#portrait-frame)" />
-      <g stroke="var(--color-accent)" strokeWidth="8" strokeLinecap="round" aria-hidden="true">
-        <path d="M82 84 L66 54" />
-        <path d="M70 108 L40 94" />
-        <path d="M70 136 L44 140" />
-      </g>
-    </svg>
-  )
-}
-
 export default function About() {
   useDocumentTitle('About — FixZeno Manchester', 'Meet the person who repairs your phone. Doorstep phone and tablet repair in Manchester.')
   useSettings() // name and WhatsApp number come from Admin → Settings
@@ -48,22 +28,28 @@ export default function About() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-gradient-to-r from-page via-[#eef0e4] to-tint/70">
-        <div className="wrap grid items-end gap-8 lg:grid-cols-2 lg:gap-10">
-          <div className="self-center pt-10 lg:py-14">
-            <p className="inline-flex items-center gap-2.5 rounded-lg bg-tint px-4 py-2 text-sm font-semibold text-accent">
-              <User size={17} className="fill-accent" aria-hidden="true" /> About FixZeno
+      {/* The photo fills the top; its plain green left side holds the words. On phones the words sit under it */}
+      <section className="on-dark relative isolate overflow-hidden bg-[#032b1d] text-white">
+        <div className="relative lg:absolute lg:inset-0 lg:-z-10">
+          <img src="/images/about/hero.jpg" alt={`${name}, the FixZeno technician, at the repair bench`} width="1774" height="887" fetchpriority="high"
+            className="aspect-[4/3] w-full object-cover object-[72%_20%] sm:aspect-[2/1] lg:aspect-auto lg:h-full lg:object-[60%_25%]" />
+          {/* Darkens the side under the words; on phones it fades the photo into the green below */}
+          <span className="absolute inset-0 bg-gradient-to-t from-[#032b1d] to-transparent to-35% lg:bg-gradient-to-r lg:from-[#032b1d]/85 lg:via-[#032b1d]/55 lg:via-30% lg:to-48%" aria-hidden="true" />
+        </div>
+        <div className="wrap pb-10 pt-4 lg:flex lg:h-[clamp(520px,44vw,680px)] lg:items-end lg:pb-14 lg:pt-0">
+          <div className="lg:max-w-[390px] xl:max-w-[460px]">
+            <p className="inline-flex items-center gap-2.5 rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20">
+              <User size={17} className="fill-white" aria-hidden="true" /> About FixZeno
             </p>
-            <h1 className={`${H1} mt-6`}>Phone repair that<br className="max-sm:hidden" /> comes to you</h1>
-            <p className="mt-5 max-w-[490px] text-[17px] leading-relaxed text-body sm:text-lg">
-              At FixZeno, we believe in quality service, honest advice and complete customer satisfaction. We’re here to keep you connected with fast, reliable and affordable repair solutions.
+            <h1 className="mt-5 text-[clamp(32px,3.6vw,52px)] font-bold leading-[1.1] tracking-[-0.02em]">Phone repair that<br className="max-sm:hidden" /> comes to you</h1>
+            <p className="mt-4 max-w-[540px] text-base leading-relaxed text-tint xl:text-lg">
+              Quality service, honest advice and fast, affordable repairs at your door in Manchester.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button to="/book" size="lg"><Wrench size={18} aria-hidden="true" /> Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
-              <Button {...message} size="lg" variant="secondary"><MessageCircle size={18} aria-hidden="true" /> Message Me</Button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button to="/book" size="lg" variant="white"><Wrench size={18} aria-hidden="true" /> Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+              <Button {...message} size="lg" variant="outline"><MessageCircle size={18} aria-hidden="true" /> Message Me</Button>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[600px] pt-2 lg:mr-0 lg:pt-6"><Portrait name={name} /></div>
         </div>
       </section>
 
