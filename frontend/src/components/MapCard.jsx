@@ -80,7 +80,7 @@ export default function MapCard({ selected, onSelect, onCheck, resetKey = 0, foc
         />
         <div aria-live="polite" className="text-sm font-semibold [&>p]:pt-3">
           {busy && <p className="text-muted">Looking for that address…</p>}
-          {missing && <p className="text-danger">Address not found. Add the postcode.</p>}
+          {missing && <p className="text-danger">Out of service area. We only cover Manchester.</p>}
           {found?.inside && (
             <p className="flex items-start gap-2 text-success">
               <Check size={16} className="mt-0.5 shrink-0" aria-hidden="true" />

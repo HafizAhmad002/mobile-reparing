@@ -76,12 +76,12 @@ export default function Areas() {
 
             <div className="mt-4 flex flex-1 flex-col rounded-xl border border-line bg-white p-5 sm:p-7">
               <h3 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em]">
-                {checked?.missing ? 'Address not found' : `Phone repair in ${place}`}
+                {checked?.missing ? 'Out of service area' : `Phone repair in ${place}`}
               </h3>
               {refused ? (
                 <p className="mt-4 flex items-start gap-2 text-base font-semibold text-danger">
                   <CircleX size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  {checked.missing ? 'Check the spelling or add the postcode.' : 'Outside our area. We only cover Manchester.'}
+                  {checked.missing ? 'We only cover Manchester. Live there? Add the postcode.' : 'Outside our area. We only cover Manchester.'}
                 </p>
               ) : (
                 <>

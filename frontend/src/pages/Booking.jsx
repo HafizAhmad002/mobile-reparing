@@ -571,7 +571,10 @@ export default function Booking() {
                           Sorry, we don’t cover this area yet. <a href={SITE.whatsapp || '/contact'} target="_blank" rel="noreferrer" className="text-accent underline">Message us</a>
                         </p>
                       ) : !point && !pinBusy && (notFound || form.address.trim() || form.postcode.trim()) ? (
-                        <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">Address not found. Add your postcode.</p>
+                        <div className="mt-1.5" role="alert">
+                          <p className="text-sm font-semibold text-danger">Sorry, this is out of our service area.</p>
+                          <p className="text-xs text-muted">We only cover Manchester. Live there? Add your postcode.</p>
+                        </div>
                       ) : spot && <p className="mt-1.5 text-xs text-muted">Not quite right? Drag the pin to your door.</p>}
                     </div>
                     <div>

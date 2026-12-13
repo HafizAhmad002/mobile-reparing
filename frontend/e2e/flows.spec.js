@@ -118,7 +118,7 @@ test.describe('booking', () => {
     // An address that is not on the map and no postcode: a short message, and no day can be picked
     await address.fill('12 Nowhere Lane, Atlantis')
     await page.getByLabel('Full name').click()
-    await expect(page.getByText('Address not found. Add your postcode.')).toBeVisible()
+    await expect(page.getByText('Sorry, this is out of our service area.')).toBeVisible()
     await expect(page.getByRole('button', { name: /Preferred day/ })).toBeDisabled()
     // A postcode outside Manchester: one short red message, and still no day
     await page.getByLabel('Postcode (optional)').fill('LS1 4AP')
