@@ -6,8 +6,8 @@ import WhatsAppButton from './WhatsAppButton'
 import CartDrawer from './cart/CartDrawer'
 import Toaster from './ui/Toast'
 
-// Plain pages that carry the faint repair-icon texture in one corner
-const TEXTURE = { '/about': 'tex-a', '/blog': 'tex-a', '/contact': 'tex-b', '/faq': 'tex-a', '/book': 'tex-b', '/track': 'tex-a' }
+// Plain pages: a soft glow behind the heading and the faint repair-icon texture in one corner
+const TEXTURE = { '/about': 'tex-a glow-top', '/areas': 'glow-top', '/blog': 'tex-a glow-top', '/contact': 'tex-b glow-top', '/faq': 'tex-a glow-top', '/track': 'tex-a glow-top', '/shop': 'tex-b' }
 
 // Shared shell for every page except /admin and receipts.
 // The column is at least as tall as the screen, so the footer always ends the page (no gap below it).

@@ -27,7 +27,7 @@ const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.get
 const long = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
 
 // isDisabled(date) -> true greys out a day (e.g. fully booked); disabledText is read out for it.
-export default function DatePicker({ label, value, onChange, min, max, isDisabled, disabledText = 'not available', placeholder = 'Choose a day', invalid = false, required = false, className = '' }) {
+export default function DatePicker({ label, value, onChange, min, max, isDisabled, disabledText = 'not available', placeholder = 'Choose a day', invalid = false, required = false, disabled = false, className = '' }) {
   const uid = useId()
   const trigger = useRef(null)
   const gridRef = useRef(null)
@@ -85,13 +85,14 @@ export default function DatePicker({ label, value, onChange, min, max, isDisable
       <button
         ref={trigger}
         type="button"
+        disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-labelledby={`${uid}-label ${uid}-value`}
         aria-invalid={invalid || undefined}
         onClick={() => (open ? close() : openCal())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCal() } }}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white px-4 text-left text-[15px] text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent ${invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9B4A4]'}`}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-lg border bg-white disabled:cursor-not-allowed disabled:border-line disabled:bg-band disabled:hover:border-line px-4 text-left text-[15px] text-ink outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent ${invalid ? 'border-danger' : open ? 'border-accent ring-2 ring-accent' : 'border-field hover:border-[#B9B4A4]'}`}
       >
         <CalendarDays size={18} strokeWidth={2} className="shrink-0 text-accent" aria-hidden="true" />
         <span id={`${uid}-value`} className={`min-w-0 flex-1 truncate ${selected ? '' : 'text-muted'}`}>{selected ? long(selected) : placeholder}</span>

@@ -95,3 +95,49 @@ section.tex-b {
   -webkit-mask-image: radial-gradient(farthest-side at 0 100%, #000 30%, transparent);
   mask-image: radial-gradient(farthest-side at 0 100%, #000 30%, transparent);
 }
+
+/* ---------- Green vector lines, gradient and glow on the dark areas ---------- */
+
+.deep {
+  background-color: #0b251d;
+  background-image: linear-gradient(135deg, #0a231b 0%, #183f35 58%, #10392a 100%);
+}
+.vector {
+  position: relative;
+  isolation: isolate;
+}
+.on-photo::after,
+.vector::after,
+footer.on-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at 16% 0%, rgb(47 163 106 / 0.24), transparent 66%),
+    url("/images/vectors/circuit.svg");
+}
+/* Over a photo the lines stay on the word side, so the picture stays clean */
+.on-photo::after {
+  -webkit-mask-image: linear-gradient(90deg, #000 25%, transparent 70%);
+  mask-image: linear-gradient(90deg, #000 25%, transparent 70%);
+}
+footer.on-dark {
+  position: relative;
+  isolation: isolate;
+}
+/* The green words in a photo heading glow softly */
+.glow-words {
+  text-shadow: 0 0 30px rgb(126 226 174 / 0.4);
+}
+
+/* Plain pages: a soft green gradient and glow behind the heading */
+.glow-top {
+  background-image:
+    radial-gradient(720px 340px at 88% 0%, rgb(47 163 106 / 0.16), transparent 70%),
+    radial-gradient(560px 300px at 6% 0%, rgb(169 199 176 / 0.28), transparent 70%),
+    linear-gradient(180deg, #e9f2ec 0, transparent 380px);
+  background-repeat: no-repeat;
+}

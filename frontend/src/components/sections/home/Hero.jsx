@@ -1,6 +1,7 @@
 import { ArrowRight, MapPin } from 'lucide-react'
 import Button from '../../ui/Button'
 import Backdrop from '../../Backdrop'
+import Skyline from '../../Skyline'
 
 // Top of the home page: heading, text and the two buttons over a repair photo
 export default function Hero() {
@@ -10,12 +11,13 @@ export default function Hero() {
       <Backdrop name="soldering" eager />
       <div className="wrap flex flex-col justify-center py-10 md:min-h-[460px] md:py-14 lg:min-h-[520px]">
         <div className="max-w-[580px]">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-sm font-medium text-white">
+          <Skyline className="mb-3 w-full max-w-[320px] text-[#9fe0bc]" />
+          <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-tint">
             <MapPin size={16} strokeWidth={2} className="text-[#9fe0bc]" aria-hidden="true" /> Mobile Repair Experts in Manchester
           </p>
           <h1 className="text-[clamp(36px,4.4vw,56px)] font-bold leading-[1.1] tracking-[-0.02em]">
             Phone repairs.{' '}
-            <span className="block text-[#9fe0bc]">We come to you.</span>
+            <span className="glow-words block text-[#9fe0bc]">We come to you.</span>
           </h1>
           <p className="mt-4 max-w-[540px] text-base leading-relaxed text-tint lg:text-lg">
             Book a convenient phone or tablet repair in Manchester, at home or at work. Know your price before we start.

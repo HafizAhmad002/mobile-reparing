@@ -226,7 +226,7 @@ export default function Services() {
           )}
         </div>
 
-        {!other && <div className="on-dark mt-5 flex flex-col items-start justify-between gap-4 rounded-xl bg-accent px-6 py-5 text-white sm:flex-row sm:items-center">
+        {!other && <div className="on-dark vector deep mt-5 flex flex-col items-start justify-between gap-4 rounded-xl px-6 py-5 text-white sm:flex-row sm:items-center">
           <div>
             <h3 className="text-lg font-semibold">Not sure what’s wrong?</h3>
             <p className="mt-1 text-sm leading-relaxed text-tint">Describe the problem or send a photo — we’ll tell you the right repair and the price.</p>

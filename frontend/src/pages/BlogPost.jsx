@@ -30,7 +30,7 @@ export default function BlogPost() {
       </div>
 
       <Reveal className="mt-12">
-        <div className="rounded-xl bg-accent p-8 text-white">
+        <div className="on-dark vector deep rounded-xl p-8 text-white">
           <h2 className="text-xl font-bold tracking-[-0.02em]">Need help with your phone?</h2>
           <p className="mt-1 text-[15px] text-tint">Tell us what’s wrong and we will come to you.</p>
           <Button to="/book" variant="white" className="mt-5">Book a repair</Button>

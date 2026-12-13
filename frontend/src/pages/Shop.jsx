@@ -51,15 +51,11 @@ function Hero({ onShop, count }) {
     <PhotoHero
       title="Phone accessories"
       text="Cases, screen glass, chargers, cables and more for your phone and tablet."
-      image="/images/accessories/hero-desk.jpg"
-      alt="A phone, charger, cable and earbuds laid out on a table"
-      width="936"
-      height="470"
-      position="object-[65%_50%]"
+      backdrop="/images/accessories/hero-desk.jpg"
       actions={(
         <>
-          <Button size="lg" onClick={onShop}>Shop accessories <ArrowRight size={17} aria-hidden="true" /></Button>
-          <Button size="lg" variant="secondary" onClick={openCart}>View cart{count ? ` (${count})` : ''}</Button>
+          <Button size="lg" variant="white" onClick={onShop}>Shop accessories <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button size="lg" variant="outline" onClick={openCart}>View cart{count ? ` (${count})` : ''}</Button>
         </>
       )}
       features={FEATURES}

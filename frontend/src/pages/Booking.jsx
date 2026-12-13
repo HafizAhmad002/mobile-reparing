@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, Pencil, Smartphone, Tablet } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, MessageSquarePlus, Pencil, Phone, Plus, Smartphone, Tablet } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
 import Select from '../components/ui/Select'
 import Star from '../components/ui/Star'
 import DatePicker, { todayISO } from '../components/ui/DatePicker'
 import Icon from '../components/ui/Icon'
+import { WhatsAppIcon } from '../components/ui/SocialIcons'
 import { ProblemBox } from '../components/MediaUpload'
 import AddressField from '../components/AddressField'
 import useDocumentTitle from '../hooks/useDocumentTitle'
@@ -18,15 +19,18 @@ import { rememberOrder } from '../lib/store'
 import { api } from '../lib/api'
 import { checkArea, listedDistrict, serviceStatus } from '../lib/areaCheck'
 import { isVideo } from '../lib/attachments'
-import { estimate as getEstimate, estimateText } from '../lib/pricing'
+import { estimate as getEstimate, estimateText, priceFor } from '../lib/pricing'
 import { extraRows, freeFirst, priceText } from '../data/prices'
 import { serviceName, servicesFor } from '../lib/customPrices'
+import { moreRepairs } from '../data/moreRepairs'
+import { BUSINESS } from '../data/business'
 import { findAddress, lookupPostcode, postcodeFor, reverseGeocode } from '../lib/geo'
 import { PHONE_ERROR, POSTCODE_ERROR, formatDate, isUkPostcode, lastBookableDay, normalisePostcode, normaliseUkPhone } from '../lib/format'
 import { SITE } from '../data/site'
 import { isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
 import { SCHEDULE } from '../data/schedule'
 import { H1 } from '../components/sections/home/HomeHeading'
+import { useSettings } from '../lib/settings'
 
 // The map (Leaflet) is only downloaded when the "Your details" step opens
 const LocationMap = lazy(() => import('../components/LocationMap'))
@@ -39,16 +43,18 @@ const toTaken = (t) => ({ start: toMin(t.start), label: t.label, state: t.state 
 const NOT_LISTED = '__other__'
 const UNSURE = 'unsure'
 
-// Issue tiles: the 8 services + "Not sure". Anything else goes in the "Tell us more" box below them.
+// Problem cards: the 8 services + "Not sure". Extra services and "Other problem" follow them.
 const ISSUE_TILES = [
-  ...services.map((s) => ({ id: s.id, label: s.name, text: s.short, icon: s.icon })),
-  { id: UNSURE, label: 'Not sure – free check', text: 'We will find the fault for you.', icon: 'ClipboardList' },
+  ...services.map((s) => ({ id: s.id, label: s.name, icon: s.icon })),
+  { id: UNSURE, label: 'Not sure', icon: 'ClipboardList' },
 ]
-// Extra services (from the price list), shown under the repairs
-// ...plus the services the owner added that are offered on this device (read when drawn, so price changes show)
+const shown = (price) => (price === 'FREE' ? 'Free' : price)
+// Extra services (from the price list), the owner's own services offered on this device, and
+// the repairs we quote after a check (read when drawn, so price changes show)
 const extraTiles = (device) => [
-  ...freeFirst(extraRows).filter((r) => !r.hidden).map((r) => ({ id: r.id, label: r.label, text: priceText(r), icon: r.icon, free: r.free })),
-  ...servicesFor(device).map(({ service, row }) => ({ id: service.id, label: service.name, text: `${priceText(row)}${row.offer ? ` · ${row.offer}` : ''}`, icon: 'Wrench', free: row.free })),
+  ...freeFirst(extraRows).filter((r) => !r.hidden).map((r) => ({ id: r.id, label: r.label, icon: r.icon || 'Wrench', price: shown(priceText(r)) })),
+  ...servicesFor(device).map(({ service, row }) => ({ id: service.id, label: service.name, icon: 'Wrench', price: shown(priceText(row)) })),
+  ...moreRepairs.map((r) => ({ ...r, price: 'Quote' })),
 ]
 const allTiles = () => [...ISSUE_TILES, ...extraTiles(null)]
 const issueLabel = (id) => (id === OTHER ? 'Other problem' : allTiles().find((t) => t.id === id)?.label || serviceName(id) || id)
@@ -63,6 +69,7 @@ const toTileId = (v) => (allTiles().some((t) => t.id === v) ? v : HERO_ISSUE_MAP
 
 
 export default function Booking() {
+  useSettings() // prices and phone numbers from Admin → Settings
   const reduce = useReducedMotion()
   const [params] = useSearchParams()
   const location = useLocation()
@@ -168,19 +175,33 @@ export default function Booking() {
   const finalModel = model === NOT_LISTED || brandName === NOT_LISTED ? customModel.trim() : model
   const deviceReady = Boolean(finalBrand && finalModel)
 
-  // One problem tile (repairs and extra services)
-  const tile = (t) => {
-    const on = issues.includes(t.id)
-    return (
-      <button key={t.id} type="button" aria-pressed={on} onClick={() => toggleIssue(t.id)}
-        className={`flex min-h-[72px] items-center gap-3.5 rounded-[10px] border-2 p-3.5 text-left transition-colors ${on ? 'border-accent bg-tint' : 'border-line bg-white hover:border-field'}`}>
-        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${on ? 'bg-accent text-white' : 'bg-page text-ink'}`}><Icon name={t.icon} size={20} /></span>
-        <span>
-          <span className="block text-[15px] font-bold leading-tight tracking-[-0.02em]">{t.label}</span>
-          <span className={`block text-xs ${t.free ? 'font-semibold text-success' : 'text-muted'}`}>{t.text}</span>
-        </span>
-      </button>
-    )
+  // The price of one repair on the chosen phone or tablet
+  const priceOf = (id) => {
+    const own = extraTiles({ kind, brand: finalBrand, model: finalModel }).find((t) => t.id === id)
+    if (own) return own.price
+    if (id === OTHER) return 'Quote'
+    if (!deviceReady) return ''
+    const p = priceFor({ kind, brand: finalBrand, model: finalModel }, id)
+    return p.quote ? 'Quote' : p.free ? 'Free' : p.text
+  }
+  // One card: icon, name and price
+  const card = ({ key, on, icon, label, price, onClick, expanded }) => (
+    <button key={key} type="button" aria-pressed={expanded === undefined ? on : undefined} aria-expanded={expanded} onClick={onClick}
+      className={`relative flex min-h-[138px] flex-col items-center justify-center gap-2 rounded-xl border-2 px-2 py-4 text-center transition-colors ${on ? 'border-accent bg-tint' : 'border-line bg-white hover:border-field'}`}>
+      {on && <span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-accent text-white"><Check size={12} strokeWidth={3} aria-hidden="true" /></span>}
+      <span className={`grid size-11 place-items-center rounded-full ${on ? 'bg-accent text-white' : 'bg-tint text-accent'}`}>{icon}</span>
+      <span className="text-sm font-bold leading-tight tracking-[-0.01em]">{label}</span>
+      {price && <span className="text-base font-bold leading-tight text-[#1d6b49]">{price}</span>}
+    </button>
+  )
+  const tile = (t) => card({ key: t.id, on: issues.includes(t.id), icon: <Icon name={t.icon} size={20} />, label: t.label, price: priceOf(t.id), onClick: () => toggleIssue(t.id) })
+  const extraIds = extraTiles(null).map((t) => t.id)
+  const extrasPicked = issues.filter((i) => extraIds.includes(i)).length
+  const [showExtras, setShowExtras] = useState(() => issues.some((i) => extraIds.includes(i)))
+  const otherOn = issues.includes(OTHER)
+  const toggleOther = () => {
+    toggleIssue(OTHER)
+    if (!otherOn) requestAnimationFrame(() => document.getElementById('book-more')?.focus())
   }
 
   const go = (n) => { setDir(n > step ? 1 : -1); setStep(n) }
@@ -215,6 +236,11 @@ export default function Booking() {
   const [serverOut, setServerOut] = useState('') // the address (as sent to the server) it said no to
   const where = point && area !== 'out' ? `lat=${point.lat}&lon=${point.lon}&postcode=${encodeURIComponent(form.postcode.trim().slice(0, 10))}` : ''
   const outOfArea = area === 'out' || (Boolean(where) && serverOut === where)
+  const dateLocked = !point || outOfArea
+  // A wrong address (not found, or outside the area) also takes back the chosen day
+  useEffect(() => {
+    if ((outOfArea || (notFound && !point)) && form.date) setForm((f) => ({ ...f, date: '', start: null }))
+  }, [outOfArea, notFound, point, form.date])
   // Free times come from the server: it knows the technician's other visits
   const [reload, setReload] = useState(0) // raised to ask again, e.g. after a time was taken
   const dayKey = where && form.date ? `${where}&date=${form.date}#${reload}` : ''
@@ -263,6 +289,7 @@ export default function Booking() {
   // Estimate from the client's price list (null when we have no listed price)
   const est = deviceReady && issues.length ? getEstimate({ kind, brand: finalBrand, model: finalModel, issues }) : null
   const estLabel = estimateText(est)
+  const totalText = !issues.length ? '—' : !est ? 'Quote' : `${estLabel}${est.unknown.length ? ' + quote' : ''}`
 
   const [checking, setChecking] = useState(false)
   // Checks the details; looks the postcode up if needed. Resolves true when everything is fine.
@@ -393,8 +420,14 @@ export default function Booking() {
   const DeviceIcon = kind === 'tablet' ? Tablet : Smartphone
 
   return (
-    <div className="wrap pb-4 pt-8 lg:pt-12">
-      <h1 className={H1}>Book a repair</h1>
+    <>
+    <div className="on-dark vector deep text-white">
+      <div className="mx-auto max-w-[1040px] px-5 py-8 lg:py-10">
+        <h1 className={H1}>Book a repair</h1>
+        <p className="mt-2 text-base text-tint">Choose your device, see the price, pick a time. We come to you in Manchester.</p>
+      </div>
+    </div>
+    <div className="mx-auto w-full max-w-[1040px] px-5 pb-4">
 
       {/* Steps: each one sits over its own quarter of the progress bar, and turns green when reached */}
       <ol className="mt-8 grid grid-cols-4 gap-2 sm:gap-3" aria-label="Steps">
@@ -418,9 +451,9 @@ export default function Booking() {
       </ol>
       <p className="mt-2.5 text-sm font-semibold text-accent sm:hidden" aria-hidden="true">Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6">
         {/* Step content */}
-        <div className="fx-moving-in min-w-0 overflow-hidden rounded-xl border border-line bg-white p-5 md:p-6">
+        <div className="fx-moving-in min-w-0 overflow-hidden rounded-xl border border-line bg-white p-4 sm:p-5 md:p-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} {...slide}>
               {step === 0 && (
@@ -456,27 +489,51 @@ export default function Booking() {
               {step === 1 && (
                 <div>
                   <h2 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">What’s wrong with it?</h2>
-                  <p className="mt-1 text-sm text-muted">Choose one or more. Not listed? Describe it in the box below.</p>
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  <p className="mt-1 text-sm text-muted">Choose one or more. Prices are for your {finalModel || 'device'}.</p>
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {ISSUE_TILES.map(tile)}
+                    {card({ key: 'extras', on: extrasPicked > 0, expanded: showExtras, icon: <Plus size={20} aria-hidden="true" />, label: 'Extra services', price: extrasPicked ? `${extrasPicked} chosen` : '', onClick: () => setShowExtras((v) => !v) })}
+                    {card({ key: 'other', on: otherOn, icon: <MessageSquarePlus size={20} aria-hidden="true" />, label: 'Other problem', price: '', onClick: toggleOther })}
                   </div>
-                  {/* Optional: describe a problem that is not listed, or add details / photos for any repair */}
+                  {showExtras && (
+                    <div role="group" aria-label="Extra services" className="mt-4 rounded-xl border border-line bg-page p-3 sm:p-4">
+                      <h3 className="text-base font-bold">Extra services</h3>
+                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        {extraTiles({ kind, brand: finalBrand, model: finalModel }).map(tile)}
+                      </div>
+                    </div>
+                  )}
                   <ProblemBox
                     id="book-more"
-                    className="mt-6"
+                    className="mt-5"
                     label="Tell us more (optional)"
-                    hint="Problem not listed? Describe it here. You can also add details, like when it started or if the phone was dropped or got wet. Photos or a short video help us bring the right parts."
                     note={note}
                     onNote={setNote}
                     files={files}
                     onFiles={setFiles}
-                    placeholder="e.g. The screen flickers since I dropped it last week, and it gets hot when charging"
                   />
-                  <h3 className="mt-7 text-lg font-semibold">Extra services</h3>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {extraTiles({ kind, brand: finalBrand, model: finalModel }).map(tile)}
-                  </div>
-                  <div className="mt-8 flex justify-between gap-3">
+
+                  {/* What it costs, before any personal details are asked for */}
+                  <section className="mt-6 rounded-xl border-2 border-accent bg-tint p-4 sm:p-5" aria-label="Your price">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4">
+                      <p className="flex items-center gap-2 text-base font-bold"><DeviceIcon size={20} className="text-accent" aria-hidden="true" /> {finalBrand} {finalModel}</p>
+                      <button type="button" onClick={() => go(0)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent"><Pencil size={14} strokeWidth={2} aria-hidden="true" /> Change device</button>
+                    </div>
+                    {issues.length ? (
+                      <ul className="mt-1 divide-y divide-line border-t border-line">
+                        {issues.map((i) => (
+                          <li key={i} className="flex justify-between gap-4 py-2.5 text-[15px]"><span>{issueLabel(i)}</span><span className="font-semibold">{priceOf(i)}</span></li>
+                        ))}
+                      </ul>
+                    ) : <p className="mt-1 text-sm text-muted">Choose a problem to see the price.</p>}
+                    <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-accent pt-3">
+                      <span className="text-lg font-bold">Total</span>
+                      <span className="text-2xl font-bold tracking-[-0.02em] text-accent">{totalText}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">Final price agreed before we start. Pay after the repair.</p>
+                  </section>
+
+                  <div className="mt-6 flex justify-between gap-3">
                     <Button variant="secondary" onClick={() => go(0)}><ArrowLeft size={16} strokeWidth={2} /> Back</Button>
                     <Button disabled={!issueReady} onClick={() => go(2)}>Next <ArrowRight size={16} strokeWidth={2} /></Button>
                   </div>
@@ -508,28 +565,20 @@ export default function Booking() {
                       <Suspense fallback={<div className="mt-3 h-[220px] animate-pulse rounded-[10px] bg-band sm:h-[260px]" />}>
                         <LocationMap point={spot} outOfArea={outOfArea} className="mt-3 h-[220px] sm:h-[260px]" onMove={movePin} />
                       </Suspense>
-                      {notFound && !point && <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">We couldn’t find that address on the map. Type your postcode below to see the free times.</p>}
                       {pinBusy && <p className="mt-1.5 text-xs font-semibold text-accent" role="status">Finding your address and postcode…</p>}
-                      {!point && !pinBusy && !outOfArea && !notFound && (form.address.trim() || form.postcode.trim()) && (
-                        <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">We couldn’t place that address, so we can’t tell if we cover it. We only repair phones in Manchester. Pick an address from the list, move the pin, or type a full Manchester postcode (for example M20 4AB).</p>
-                      )}
                       {outOfArea ? (
-                        <div className="mt-2 rounded-lg border border-[#F4C7C3] bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
-                          <p className="font-bold">Sorry, we don’t cover this area yet</p>
-                          <p className="mt-0.5 text-[13px] leading-relaxed text-body">We only repair phones in Manchester (inside the circle on the map). If you are close by, <a href={SITE.whatsapp || '/contact'} target="_blank" rel="noreferrer" className="font-semibold text-accent underline">{SITE.whatsapp ? 'message us on WhatsApp' : 'send us a message'}</a> and we will see if we can help.</p>
-                        </div>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-muted">
-                          {spot ? 'Not quite right? Drag the pin to your exact door.' : 'We cover Manchester (the circle on the map). Choose an address or use your location to see it.'}
+                        <p className="mt-1.5 text-sm font-semibold text-danger" role="alert">
+                          Sorry, we don’t cover this area yet. <a href={SITE.whatsapp || '/contact'} target="_blank" rel="noreferrer" className="text-accent underline">Message us</a>
                         </p>
-                      )}
+                      ) : !point && !pinBusy && (notFound || form.address.trim() || form.postcode.trim()) ? (
+                        <p className="mt-1.5 text-xs font-semibold text-danger" role="alert">Address not found. Add your postcode.</p>
+                      ) : spot && <p className="mt-1.5 text-xs text-muted">Not quite right? Drag the pin to your door.</p>}
                     </div>
                     <div>
                       <Field label="Postcode (optional)" value={form.postcode} onChange={setF('postcode')} autoComplete="postal-code" error={errors.postcode} />
                       {/* With a map pin, the pin decides; without one, the postcode does */}
                       {!outOfArea && (spot ? area === 'in' : postcodeHint?.status === 'yes') && <p className="mt-1 text-xs font-semibold text-success">We visit this area.</p>}
                       {!outOfArea && !spot && postcodeHint?.status === 'maybe' && <p className="mt-1 text-xs font-semibold text-body">Just outside our main area — we will check.</p>}
-                      {outOfArea && <p className="mt-1 text-xs font-semibold text-danger">Sorry, we don’t cover this area yet</p>}
                       {!outOfArea && listedDistrict(form.postcode)?.fee > 0 && <p className="mt-1 text-xs font-semibold text-body">A £{listedDistrict(form.postcode).fee} call-out fee applies to {listedDistrict(form.postcode).code}.</p>}
                     </div>
                     {earliest.length > 0 && (
@@ -549,7 +598,7 @@ export default function Booking() {
                       </div>
                     )}
                     <div>
-                      <DatePicker required label="Preferred day" min={todayISO()} max={lastBookableDay()} value={form.date} onChange={(v) => setForm((f) => ({ ...f, date: v }))} invalid={!!errors.date} isDisabled={fullDay} disabledText="fully booked" />
+                      <DatePicker required label="Preferred day" min={todayISO()} max={lastBookableDay()} value={form.date} onChange={(v) => setForm((f) => ({ ...f, date: v }))} invalid={!!errors.date} isDisabled={fullDay} disabledText="fully booked" disabled={dateLocked} placeholder={dateLocked ? 'Enter your address first' : 'Choose a day'} />
                       {errors.date && <p className="mt-1 text-xs font-semibold text-danger">{errors.date}</p>}
                     </div>
                     <div className="sm:col-span-2">
@@ -568,28 +617,45 @@ export default function Booking() {
               {step === 3 && (
                 <div>
                   <h2 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">Check and send</h2>
-                  <dl className="mt-5 divide-y divide-line rounded-[10px] border border-line text-[15px]">
-                    {[
-                      ['Device', `${finalBrand} ${finalModel}`],
-                      ['Problem', issues.length ? issues.map(issueLabel).join(', ') : note.trim() ? 'Described in your own words' : 'Shown in your photos / video'],
-                      ...(note.trim() ? [['Your notes', `“${note.trim()}”`]] : []),
-                      ...(files.length ? [['Photos / video', `${files.filter((f) => !isVideo(f)).length} photo(s), ${files.filter(isVideo).length} video(s)`]] : []),
-                      ['Visit', `${formatDate(form.date, { year: true })} · arrive ${chosen ? `${timeLabel(chosen.start)} (repair until ${timeLabel(chosen.end)})` : ''}`],
-                      ['Address', [form.address, form.postcode.toUpperCase()].filter(Boolean).join(', ')],
-                      ['Contact', `${form.name} · ${form.phone} · ${form.email.trim()}`],
-                    ].map(([k, v]) => (
-                      <div key={k} className="flex flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-3.5">
-                        <dt className="font-semibold text-muted">{k}</dt>
-                        <dd className="max-w-[420px] text-right font-semibold">{v}</dd>
+                  <div className="on-dark vector deep mt-5 rounded-xl px-5 py-2 text-white sm:px-6">
+                    <dl className="divide-y divide-white/15 text-[15px]">
+                      {[
+                        ['Device', `${finalBrand} ${finalModel}`],
+                        ...(issues.length
+                          ? issues.map((i) => [issueLabel(i), priceOf(i)])
+                          : [['Problem', note.trim() ? 'Described in your own words' : 'Shown in your photos / video']]),
+                        ...(note.trim() ? [['Your notes', `“${note.trim()}”`]] : []),
+                        ...(files.length ? [['Photos / video', `${files.filter((f) => !isVideo(f)).length} photo(s), ${files.filter(isVideo).length} video(s)`]] : []),
+                        ...(BUSINESS.warrantyMonths ? [['Warranty', `${BUSINESS.warrantyMonths} months`]] : []),
+                        ['Visit', `${formatDate(form.date, { year: true })} · arrive ${chosen ? `${timeLabel(chosen.start)} (repair until ${timeLabel(chosen.end)})` : ''}`],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+                          <dt className="text-tint">{k}</dt>
+                          <dd className="max-w-[420px] text-right font-semibold">{v}</dd>
+                        </div>
+                      ))}
+                      <div className="flex items-baseline justify-between gap-4 py-4">
+                        <dt className="text-base font-bold">Total price</dt>
+                        <dd className="text-2xl font-bold text-[#9fe0bc] sm:text-3xl">{issues.length ? totalText : 'Quote'}</dd>
                       </div>
-                    ))}
-                  </dl>
-                  <p className="mt-4 rounded-2xl bg-tint p-4 text-sm text-body">
-                    {estLabel ? <><b>Estimated price: {estLabel}.</b> </> : <b>Your price: </b>}
-                    We confirm the exact price with you before any work starts, and you pay after the repair. See the full <Link to="/prices#price-table" className="font-semibold text-accent underline">price list</Link>.
-                  </p>
+                    </dl>
+                  </div>
+                  <p className="mt-3 text-xs text-muted">Final price agreed before we start. Pay after the repair. <Link to="/prices#price-table" className="font-semibold text-accent underline">Price list</Link></p>
+
+                  <div className={`mt-5 grid gap-3 ${SITE.phone ? 'sm:grid-cols-2' : ''}`}>
+                    {SITE.whatsapp ? (
+                      <Button variant="whatsapp" size="lg" target="_blank" rel="noreferrer"
+                        href={`${SITE.whatsapp}?text=${encodeURIComponent(`Hello FixZeno, I have a question about my repair: ${finalBrand} ${finalModel} — ${issues.map(issueLabel).join(', ') || 'see description'}. Price shown: ${totalText}.`)}`}>
+                        <WhatsAppIcon width={18} height={18} /> WhatsApp us
+                      </Button>
+                    ) : (
+                      <Button variant="whatsapp" size="lg" to="/contact#message"><WhatsAppIcon width={18} height={18} /> Message us</Button>
+                    )}
+                    {SITE.phone && <Button size="lg" variant="secondary" href={SITE.phoneLink}><Phone size={18} aria-hidden="true" /> Call now</Button>}
+                  </div>
+
                   {submitError && <p role="alert" className="mt-4 rounded-2xl bg-danger-tint px-4 py-3 text-sm font-semibold text-danger">{submitError}</p>}
-                  <div className="mt-8 flex justify-between gap-3">
+                  <div className="mt-6 flex justify-between gap-3 border-t border-line pt-6">
                     <Button variant="secondary" onClick={() => go(2)}><ArrowLeft size={16} strokeWidth={2} /> Back</Button>
                     <Button onClick={submit} loading={sending}>{sending ? 'Sending…' : 'Send booking request'}</Button>
                   </div>
@@ -598,44 +664,9 @@ export default function Booking() {
             </motion.div>
           </AnimatePresence>
         </div>
-
-        {/* Summary */}
-        <aside className="rounded-xl border border-line bg-white p-5 md:p-6 lg:sticky lg:top-24" aria-label="Your booking so far">
-          <p className="text-[15px] font-semibold">Your phone</p>
-          {deviceReady ? (
-            <>
-              <div className="mt-3 flex items-center gap-3.5">
-                <DeviceIcon size={28} strokeWidth={1.8} className="shrink-0 text-accent" aria-hidden="true" />
-                <div>
-                  <p className="text-lg font-bold leading-tight tracking-[-0.02em]">{finalModel}</p>
-                  <p className="text-sm text-muted">{finalBrand} · {kind === 'tablet' ? 'Tablet' : 'Phone'}</p>
-                </div>
-              </div>
-              {step > 0 && (
-                <button type="button" onClick={() => go(0)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent">
-                  <Pencil size={14} strokeWidth={2} aria-hidden="true" /> Change device
-                </button>
-              )}
-            </>
-          ) : (
-            <p className="mt-3 text-sm text-muted">Choose your device to see its details here.</p>
-          )}
-          <hr className="my-5 border-line" />
-          <p className="text-[15px] font-semibold">Problem</p>
-          {issues.length ? (
-            <ul className="mt-3 flex flex-wrap gap-2">{issues.map((i) => <li key={i} className="rounded-lg bg-page px-3 py-1.5 text-xs font-semibold">{issueLabel(i)}</li>)}</ul>
-          ) : <p className="mt-3 text-sm text-muted">{note.trim() ? 'Described in your own words.' : files.length ? 'Shown in your photos / video.' : 'Not chosen yet.'}</p>}
-          <hr className="my-5 border-line" />
-          <p className="text-[15px] font-semibold">Price</p>
-          <p className="mt-2 text-2xl font-bold tracking-[-0.02em]">{estLabel || 'Quoted for you'}</p>
-          <p className="mt-1 text-sm text-muted">
-            {est ? 'Estimate from our price list. ' : 'We price this one for you after a quick look. '}
-            {est && est.unknown.length > 0 && `Not included: ${est.unknown.map(issueLabel).join(', ')} (quoted separately). `}
-            Final price agreed before we start. Pay after the repair.
-          </p>
-        </aside>
       </div>
     </div>
+    </>
   )
 }
 
@@ -649,8 +680,8 @@ function TimeSlots({ day, slots, taken, loading, loadError, value, onChange, has
   const whatsapp = SITE.whatsapp // empty until the owner adds the number
   const contact = 'inline-flex h-10 items-center rounded-lg border border-field bg-white px-4 text-sm font-semibold text-ink hover:border-accent hover:text-accent'
   let msg = null
-  if (outOfArea) msg = 'Times are only shown for addresses in our service area.'
-  else if (!hasPoint) msg = 'To see the free times, choose your address above, use your current location, or type your postcode.'
+  if (outOfArea) msg = 'No times for this area.'
+  else if (!hasPoint) msg = 'Enter your address first.'
   else if (!hasDate) msg = 'Pick a day to see the free arrival times.'
   else if (loading) msg = 'Checking the free times…'
   else if (loadError) msg = loadError

@@ -4,7 +4,7 @@ export default function Backdrop({ name, eager = false }) {
   return (
     <>
       <img
-        src={`/images/photos/${name}.webp`}
+        src={name.startsWith('/') ? name : `/images/photos/${name}.webp`}
         alt=""
         fetchpriority={eager ? 'high' : undefined}
         loading={eager ? undefined : 'lazy'}

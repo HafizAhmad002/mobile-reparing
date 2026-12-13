@@ -106,6 +106,14 @@ SERVICE_NAMES = {
     "water-damage": "Water damage",
     "speaker-mic": "Speaker and microphone",
     "software-data": "Software and data",
+    # "Extra services" on the booking page without a fixed price (frontend/src/data/moreRepairs.js)
+    "power-button": "Power or volume button",
+    "face-id": "Face ID or fingerprint",
+    "no-power": "Phone won’t turn on",
+    "wifi": "Wi-Fi or Bluetooth",
+    "signal": "Signal or antenna",
+    "sim-reader": "SIM reader",
+    "vibration": "Vibration",
 }
 
 

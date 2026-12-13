@@ -115,16 +115,42 @@ test.describe('booking', () => {
     await page.route(/photon\.komoot\.io\/api/, (r) => r.fulfill({ json: { features: [] } }))
     await toDetails(page)
     const address = page.getByRole('combobox', { name: /Address we should visit/ })
-    // An address that is not on the map and no postcode: the customer is told what to do
+    // An address that is not on the map and no postcode: a short message, and no day can be picked
     await address.fill('12 Nowhere Lane, Atlantis')
     await page.getByLabel('Full name').click()
-    await page.getByRole('button', { name: /Preferred day/ }).click()
-    await page.getByRole('dialog').getByRole('button', { name: /^Tomorrow$/ }).click()
-    await expect(page.getByText(/couldn’t (find|place) that address/).first()).toBeVisible()
-    // A postcode outside Manchester: the red "we don't cover this area" box shows under the map
+    await expect(page.getByText('Address not found. Add your postcode.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Preferred day/ })).toBeDisabled()
+    // A postcode outside Manchester: one short red message, and still no day
     await page.getByLabel('Postcode (optional)').fill('LS1 4AP')
     await expect(page.getByRole('alert').filter({ hasText: 'Sorry, we don’t cover this area yet' }).first()).toBeVisible()
-    await expect(page.getByText('Times are only shown for addresses in our service area.')).toBeVisible()
+    await expect(page.getByText('No times for this area.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Preferred day/ })).toBeDisabled()
+  })
+
+  test('each problem shows its price for the chosen phone, with extra services and a total', async ({ page }) => {
+    await page.goto('/book?kind=phone&brand=Apple&model=iPhone+13')
+    const price = page.getByRole('region', { name: 'Your price' })
+    await page.getByRole('button', { name: /^Screen replacement/ }).click()
+    await expect(page.getByRole('button', { name: /^Screen replacement/ })).toContainText('£55')
+    await expect(price).toContainText('£55')
+    await expect(page.getByRole('button', { name: /^SIM reader/ })).toHaveCount(0)
+    await page.getByRole('button', { name: /^Extra services/ }).click()
+    await page.getByRole('button', { name: /^SIM reader/ }).click()
+    await expect(price).toContainText('£55 + quote')
+    await page.getByRole('button', { name: /^Other problem/ }).click()
+    await expect(page.getByLabel('Tell us more (optional)')).toBeFocused()
+    await expect(price).toContainText('Other problem')
+  })
+
+  test('the last step shows the repair and price, not the personal details again', async ({ page }) => {
+    await toDetails(page)
+    await fillDetails(page)
+    await page.getByText('Earliest free times').locator('..').getByRole('button').first().click()
+    await page.getByRole('button', { name: 'Review' }).click()
+    await expect(page.getByText('Total price')).toBeVisible()
+    await expect(page.getByRole('main')).not.toContainText('pat@example.com')
+    await expect(page.getByRole('main')).not.toContainText('8 Barlow Moor Road')
+    await expect(page.getByRole('main').getByRole('link', { name: /WhatsApp us|Message us/ })).toBeVisible()
   })
 
   test('book a repair, see the tracking number, and the draft is cleared', async ({ page, request }) => {

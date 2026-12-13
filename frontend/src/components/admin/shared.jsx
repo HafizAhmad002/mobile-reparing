@@ -2,6 +2,7 @@
 import { ImageOff, Play } from 'lucide-react'
 import { services } from '../../data/services'
 import { extraRows } from '../../data/prices'
+import { moreRepairs } from '../../data/moreRepairs'
 import { serviceName } from '../../lib/customPrices'
 import { STATUSES } from '../../lib/store'
 import { deviceLabel, formatDate } from '../../lib/format'
@@ -11,7 +12,7 @@ export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 export const OPEN = ['new', 'confirmed', 'on-the-way', 'repairing']
 export const STATUS_OPTIONS = STATUSES.map((st) => ({ value: st.id, label: st.label }))
 export const issueName = (id) =>
-  services.find((s) => s.id === id)?.name || extraRows.find((r) => r.id === id)?.label || serviceName(id) || (id === 'unsure' ? 'Not sure (free check)' : id === 'Other' ? 'Other problem' : id)
+  services.find((s) => s.id === id)?.name || extraRows.find((r) => r.id === id)?.label || moreRepairs.find((r) => r.id === id)?.label || serviceName(id) || (id === 'unsure' ? 'Not sure (free check)' : id === 'Other' ? 'Other problem' : id)
 export const longDate = (iso) => formatDate(iso, { year: true }) // "Thu 26 Nov 2026"
 
 // One colour per status (dot + soft background), used for badges and schedule cards

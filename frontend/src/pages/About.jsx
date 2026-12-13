@@ -96,7 +96,7 @@ export default function About() {
       </section>
 
       <section className="wrap pt-12 lg:pt-14">
-        <div className="relative flex flex-col items-start gap-5 overflow-hidden rounded-xl bg-accent px-6 py-8 text-white md:flex-row md:items-center md:gap-8 md:px-12">
+        <div className="on-dark vector deep flex flex-col items-start gap-5 overflow-hidden rounded-xl px-6 py-8 text-white md:flex-row md:items-center md:gap-8 md:px-12">
           <span className="pointer-events-none absolute -bottom-28 -right-12 size-72 rounded-full bg-white/[0.07]" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-36 right-6 size-72 rounded-full bg-white/[0.05]" aria-hidden="true" />
           <Handshake className="size-16 shrink-0" strokeWidth={1.5} aria-hidden="true" />

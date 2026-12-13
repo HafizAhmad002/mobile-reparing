@@ -36,7 +36,7 @@ export default function DescribeProblem({ note, onNote, files, onFiles, onClose 
 
   return (
     <article className="grid overflow-hidden rounded-xl border border-line bg-white md:grid-cols-[280px_minmax(0,1fr)]" aria-labelledby="describe-title">
-      <div className="bg-accent p-6 text-white">
+      <div className="on-dark vector deep p-6 text-white">
         <span className="grid size-11 place-items-center rounded-lg bg-white/15"><PenLine size={20} aria-hidden="true" /></span>
         <h3 id="describe-title" className="mt-4 text-[22px] font-bold leading-tight tracking-[-0.02em]">Describe your problem</h3>
         <p className="mt-2 text-sm leading-relaxed text-tint">Tell us what is happening and add a photo or video if you can.</p>
