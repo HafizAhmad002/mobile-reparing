@@ -146,13 +146,30 @@ footer.on-dark {
 
 /* ---------- Menu and footer links ---------- */
 
-/* The top menu: the page you are on has a box round it; the one under the mouse gets a line */
+/* The top menu: the one under the mouse becomes a shaded button with a glowing line under
+   the words; the page you are on keeps its box, with the same shade inside */
 header nav a {
-  background-image: linear-gradient(var(--color-accent), var(--color-accent));
-  background-repeat: no-repeat;
-  background-position: 10px calc(100% - 5px);
-  background-size: 0 2px;
-  transition: color 0.2s, border-color 0.2s, background-size 0.3s var(--fx-ease);
+  position: relative;
+  background-origin: border-box; /* the shade fills the button right to its edge */
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.25s var(--fx-ease);
+}
+header nav a[aria-current="page"] {
+  background-image: linear-gradient(180deg, #f4faf6, #dfeee4);
+}
+header nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1d6b49, var(--fx-glow), #1d6b49);
+  box-shadow: 0 0 9px rgb(47 163 106 / 0.75);
+  opacity: 0;
+  scale: 0.2 1;
+  transition: opacity 0.2s, scale 0.3s var(--fx-ease);
+  pointer-events: none;
 }
 footer nav li a {
   background-image: linear-gradient(var(--fx-light), var(--fx-light));
@@ -163,7 +180,12 @@ footer nav li a {
 }
 @media (hover: hover) {
   header nav a:not([aria-current="page"]):hover {
-    background-size: calc(100% - 20px) 2px;
+    background-image: linear-gradient(180deg, #f4faf6, #dcece2);
+    box-shadow: inset 0 -10px 16px -12px rgb(47 163 106 / 0.55), 0 6px 14px -8px rgb(29 107 73 / 0.45);
+  }
+  header nav a:not([aria-current="page"]):hover::after {
+    opacity: 1;
+    scale: 1 1;
   }
   footer nav li a:hover {
     background-size: 100% 2px;
