@@ -160,7 +160,7 @@
 }
 
 /* A thin line where one section of a page ends and the next begins */
-main#main > section + section,
+main#main > section + section:not(.wrap),
 main#main > div + section {
   border-top: 1px solid #dbe4de;
 }

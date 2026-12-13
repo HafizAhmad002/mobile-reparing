@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CircleCheck, CircleX } from 'lucide-react'
 import MapCard from '../components/MapCard'
+import Backdrop from '../components/Backdrop'
 import PostcodeCheck from '../components/PostcodeCheck'
 import Button from '../components/ui/Button'
 import { H1, H2 } from '../components/sections/home/HomeHeading'
@@ -108,7 +109,7 @@ export default function Areas() {
         </div>
       </div>
 
-      <section className="mt-14 border-y border-line bg-white py-14 lg:mt-[80px] lg:py-[84px]">
+      <section className="tex-a mt-14 border-y border-line bg-white py-14 lg:mt-[80px] lg:py-[84px]">
         <div className="wrap">
           <h2 className={H2}>Where we meet you</h2>
           <ul className="mt-8 grid gap-7 md:grid-cols-3 md:gap-8">
@@ -123,7 +124,8 @@ export default function Areas() {
       </section>
 
       <section className="wrap pt-14 lg:pt-[80px]">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-xl bg-accent px-6 py-9 text-white sm:flex-row sm:items-center sm:px-12 sm:py-12">
+        <div className="on-photo on-dark flex flex-col items-start justify-between gap-5 rounded-xl px-6 py-9 sm:flex-row sm:items-center sm:px-12 sm:py-12">
+          <Backdrop name="waves" />
           <div>
             <h2 className="text-[clamp(28px,2.8vw,34px)] font-bold tracking-[-0.02em]">Area not listed?</h2>
             <p className="mt-2 max-w-[580px] text-base leading-relaxed text-tint">Message us your postcode — we may still be able to come to you or arrange collection.</p>

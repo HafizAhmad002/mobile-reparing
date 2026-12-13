@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, FileCheck, PenLine, Search, SearchX, Wrench, X } from 'lucide-react'
 import Button from '../components/ui/Button'
 import PhotoHero from '../components/PhotoHero'
+import Backdrop from '../components/Backdrop'
 import RepairImage from '../components/RepairImage'
 import RepairBar from '../components/RepairBar'
 import RepairDetail from '../components/sections/services/RepairDetail'
@@ -46,14 +47,11 @@ function Hero() {
     <PhotoHero
       title="Our repair services in Manchester"
       text="From screen replacements to battery fixes, we repair smartphones and tablets at your door."
-      image="/images/services/screen.webp"
-      alt="A phone with a cracked screen on a repair mat with tools"
-      width="800"
-      height="800"
+      backdrop="cracked"
       actions={(
         <>
-          <Button to="/book" size="lg">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
-          <Button to="/prices" size="lg" variant="secondary">View repair prices</Button>
+          <Button to="/book" size="lg" variant="white">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button to="/prices" size="lg" variant="outline">View repair prices</Button>
         </>
       )}
       features={FEATURES}
@@ -109,8 +107,8 @@ function MoreServices({ items }) {
 function BookNow() {
   return (
     <section className="wrap">
-      <div className="on-dark relative flex flex-col gap-6 overflow-hidden rounded-xl bg-accent p-6 text-white md:flex-row md:items-center md:gap-9 md:p-7">
-        <img src="/images/services/camera.webp" alt="" loading="lazy" className="h-[150px] w-full rounded-lg object-cover md:w-[220px] md:shrink-0" />
+      <div className="on-photo on-dark fx-moving-in flex flex-col gap-6 rounded-xl p-6 md:flex-row md:items-center md:gap-9 md:p-10">
+        <Backdrop name="camera" />
         <div className="relative flex-1">
           <h2 className="text-[clamp(28px,2.8vw,34px)] font-bold leading-tight tracking-[-0.02em]">Need a repair?</h2>
           <p className="mt-2 max-w-[400px] text-base text-tint">Find your device and choose the repair service you need.</p>

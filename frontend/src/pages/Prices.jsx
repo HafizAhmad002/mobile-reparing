@@ -6,6 +6,7 @@ import PriceTable from '../components/sections/prices/PriceTable'
 import PricingWorks from '../components/sections/prices/PricingWorks'
 import CtaBand from '../components/sections/home/CtaBand'
 import { H1, H2 } from '../components/sections/home/HomeHeading'
+import Backdrop from '../components/Backdrop'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 
 const FEATURES = [
@@ -14,26 +15,27 @@ const FEATURES = [
   { Icon: Headset, title: 'Expert Technicians', text: 'Repaired in front of you' },
 ]
 
-// No photo: the heading, text and buttons, then three short points
+// Heading, text and buttons over a photo, then three short points. The price list below stays plain.
 function Hero() {
   return (
-    <section className="border-b border-line bg-white">
-      <div className="wrap py-8 lg:py-12">
+    <section className="on-photo on-dark photo-strip">
+      <Backdrop name="board" eager />
+      <div className="wrap py-10 lg:py-14">
         <h1 className={H1}>Repair prices</h1>
-        <p className="mt-4 max-w-[560px] text-base leading-relaxed text-muted lg:text-lg">
+        <p className="mt-4 max-w-[560px] text-base leading-relaxed text-tint lg:text-lg">
           Clear prices for phone and tablet repairs. Your exact price is agreed before we start.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Button to="/book" size="lg">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
-          <Button size="lg" variant="secondary" onClick={() => document.getElementById('price-table')?.scrollIntoView({ behavior: 'smooth' })}>See the prices</Button>
+          <Button to="/book" size="lg" variant="white">Book a repair <ArrowRight size={17} aria-hidden="true" /></Button>
+          <Button size="lg" variant="outline" onClick={() => document.getElementById('price-table')?.scrollIntoView({ behavior: 'smooth' })}>See the prices</Button>
         </div>
-        <ul className="mt-6 flex flex-col gap-x-8 gap-y-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap">
+        <ul className="mt-6 flex flex-col gap-x-8 gap-y-3 border-t border-white/20 pt-5 sm:flex-row sm:flex-wrap">
           {FEATURES.map(({ Icon, title, text }) => (
             <li key={title} className="flex items-start gap-2.5">
-              <Icon size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+              <Icon size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-[#9fe0bc]" aria-hidden="true" />
               <span className="leading-snug">
                 <span className="block text-sm font-semibold">{title}</span>
-                <span className="text-[13px] text-muted">{text}</span>
+                <span className="text-[13px] text-tint">{text}</span>
               </span>
             </li>
           ))}

@@ -8,6 +8,7 @@ import { startFx } from './lib/fx'
 import App from './App'
 import './index.css'
 import './fx.css'
+import './surfaces.css'
 
 startFx()
 

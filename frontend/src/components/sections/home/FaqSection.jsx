@@ -1,4 +1,5 @@
 import { H2 } from './HomeHeading'
+import Backdrop from '../../Backdrop'
 import { Link } from 'react-router-dom'
 import Accordion from '../../ui/Accordion'
 import { BUSINESS } from '../../../data/business'
@@ -17,13 +18,16 @@ const questions = (months) => [
 export default function FaqSection() {
   useSettings()
   return (
-    <section className="band-y bg-white">
+    <section className="band-y on-photo on-dark photo-even">
+      <Backdrop name="tools" />
       <div className="wrap grid items-start gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
         <div>
           <h2 className={H2}>Frequently asked questions</h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">Something else? <Link to="/contact" className="font-semibold text-accent underline underline-offset-4">Ask us</Link> and a real person will reply.</p>
+          <p className="mt-3 text-base leading-relaxed text-tint">Something else? <Link to="/contact" className="font-semibold text-white underline underline-offset-4">Ask us</Link> and a real person will reply.</p>
         </div>
-        <Accordion items={questions(BUSINESS.warrantyMonths)} idPrefix="home-faq" />
+        <div className="rounded-xl bg-white px-5 py-1 text-ink sm:px-7">
+          <Accordion items={questions(BUSINESS.warrantyMonths)} idPrefix="home-faq" />
+        </div>
       </div>
     </section>
   )

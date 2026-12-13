@@ -51,7 +51,7 @@ export default function FindDevice() {
   }
 
   return (
-    <section className="band-y bg-[#F2F4F6]" aria-labelledby="find-title">
+    <section className="band-y tex-b bg-[#F2F4F6]" aria-labelledby="find-title">
       <div className="wrap">
       <div className="grid items-center gap-8 lg:grid-cols-2">
         <div>

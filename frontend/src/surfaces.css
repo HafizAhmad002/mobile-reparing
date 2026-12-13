@@ -1,0 +1,97 @@
+/* Photo sections and the faint repair-icon texture. Layout only: movement and glow are in fx.css. */
+
+/* ---------- A photo behind a whole section (components/Backdrop.jsx) ---------- */
+
+.on-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #0a231b;
+  color: #fff;
+}
+.on-photo > .photo-bg,
+.on-photo > .photo-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+.on-photo > .photo-bg {
+  object-fit: cover;
+  object-position: right center;
+  filter: brightness(1.18); /* the photos are dark; the shade still protects the words */
+}
+/* Darkest where the words are (left), lighter where the subject of the photo is (right) */
+.on-photo > .photo-shade {
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(8 30 23 / 0.94) 0%, rgb(8 30 23 / 0.84) 42%, rgb(8 30 23 / 0.3) 64%, rgb(8 30 23 / 0) 100%);
+}
+/* For sections whose words or panels reach right across */
+.on-photo.photo-even > .photo-shade {
+  background: rgb(8 30 23 / 0.68);
+}
+
+/* Narrow screens: the whole photo sits along the bottom, under the words, and fades into the green */
+@media (max-width: 767px) {
+  .on-photo.photo-strip {
+    padding-bottom: 190px;
+  }
+  .on-photo.photo-strip > .photo-bg,
+  .on-photo.photo-strip > .photo-shade {
+    top: auto;
+    height: 230px;
+  }
+  .on-photo.photo-strip > .photo-bg {
+    -webkit-mask-image: linear-gradient(transparent, #000 45%);
+    mask-image: linear-gradient(transparent, #000 45%);
+  }
+  .on-photo.photo-strip > .photo-shade {
+    background: linear-gradient(rgb(8 30 23 / 0.35), rgb(8 30 23 / 0.05));
+  }
+  .on-photo:not(.photo-strip) > .photo-shade {
+    background: rgb(8 30 23 / 0.76);
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .on-photo > .photo-shade {
+    background: rgb(8 30 23 / 0.82);
+  }
+}
+
+/* ---------- Repair-icon texture: a faint mark in one corner of a plain section ---------- */
+
+.tex-a,
+.tex-b {
+  position: relative;
+}
+/* Sections with their own background colour keep the mark above that colour */
+section.tex-a,
+section.tex-b {
+  isolation: isolate;
+}
+.tex-a::after,
+.tex-b::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(620px, 70%);
+  height: min(480px, 100%);
+  background-size: 300px auto;
+  opacity: 0.05;
+}
+.tex-a::after {
+  top: 0;
+  right: 0;
+  background-image: url("/images/textures/repair-a.webp");
+  -webkit-mask-image: radial-gradient(farthest-side at 100% 0, #000 30%, transparent);
+  mask-image: radial-gradient(farthest-side at 100% 0, #000 30%, transparent);
+}
+.tex-b::after {
+  bottom: 0;
+  left: 0;
+  background-image: url("/images/textures/repair-b.webp");
+  -webkit-mask-image: radial-gradient(farthest-side at 0 100%, #000 30%, transparent);
+  mask-image: radial-gradient(farthest-side at 0 100%, #000 30%, transparent);
+}
