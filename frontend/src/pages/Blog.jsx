@@ -33,7 +33,7 @@ export default function Blog() {
               <span className="w-fit rounded-lg bg-tint px-3 py-1 text-xs font-semibold text-accent">{featured.category}</span>
               <h2 className="mt-4 text-[clamp(28px,2.8vw,34px)] font-bold leading-[1.1] tracking-[-0.02em]">{featured.title}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{featured.excerpt}</p>
-              <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">Read article <ArrowRight size={16} strokeWidth={2} aria-hidden="true" /></p>
+              <p className="fx-more mt-5 inline-flex items-center gap-2 self-start px-3 py-2 text-sm font-semibold">Read article <ArrowRight size={16} strokeWidth={2} aria-hidden="true" /></p>
             </div>
           </Link>
         </Reveal>

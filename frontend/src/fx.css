@@ -33,16 +33,16 @@
   :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
     border-color: transparent;
     background:
-      radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.17), transparent 65%) padding-box,
+      radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.07), transparent 65%) padding-box,
       linear-gradient(#fff, #fff) padding-box,
-      radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), var(--fx-glow) 0%, var(--fx-light) 35%, var(--color-line) 75%) border-box;
-    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 0 1px rgb(47 163 106 / 0.18), 0 14px 34px -8px rgb(29 107 73 / 0.32);
+      radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(47 163 106 / 0.6) 0%, var(--color-line) 75%) border-box;
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 8px 22px -10px rgb(29 107 73 / 0.22);
   }
 
   /* Only things that can be clicked lift: panels with forms in them stay still */
   :is(a, button):is(.rounded-xl, .rounded-2xl).border.bg-white:not(:disabled):hover {
     translate: 0 -5px;
-    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 0 0 6px rgb(47 163 106 / 0.12), 0 18px 40px -10px rgb(29 107 73 / 0.38);
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000), 0 12px 26px -12px rgb(29 107 73 / 0.26);
   }
   :is(a, button):is(.rounded-lg, .rounded-md).border.bg-white:not(:disabled):hover {
     translate: 0 -2px;
@@ -51,7 +51,7 @@
   /* Outlined green buttons: a light runs round the border */
   :is(a, button).border.border-accent.bg-white:not(:disabled):hover {
     background:
-      radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgb(47 163 106 / 0.2), transparent 70%) padding-box,
+      radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgb(47 163 106 / 0.09), transparent 70%) padding-box,
       linear-gradient(#fff, #fff) padding-box,
       conic-gradient(from var(--fx-angle), var(--color-accent), var(--fx-light), var(--fx-glow), var(--color-accent), var(--fx-light), var(--color-accent)) border-box;
     animation: fx-spin 2.4s linear infinite;
@@ -63,8 +63,8 @@
 :is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled),
 .on-dark :is(a, button).bg-white:not(:disabled) {
   background-image:
-    linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.34) 50%, transparent 62%),
-    radial-gradient(110px circle at var(--mx, -200px) var(--my, -200px), rgb(126 226 174 / 0.45), transparent 70%);
+    linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.2) 50%, transparent 62%),
+    radial-gradient(110px circle at var(--mx, -200px) var(--my, -200px), rgb(126 226 174 / 0.2), transparent 70%);
   background-size: 260% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
   background-repeat: no-repeat;
@@ -75,7 +75,7 @@
   :is(a, button):is(.bg-accent, .bg-whatsapp, .bg-danger):not(:disabled):hover,
   .on-dark :is(a, button).bg-white:not(:disabled):hover {
     background-position: -60% 0, 0 0;
-    box-shadow: 0 0 0 4px rgb(47 163 106 / 0.22), 0 10px 30px -4px rgb(47 163 106 / 0.6);
+    box-shadow: 0 6px 16px -6px rgb(47 163 106 / 0.4);
     translate: 0 -2px;
   }
 }
@@ -112,11 +112,11 @@
 
 main#main > section:not(.wrap),
 .fx-aurora {
-  background-image: radial-gradient(640px circle at var(--mx, 78%) var(--my, 25%), rgb(47 163 106 / 0.13), transparent 62%);
+  background-image: radial-gradient(640px circle at var(--mx, 78%) var(--my, 25%), rgb(47 163 106 / 0.05), transparent 60%);
 }
 .on-dark.fx-aurora,
 footer.on-dark {
-  background-image: radial-gradient(520px circle at var(--mx, 82%) var(--my, 20%), rgb(126 226 174 / 0.24), transparent 62%);
+  background-image: radial-gradient(520px circle at var(--mx, 82%) var(--my, 20%), rgb(126 226 174 / 0.08), transparent 60%);
 }
 
 /* ---------- Photos ---------- */
@@ -147,21 +147,43 @@ header nav a {
   background-size: 0 2px;
   transition: color 0.2s, border-color 0.2s, background-size 0.3s var(--fx-ease);
 }
-footer li a {
-  background-image: linear-gradient(var(--fx-glow), var(--fx-light));
+footer nav li a {
+  background-image: linear-gradient(var(--fx-light), var(--fx-light));
   background-repeat: no-repeat;
-  background-position: left bottom;
-  background-size: 0% 2px;
-  transition: color 0.2s, background-size 0.3s var(--fx-ease), text-shadow 0.3s;
+  background-position: left calc(100% - 4px);
+  background-size: 0 2px;
+  transition: color 0.2s, background-size 0.3s var(--fx-ease);
 }
 @media (hover: hover) {
   header nav a:not([aria-current="page"]):hover {
     background-size: calc(100% - 20px) 2px;
   }
-  footer li a:hover {
+  footer nav li a:hover {
     background-size: 100% 2px;
-    text-shadow: 0 0 14px rgb(47 163 106 / 0.55);
+    text-decoration-line: none;
   }
+
+  /* "View details" and the like: the words light up with their card */
+  .group:hover .fx-more {
+    background-color: var(--color-accent);
+    color: #fff;
+  }
+  .group:hover .fx-more svg {
+    translate: 3px 0;
+  }
+}
+
+.fx-more {
+  border-radius: 8px;
+  color: var(--color-accent);
+  transition: color 0.2s, background-color 0.2s;
+}
+.fx-more svg {
+  transition: translate 0.25s var(--fx-ease);
+}
+.group:focus-visible .fx-more {
+  background-color: var(--color-accent);
+  color: #fff;
 }
 
 /* ---------- Boxes to type in ---------- */
@@ -176,7 +198,7 @@ footer li a {
 }
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px rgb(47 163 106 / 0.22), 0 0 22px rgb(47 163 106 / 0.3);
+  box-shadow: 0 0 0 3px rgb(47 163 106 / 0.18);
 }
 
 /* ---------- Steps, progress and questions ---------- */

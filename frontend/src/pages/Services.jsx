@@ -71,7 +71,7 @@ function RepairCard({ r, price }) {
         <span className="mt-1 block flex-1 text-[13px] leading-relaxed text-muted sm:text-sm">{r.text}</span>
         <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="text-[15px] font-semibold" data-testid="card-price">{price}</span>
-          <span className="inline-flex items-center gap-2 text-[13px] font-semibold">
+          <span className="fx-more -mr-1 inline-flex items-center gap-2 px-2.5 py-1.5 text-[13px] font-semibold">
             View details
             <ArrowRight size={15} aria-hidden="true" />
           </span>
@@ -97,7 +97,7 @@ function MoreServices({ items }) {
                 <span className="block text-[15px] font-semibold leading-snug"><span className="sr-only">Book: </span>{r.label}</span>
                 <span className={`mt-1 block text-sm font-semibold ${r.free ? 'text-success' : 'text-accent'}`}>{r.price}</span>
               </span>
-              <ArrowRight size={16} className="shrink-0 text-accent" aria-hidden="true" />
+              <span className="fx-more grid size-8 shrink-0 place-items-center"><ArrowRight size={16} aria-hidden="true" /></span>
             </Link>
           </li>
         ))}
