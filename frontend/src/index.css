@@ -159,6 +159,12 @@
   }
 }
 
+/* A thin line where one section of a page ends and the next begins */
+main#main > section + section,
+main#main > div + section {
+  border-top: 1px solid #dbe4de;
+}
+
 /* Space above and below a page section. Two sections in a row are then 48px apart on phones
    and 80px apart on wide screens. */
 @utility section {

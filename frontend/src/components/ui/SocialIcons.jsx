@@ -24,3 +24,7 @@ export const InstagramIcon = (p) => (
 export const TikTokIcon = (p) => (
   <svg {...base} {...p}><path d="M9 12a4 4 0 1 0 4 4V3a5 5 0 0 0 5 5" /></svg>
 )
+
+export const WhatsAppIcon = (p) => (
+  <svg {...base} {...p}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" /></svg>
+)

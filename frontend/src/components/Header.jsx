@@ -4,6 +4,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Heart, LayoutDashboard, Menu, ShoppingCart, Truck, X } from 'lucide-react'
 import Button from './ui/Button'
 import Logo from './ui/Logo'
+import TopBar from './TopBar'
+import { WhatsAppIcon } from './ui/SocialIcons'
+import { SITE } from '../data/site'
+import { useSettings } from '../lib/settings'
 import useDialog from '../hooks/useDialog'
 import { ADMIN_URL } from '../lib/adminSite'
 import { cameFromAdmin } from '../lib/fromAdmin'
@@ -27,15 +31,30 @@ function TrackLink() {
   if (cameFromAdmin()) {
     return (
       <a href={ADMIN_URL} aria-label="Back to the admin dashboard" title="Back to the admin dashboard" className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-accent px-2.5 text-sm font-semibold text-accent transition-colors hover:bg-tint">
-        <LayoutDashboard size={19} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Dashboard</span>
+        <LayoutDashboard size={19} aria-hidden="true" /><span className="sr-only min-[1536px]:not-sr-only">Dashboard</span>
       </a>
     )
   }
   return (
     <NavLink to="/track" title="Track your order" className={({ isActive }) => `hidden h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-semibold transition-colors md:inline-flex ${isActive ? 'bg-tint text-accent' : 'text-body hover:bg-tint hover:text-accent'}`}>
-      <Truck size={19} aria-hidden="true" /><span className="sr-only min-[1320px]:not-sr-only">Track order</span>
+      <Truck size={19} aria-hidden="true" /><span className="sr-only min-[1536px]:not-sr-only">Track order</span>
     </NavLink>
   )
+}
+
+// The green button beside "Book a repair": WhatsApp once a number is set in Admin → Settings,
+// until then a message to us. The word shows where there is room for it.
+function ChatButton() {
+  useSettings()
+  const inside = (
+    <>
+      <WhatsAppIcon width={18} height={18} />
+      <span className="sr-only min-[1300px]:not-sr-only">{SITE.whatsapp ? 'WhatsApp' : 'Message us'}</span>
+    </>
+  )
+  return SITE.whatsapp
+    ? <Button href={SITE.whatsapp} target="_blank" rel="noreferrer" variant="whatsapp" size="sm" title="Chat on WhatsApp">{inside}</Button>
+    : <Button to="/contact" variant="whatsapp" size="sm" title="Send us a message">{inside}</Button>
 }
 
 // Favourite items: shown everywhere once there is one, and opens the list of them
@@ -78,14 +97,8 @@ export default function Header() {
   return (
     <>
       <a href="#main" className="sr-only z-[200] rounded-lg bg-accent px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
-      {/* Where we work (scrolls away; the menu below stays) */}
-      <div className="on-dark bg-accent text-white print:hidden">
-        <p className="wrap flex min-h-9 flex-wrap items-center justify-center gap-x-3 py-1.5 text-[13px] sm:justify-between">
-          <span>Doorstep phone and tablet repair in Manchester</span>
-          <Link to="/areas" className="font-semibold underline underline-offset-4">Check your postcode</Link>
-        </p>
-      </div>
-      <header className="sticky top-0 z-50 border-b border-line bg-white print:hidden">
+      <TopBar />
+      <header className="sticky top-0 z-50 border-b-2 border-[#bcd9c4] bg-white shadow-[0_2px_10px_rgba(24,63,53,0.06)] print:hidden">
         <div className="wrap flex h-[72px] items-center justify-between gap-3">
           <Logo />
 
@@ -97,7 +110,7 @@ export default function Header() {
                 to={l.to}
                 end={l.to === '/'}
                 className={({ isActive }) =>
-                  `inline-flex h-11 items-center rounded-lg border-2 px-2.5 text-[15px] transition-colors xl:px-[13px] ${
+                  `inline-flex h-11 items-center rounded-lg border-2 px-2.5 text-[15px] transition-colors min-[1440px]:px-3 ${
                     isActive
                       ? 'border-accent font-semibold text-accent'
                       : 'border-transparent font-medium text-body hover:text-accent'
@@ -114,6 +127,9 @@ export default function Header() {
             <TrackLink />
             <FavouritesButton />
             <CartButton />
+            <div className="hidden md:block">
+              <ChatButton />
+            </div>
             <div className="hidden sm:block">
               <Button to="/book" size="sm" className="fx-moving">Book a repair</Button>
             </div>
