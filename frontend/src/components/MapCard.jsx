@@ -8,8 +8,12 @@ import { findAddress } from '../lib/geo'
 
 const ServiceMap = lazy(() => import('./ServiceMap')) // the map library is only loaded where a map shows
 
+// The first part of an address is its short name: "Mailsi, Vehari District, Pakistan" -> "Mailsi"
+const shortName = (text) => String(text || '').split(',')[0].trim()
+
 // The map with a box to check any address, and our own address underneath. Used on the Home and Areas pages.
-export default function MapCard({ selected, onSelect, className = '' }) {
+// onCheck hears the answer for the typed address; a new resetKey empties the box; focus zooms to an area.
+export default function MapCard({ selected, onSelect, onCheck, resetKey = 0, focus = null, className = '' }) {
   const box = useRef(null)
   const [near, setNear] = useState(false) // the map is downloaded only when it is about to be seen
   const [text, setText] = useState('')
@@ -28,6 +32,24 @@ export default function MapCard({ selected, onSelect, className = '' }) {
     return () => watcher.disconnect()
   }, [])
 
+  useEffect(() => {
+    if (!resetKey) return
+    job.current += 1
+    setBusy(false)
+    setText('')
+    setFound(null)
+    setMissing(false)
+  }, [resetKey])
+
+  const name = found && (found.place.address || found.place.title || found.place.postcode || 'this address')
+  const label = found ? shortName(name) : ''
+  useEffect(() => {
+    if (found) onCheck?.({ label, inside: found.inside, place: found.place })
+    else onCheck?.(missing ? { label: shortName(text), missing: true } : null)
+    // Only a new answer matters, not every letter typed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found, missing])
+
   const show = (place) => {
     job.current += 1
     setBusy(false)
@@ -44,7 +66,6 @@ export default function MapCard({ selected, onSelect, className = '' }) {
     else setMissing(true)
   }
 
-  const name = found && (found.place.address || found.place.title || found.place.postcode || 'this address')
   const waiting = <div className="absolute inset-0 bg-band" />
   return (
     <div className={`flex flex-col overflow-hidden rounded-xl border border-line bg-white ${className}`}>
@@ -59,7 +80,7 @@ export default function MapCard({ selected, onSelect, className = '' }) {
         />
         <div aria-live="polite" className="text-sm font-semibold [&>p]:pt-3">
           {busy && <p className="text-muted">Looking for that address…</p>}
-          {missing && <p className="text-danger">We could not find that address. Try adding the postcode.</p>}
+          {missing && <p className="text-danger">Address not found. Add the postcode.</p>}
           {found?.inside && (
             <p className="flex items-start gap-2 text-success">
               <Check size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -69,7 +90,7 @@ export default function MapCard({ selected, onSelect, className = '' }) {
           {found && !found.inside && (
             <p className="flex items-start gap-2 text-danger">
               <X size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>Sorry, we do not come to {name} yet. We only cover Manchester (inside the circle on the map).</span>
+              <span>Sorry, we don’t cover {label} yet.</span>
             </p>
           )}
         </div>
@@ -77,7 +98,7 @@ export default function MapCard({ selected, onSelect, className = '' }) {
       <div ref={box} className="relative min-h-[340px] flex-1 sm:min-h-[400px]">
         {near ? (
           <Suspense fallback={waiting}>
-            <ServiceMap selected={selected} onSelect={onSelect} found={found ? { lat: found.place.lat, lon: found.place.lon, inside: found.inside } : null} className="!absolute inset-0" />
+            <ServiceMap selected={selected} onSelect={onSelect} focus={focus} found={found ? { lat: found.place.lat, lon: found.place.lon, inside: found.inside, label } : null} className="!absolute inset-0" />
           </Suspense>
         ) : waiting}
       </div>

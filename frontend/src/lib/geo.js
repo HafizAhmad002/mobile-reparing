@@ -96,7 +96,7 @@ const unique = (places) => {
 async function photonSearch(text, signal) {
   const q = new URLSearchParams({ q: text, limit: '6', lang: 'en', lat: MANCHESTER.lat, lon: MANCHESTER.lon })
   const data = await askPhoton(`/api/?${q}`, signal)
-  return unique((data.features || []).map(toPlace))
+  return unique((data.features || []).map((f) => toPlace(f))) // (map's index must not be read as withName)
 }
 
 // Postcodes that start with what was typed, once the second half has begun ("M20 6", "M35 0BX").

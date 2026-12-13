@@ -42,10 +42,32 @@ test.describe('check any address on the map', () => {
       await expect(message.locator('p')).toHaveClass(/text-success/)
       await box.fill('Leeds Road')
       await page.getByRole('option', { name: /Leeds Road/ }).click()
-      await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we do not come to Leeds Road')
+      await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we don’t cover Leeds Road yet')
       await expect(page.getByRole('link', { name: 'Book a visit' })).toHaveCount(0)
     })
   }
+
+  test('areas: the typed address names the Book button; outside the area it is red and cannot be pressed', async ({ page }) => {
+    await page.route(/photon\.komoot\.io\/api/, (r) => {
+      const leeds = decodeURIComponent(r.request().url()).toLowerCase().includes('leeds')
+      return r.fulfill({ json: leeds ? found('Leeds Road', { lat: 53.7997, lon: -1.5492, town: 'Leeds', postcode: 'LS1 4AP' }) : found('Barlow Moor Road', { ...DIDSBURY, town: 'Manchester', postcode: 'M20 6AG' }) })
+    })
+    await page.goto('/areas')
+    await page.getByRole('list', { name: 'Areas' }).getByRole('button', { name: 'Stockport' }).click()
+    await expect(page.getByRole('link', { name: 'Book in Stockport' })).toBeVisible()
+    const box = page.getByRole('combobox', { name: /Check any address/ })
+    await box.fill('Leeds Road')
+    await page.getByRole('option', { name: /Leeds Road/ }).click()
+    await expect(page.getByRole('button', { name: 'Book in Leeds Road' })).toBeDisabled()
+    await expect(page.getByText('Outside our area. We only cover Manchester.')).toBeVisible()
+    await box.fill('Barlow Moor')
+    await page.getByRole('option', { name: /Barlow Moor Road/ }).click()
+    await expect(page.getByRole('link', { name: 'Book in Barlow Moor Road' })).toBeVisible()
+    // Choosing an area again empties the box
+    await page.getByRole('list', { name: 'Areas' }).getByRole('button', { name: 'Sale' }).click()
+    await expect(box).toHaveValue('')
+    await expect(page.getByRole('link', { name: 'Book in Sale' })).toBeVisible()
+  })
 
   test('an address in another country is found too, and gets the red "not yet" message', async ({ page }) => {
     let asked = ''
@@ -59,7 +81,7 @@ test.describe('check any address on the map', () => {
     await box.fill('Rue de Rivoli Paris')
     await page.getByRole('option', { name: /Rue de Rivoli/ }).click()
     expect(asked).not.toContain('bbox') // not limited to the UK
-    await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we do not come to Rue de Rivoli, Paris, France')
+    await expect(page.locator('[aria-live="polite"] p.text-danger')).toContainText('we don’t cover Rue de Rivoli yet')
     await expect(page.getByRole('link', { name: 'Book a visit' })).toHaveCount(0)
   })
 })

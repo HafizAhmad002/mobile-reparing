@@ -29,15 +29,17 @@ const foundPin = (inside) => L.divIcon({
   The real map of the area we cover (OpenStreetMap): our address, the service circle and the
   main areas. selected / onSelect: the area picked with the buttons next to the map (optional).
 */
-export default function ServiceMap({ selected, onSelect, found = null, className = '' }) {
+export default function ServiceMap({ selected, onSelect, found = null, focus = null, className = '' }) {
   useSettings() // the service circle can be changed in Admin → Settings
   const box = useRef(null)
   const map = useRef(null)
   const dots = useRef({})
   const select = useRef(onSelect)
   select.current = onSelect
-  const wanted = useRef(found) // an address the visitor checked: { lat, lon, inside }
+  const wanted = useRef(found) // an address the visitor checked: { lat, lon, inside, label }
   wanted.current = found
+  const picked = useRef(focus) // an area the visitor chose: { name }
+  picked.current = focus
   const refit = useRef(() => {})
   const checked = useRef(null)
   const { lat, lon, radiusKm } = SERVICE_AREA
@@ -62,12 +64,13 @@ export default function ServiceMap({ selected, onSelect, found = null, className
       .bindTooltip('FixZeno · Failsworth', { permanent: true, direction: 'top', offset: [0, -32], className: 'fp-label fp-label-home' })
       .addTo(m)
     const points = L.latLngBounds([...mapAreas, SITE.location].map((p) => [p.lat, p.lon]))
-    const fit = () => {
+    // Zoom to the checked address, else to the chosen area, else show everywhere we cover
+    const fit = (move = false) => {
       m.invalidateSize()
-      const f = wanted.current
-      // With a checked address: show it together with our own address
-      const view = f ? L.latLngBounds([[f.lat, f.lon], [SITE.location.lat, SITE.location.lon]]) : points
-      m.fitBounds(view, { paddingTopLeft: [48, 56], paddingBottomRight: [48, 40], animate: false, maxZoom: f ? 14 : undefined })
+      const spot = wanted.current || mapAreas.find((a) => a.name === picked.current?.name)
+      if (!spot) m.fitBounds(points, { paddingTopLeft: [48, 56], paddingBottomRight: [48, 40], animate: false })
+      else if (move && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) m.flyTo([spot.lat, spot.lon], 13, { duration: 0.9 })
+      else m.setView([spot.lat, spot.lon], 13, { animate: false })
     }
     fit()
     refit.current = fit
@@ -85,13 +88,25 @@ export default function ServiceMap({ selected, onSelect, found = null, className
   const foundLat = found?.lat
   const foundLon = found?.lon
   const foundInside = found?.inside
+  const foundLabel = found?.label
   useEffect(() => {
     const m = map.current
     checked.current?.remove()
     checked.current = null
-    if (foundLat != null) checked.current = L.marker([foundLat, foundLon], { icon: foundPin(foundInside), title: 'The address you checked', zIndexOffset: 900, keyboard: false }).addTo(m)
-    refit.current()
-  }, [foundLat, foundLon, foundInside, lat, lon, radiusKm])
+    if (foundLat != null) {
+      // The name is written by the pin (as text: it comes from an address service)
+      const label = document.createElement('span')
+      label.textContent = foundLabel || 'Your address'
+      checked.current = L.marker([foundLat, foundLon], { icon: foundPin(foundInside), title: 'The address you checked', zIndexOffset: 1100, keyboard: false })
+        .bindTooltip(label, { permanent: true, direction: 'bottom', offset: [0, 10], className: 'fp-label fp-label-on' })
+        .addTo(m)
+    }
+    refit.current(true)
+  }, [foundLat, foundLon, foundInside, foundLabel, lat, lon, radiusKm])
+
+  useEffect(() => {
+    if (focus) refit.current(true)
+  }, [focus])
 
   useEffect(() => {
     Object.entries(dots.current).forEach(([name, marker]) => {

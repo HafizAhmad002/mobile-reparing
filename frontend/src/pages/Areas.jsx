@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, CircleX } from 'lucide-react'
 import MapCard from '../components/MapCard'
 import PostcodeCheck from '../components/PostcodeCheck'
 import Button from '../components/ui/Button'
@@ -18,6 +18,17 @@ const CHECKS = ['Screens, batteries, charging ports, cameras and more', 'Free ch
 export default function Areas() {
   useDocumentTitle('Areas We Cover — FixZeno Manchester', 'Check your postcode: doorstep phone repair across Manchester, Salford, Stockport, Sale and nearby.')
   const [area, setArea] = useState('City Centre')
+  const [focus, setFocus] = useState(null) // the area to zoom the map to, once one is chosen
+  const [checked, setChecked] = useState(null) // the answer for an address typed by the map
+  const [reset, setReset] = useState(0)
+  const pickArea = (name) => {
+    setArea(name)
+    setFocus({ name })
+    setChecked(null)
+    setReset((n) => n + 1) // empties the address box
+  }
+  const refused = Boolean(checked) && (checked.missing || !checked.inside)
+  const place = checked?.label || area
   // Not one of the buttons: check the postcode instead
   const checkOther = () => {
     const box = document.getElementById('areas-postcode')
@@ -43,7 +54,7 @@ export default function Areas() {
 
         <div className="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-2">
           <div className="max-lg:order-2">
-            <MapCard selected={area} onSelect={setArea} className="h-full" />
+            <MapCard selected={checked ? null : area} onSelect={pickArea} onCheck={setChecked} resetKey={reset} focus={focus} className="h-full" />
           </div>
 
           <div className="flex min-w-0 flex-col">
@@ -51,8 +62,8 @@ export default function Areas() {
             <ul className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Areas">
               {mapAreas.map(({ name }) => (
                 <li key={name}>
-                  <button type="button" aria-pressed={name === area} onClick={() => setArea(name)}
-                    className={`${chip} ${name === area ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink hover:border-accent'}`}>
+                  <button type="button" aria-pressed={!checked && name === area} onClick={() => pickArea(name)}
+                    className={`${chip} ${!checked && name === area ? 'border-accent bg-accent text-white' : 'border-line bg-white text-ink hover:border-accent'}`}>
                     {name}
                   </button>
                 </li>
@@ -63,15 +74,33 @@ export default function Areas() {
             </ul>
 
             <div className="mt-4 flex flex-1 flex-col rounded-xl border border-line bg-white p-5 sm:p-7">
-              <h3 className="text-[26px] font-bold leading-tight tracking-[-0.02em]">Phone repair in {area}</h3>
-              <p className="mt-4 text-base leading-relaxed text-muted">
-                We come to your home, workplace or a café in {area} and repair your phone or tablet in front of you. The price is agreed first and you pay once it works.
-              </p>
-              <ul className="mt-4 space-y-2.5">
-                {CHECKS.map((c) => <li key={c} className="flex items-start gap-2.5 text-[15px]"><CircleCheck size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />{c}</li>)}
-              </ul>
+              <h3 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em]">
+                {checked?.missing ? 'Address not found' : `Phone repair in ${place}`}
+              </h3>
+              {refused ? (
+                <p className="mt-4 flex items-start gap-2 text-base font-semibold text-danger">
+                  <CircleX size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {checked.missing ? 'Check the spelling or add the postcode.' : 'Outside our area. We only cover Manchester.'}
+                </p>
+              ) : (
+                <>
+                  <p className="mt-4 text-base leading-relaxed text-muted">
+                    We come to your home, workplace or a café in {place} and repair your phone or tablet in front of you. The price is agreed first and you pay once it works.
+                  </p>
+                  <ul className="mt-4 space-y-2.5">
+                    {CHECKS.map((c) => <li key={c} className="flex items-start gap-2.5 text-[15px]"><CircleCheck size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />{c}</li>)}
+                  </ul>
+                </>
+              )}
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                <Button to="/book">Book in {area}</Button>
+                {refused ? (
+                  // Red and cannot be pressed: the address is wrong or too far
+                  <button type="button" disabled className="inline-flex h-12 max-w-full cursor-not-allowed items-center rounded-lg bg-danger px-5 text-[15px] font-semibold text-white">
+                    <span className="truncate">Book in {place}</span>
+                  </button>
+                ) : (
+                  <Button to="/book" state={checked ? { place: checked.place } : undefined} className="max-w-full"><span className="truncate">Book in {place}</span></Button>
+                )}
                 <Button to="/prices" variant="secondary">See prices</Button>
               </div>
             </div>
