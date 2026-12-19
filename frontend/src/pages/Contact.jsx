@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Camera, Check, Mail, MapPin, MessageCircle, Phone, X } from 'lucide-react'
+import { Camera, Check, Mail, MessageCircle, Phone, X } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Field from '../components/ui/Field'
 import Select from '../components/ui/Select'
@@ -179,9 +179,6 @@ export default function Contact() {
               </Way>
             )}
             {SITE.email && <Way Icon={Mail} title="Email" text={<a href={SITE.emailLink} className="break-all hover:text-accent">{SITE.email}</a>} />}
-            <Way Icon={MapPin} title="Address" text={SITE.address}>
-              <a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center font-semibold text-accent underline underline-offset-4">Directions</a>
-            </Way>
           </ul>
 
           <h2 className="mt-8 text-[22px] font-bold tracking-[-0.02em]">Opening hours</h2>

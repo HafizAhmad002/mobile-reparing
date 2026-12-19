@@ -99,7 +99,7 @@ async function photonSearch(text, signal) {
   return unique((data.features || []).map((f) => toPlace(f))) // (map's index must not be read as withName)
 }
 
-// Postcodes that start with what was typed, once the second half has begun ("M20 6", "M35 0BX").
+// Postcodes that start with what was typed, once the second half has begun ("M20 6", "M20 6AB").
 // The address box keeps the house and street the customer typed when one is chosen.
 async function postcodeSuggestions(text, signal) {
   const part = text.trim().match(/\b[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{0,2}$/i)?.[0]

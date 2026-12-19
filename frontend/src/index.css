@@ -126,8 +126,7 @@
 .fp-map .fp-label::before {
   display: none;
 }
-.fp-map .fp-label-on,
-.fp-map .fp-label-home {
+.fp-map .fp-label-on {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: #fff;

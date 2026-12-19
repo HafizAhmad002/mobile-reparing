@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, MapPin, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import AddressField from './AddressField'
-import { SITE } from '../data/site'
 import { serviceStatus } from '../lib/areaCheck'
 import { findAddress } from '../lib/geo'
 
@@ -101,11 +100,6 @@ export default function MapCard({ selected, onSelect, onCheck, resetKey = 0, foc
             <ServiceMap selected={selected} onSelect={onSelect} focus={focus} found={found ? { lat: found.place.lat, lon: found.place.lon, inside: found.inside, label } : null} className="!absolute inset-0" />
           </Suspense>
         ) : waiting}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3.5 sm:px-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint text-accent"><MapPin size={19} aria-hidden="true" /></span>
-        <p className="min-w-[180px] flex-1 text-sm font-semibold leading-snug">{SITE.address}</p>
-        <a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-sm font-semibold text-accent underline underline-offset-4">Get directions</a>
       </div>
     </div>
   )

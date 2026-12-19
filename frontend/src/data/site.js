@@ -5,10 +5,8 @@ export const SITE = {
   city: 'Manchester',
   country: 'UK',
   currency: '£',
-  // The business address, shown in the footer, on the maps, the Contact page and receipts
-  address: '181 Oldham Road, Failsworth, Manchester M35 0BX',
-  location: { lat: 53.50635, lon: -2.16925 }, // where that postcode is, for the maps
-  directions: 'https://www.google.com/maps/search/?api=1&query=181+Oldham+Road%2C+Failsworth%2C+Manchester+M35+0BX',
+  // A doorstep business: no street address is shown anywhere. Only the map uses this point, to frame the area.
+  location: { lat: 53.50635, lon: -2.16925 },
   price: 'Price on request', // shown wherever a price is not set yet
   whatsapp: '', // a wa.me link once the owner adds a number
   whatsappNumber: '', // the number itself, as shown next to the WhatsApp icon (only when set)

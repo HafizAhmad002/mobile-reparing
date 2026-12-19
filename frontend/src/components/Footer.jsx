@@ -83,7 +83,6 @@ export default function Footer() {
         <div>
           <h2 className="mb-3 text-sm font-semibold">Contact</h2>
           <ul className={`space-y-2.5 text-sm ${soft}`}>
-            <li><a href={SITE.directions} target="_blank" rel="noreferrer" className="inline-block max-w-[240px] leading-relaxed hover:text-white hover:underline">{SITE.address}</a></li>
             {/* Phone, WhatsApp and email (set in Admin → Settings): each is one button, icon + the number/address */}
             {SITE.phone && <li><ContactButton href={SITE.phoneLink} Icon={Phone} label="Call us">{SITE.phone}</ContactButton></li>}
             {SITE.whatsappNumber && (

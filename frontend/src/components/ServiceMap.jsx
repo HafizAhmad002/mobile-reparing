@@ -11,12 +11,6 @@ const dot = (on) => L.divIcon({
   iconSize: on ? [20, 20] : [14, 14],
   iconAnchor: on ? [10, 10] : [7, 7],
 })
-const PIN = L.divIcon({
-  className: '',
-  html: '<span style="display:block;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#d77a45;border:3px solid #fff;box-shadow:0 8px 18px -6px rgba(18,48,42,.6)"></span>',
-  iconSize: [30, 30],
-  iconAnchor: [15, 33],
-})
 
 const foundPin = (inside) => L.divIcon({
   className: '',
@@ -26,7 +20,7 @@ const foundPin = (inside) => L.divIcon({
 })
 
 /*
-  The real map of the area we cover (OpenStreetMap): our address, the service circle and the
+  The real map of the area we cover (OpenStreetMap): the service circle and the
   main areas. selected / onSelect: the area picked with the buttons next to the map (optional).
 */
 export default function ServiceMap({ selected, onSelect, found = null, focus = null, className = '' }) {
@@ -60,9 +54,7 @@ export default function ServiceMap({ selected, onSelect, found = null, focus = n
       marker.on('click keypress', () => select.current?.(a.name))
       dots.current[a.name] = marker
     })
-    L.marker([SITE.location.lat, SITE.location.lon], { icon: PIN, title: SITE.address, zIndexOffset: 1000 })
-      .bindTooltip('FixZeno · Failsworth', { permanent: true, direction: 'top', offset: [0, -32], className: 'fp-label fp-label-home' })
-      .addTo(m)
+    // No pin for the business: the map only frames the area we cover
     const points = L.latLngBounds([...mapAreas, SITE.location].map((p) => [p.lat, p.lon]))
     // Zoom to the checked address, else to the chosen area, else show everywhere we cover
     const fit = (move = false) => {
