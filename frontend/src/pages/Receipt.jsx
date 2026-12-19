@@ -53,7 +53,7 @@ export default function Receipt() {
       <article className="mx-auto max-w-[720px] rounded-xl border border-line bg-white p-8 print:rounded-none print:border-0">
         <header className="flex items-start justify-between gap-4 border-b border-line pb-6">
           <div className="flex items-center gap-3">
-            <img src="/images/brand/logo.webp" alt="FixZeno" width="764" height="220" className="h-14 w-auto" />
+            <img src="/images/brand/logo.webp" alt="FixZeno logo" width="764" height="220" className="h-14 w-auto" />
             <p className="text-xs text-muted">Doorstep phone repair · Manchester</p>
           </div>
           <div className="text-right text-sm"><p className="text-lg font-bold">Receipt</p><p className="font-semibold">{r.number}</p><p className="text-muted">{formatDate(r.issuedAt, { year: true })}</p></div>

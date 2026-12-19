@@ -139,7 +139,7 @@ export default function CartDrawer() {
                       <ul className="divide-y divide-line" aria-label="Items in your cart">
                         {lines.map((l) => (
                           <li key={l.id} className="flex gap-3 py-3">
-                            <img src={l.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
+                            <img src={l.image} alt="" aria-hidden="true" className="size-16 shrink-0 rounded-lg object-cover" />
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold leading-snug">{l.name}</p>
                               <p className="text-sm font-bold text-accent">{l.price != null ? money(l.price * l.qty) : SITE.price}</p>

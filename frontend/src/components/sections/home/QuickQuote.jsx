@@ -132,7 +132,7 @@ export default function QuickQuote() {
               <div className="grid grid-cols-4 gap-2 sm:gap-2.5" role="group" aria-label="Popular brands">
                 {logos.map((t) => (
                   <button key={t.brand} type="button" aria-pressed={brand === t.brand} onClick={() => pickBrand(t.brand)} className={`${tile(brand === t.brand)} h-[78px] px-1`}>
-                    <img src={t.logo} alt="" className="h-8 w-full object-contain sm:h-9" />
+                    <img src={t.logo} alt={t.name} className="h-8 w-full object-contain sm:h-9" />
                     <span className="text-xs font-semibold sm:text-xs">{t.name}</span>
                   </button>
                 ))}

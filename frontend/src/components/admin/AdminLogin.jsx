@@ -94,7 +94,7 @@ export default function AdminLogin() {
   return (
     <div className="grid min-h-screen place-items-center bg-page px-6 py-10">
       <div className="w-full max-w-[420px]">
-        <img src="/images/brand/logo.webp" alt="FixZeno" width="764" height="220" className="mx-auto mb-6 h-14 w-auto" />
+        <img src="/images/brand/logo.webp" alt="FixZeno logo" width="764" height="220" className="mx-auto mb-6 h-14 w-auto" />
         <h1 className={`${H1} text-center`}>{mode === 'login' ? 'Admin' : mode === 'reset' ? 'New password' : 'Forgot password'}</h1>
 
         {mode === 'login' && (

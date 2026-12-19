@@ -28,7 +28,7 @@ export default function Blog() {
       {featured && (
         <Reveal className="mt-10">
           <Link to={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:border-sky md:grid-cols-[1.2fr_1fr]">
-            <Photo src={featured.image} alt={featured.title} rounded="rounded-none" className="h-[240px] md:h-full md:min-h-[360px]" />
+            <Photo src={featured.image} alt={featured.imageAlt || featured.title} rounded="rounded-none" className="h-[240px] md:h-full md:min-h-[360px]" />
             <div className="flex flex-col justify-center p-7 md:p-10">
               <span className="w-fit rounded-lg bg-tint px-3 py-1 text-xs font-semibold text-accent">{featured.category}</span>
               <h2 className="mt-4 text-[clamp(28px,2.8vw,34px)] font-bold leading-[1.1] tracking-[-0.02em]">{featured.title}</h2>
@@ -43,7 +43,7 @@ export default function Blog() {
         {(cat === 'All' ? rest : list).map((p) => (
           <StaggerItem key={p.slug}>
             <Link to={`/blog/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition duration-200 hover:border-sky">
-              <Photo src={p.image} alt={p.title} rounded="rounded-none" className="h-[200px]" />
+              <Photo src={p.image} alt={p.imageAlt || p.title} rounded="rounded-none" className="h-[200px]" />
               <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-center gap-3 text-xs">
                   <span className="rounded-lg bg-tint px-3 py-1 font-semibold text-accent">{p.category}</span>

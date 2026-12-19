@@ -24,7 +24,9 @@ export function itemOf(id, rows) {
   const base = builtIn.find((a) => a.id === id) || (row && { id, group: 'other', rank: 100, text: '' })
   if (!base) return null
   const own = Object.fromEntries(CHANGEABLE.filter((key) => row?.[key]).map((key) => [key, row[key]]))
-  return { ...base, ...own, price: row?.price ?? null, custom: Boolean(row?.custom) }
+  const item = { ...base, ...own, price: row?.price ?? null, custom: Boolean(row?.custom) }
+  if (own.image && own.image !== base.image) delete item.alt // the owner's own picture: the built-in description would be wrong
+  return item
 }
 
 // Built-in items first, then the owner's own. shownOnly: leave out what is sold out.

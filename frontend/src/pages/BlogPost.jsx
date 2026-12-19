@@ -24,7 +24,7 @@ export default function BlogPost() {
         <span className="inline-flex items-center gap-1 text-muted"><Clock size={13} strokeWidth={2} aria-hidden="true" /> {post.minutes} min read</span>
       </div>
       <h1 className={`${H1} mt-4`}>{post.title}</h1>
-      <Photo src={post.image} alt={post.title} rounded="rounded-xl" className="mt-8 h-[260px] md:h-[360px]" />
+      <Photo src={post.image} alt={post.imageAlt || post.title} rounded="rounded-xl" className="mt-8 h-[260px] md:h-[360px]" />
       <div className="mt-8 space-y-5 text-[17px] leading-[1.75] text-body">
         {post.body.map((para, i) => <p key={i}>{para}</p>)}
       </div>

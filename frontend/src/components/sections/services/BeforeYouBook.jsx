@@ -3,12 +3,14 @@ import { BadgeCheck, FileCheck, Headset, Smartphone, Tablet } from 'lucide-react
 import { H2 } from '../home/HomeHeading'
 import { BUSINESS } from '../../../data/business'
 import { SITE } from '../../../data/site'
+import { services } from '../../../data/services'
 import { useSettings } from '../../../lib/settings'
 
 const LOGOS = [
   ['Apple', 'apple'], ['Samsung', 'samsung'], ['Google Pixel', 'google-pixel'], ['Xiaomi', 'xiaomi'],
   ['OnePlus', 'oneplus'], ['Oppo', 'oppo'], ['Motorola', 'motorola'], ['Huawei', 'huawei'],
 ]
+const SCREEN_ALT = services.find((s) => s.id === 'screen').alt
 const link = 'font-semibold text-accent underline underline-offset-4'
 
 function Row({ Icon, title, children }) {
@@ -31,7 +33,7 @@ export default function BeforeYouBook() {
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-16">
         <figure className="flex flex-col">
           <div className="h-[280px] overflow-hidden rounded-xl sm:h-[400px] lg:h-full lg:min-h-[560px] lg:flex-1">
-            <img src="/images/services/screen.webp" alt="Cracked phone screen next to repair tools" loading="lazy" className="size-full scale-[1.25] object-cover" />
+            <img src="/images/services/screen.webp" alt={SCREEN_ALT} loading="lazy" className="size-full scale-[1.25] object-cover" />
           </div>
           <figcaption className="mt-3 text-[13px] text-muted">Every repair is done with proper tools — at your home, office or a café.</figcaption>
         </figure>
@@ -47,7 +49,7 @@ export default function BeforeYouBook() {
                   <li key={file}>
                     <Link to={`/book?${new URLSearchParams({ kind: 'phone', brand: name })}`} aria-label={`Book a ${name} repair`} title={name}
                       className="grid h-11 w-[63px] place-items-center rounded-lg border border-line bg-white px-1.5 hover:border-accent">
-                      <img src={`/images/brands/${file}.png`} alt="" loading="lazy" className="h-7 w-full object-contain" />
+                      <img src={`/images/brands/${file}.png`} alt={name} loading="lazy" className="h-7 w-full object-contain" />
                     </Link>
                   </li>
                 ))}

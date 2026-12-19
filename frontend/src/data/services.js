@@ -18,6 +18,7 @@ export const services = [
     get price() { return from('screen') },
     icon: 'Smartphone',
     image: '/images/services/screen.webp',
+    alt: 'Cracked phone screen being replaced by a FixZeno technician',
   },
   {
     id: 'battery',
@@ -29,6 +30,7 @@ export const services = [
     get price() { return from('battery') },
     icon: 'BatteryCharging',
     image: '/images/services/battery.webp',
+    alt: 'Phone battery replacement during a doorstep repair',
   },
   {
     id: 'charging-port',
@@ -40,6 +42,7 @@ export const services = [
     get price() { return from('charging-port') },
     icon: 'PlugZap',
     image: '/images/services/charging-port.webp',
+    alt: 'Charging port of an opened phone being repaired with fine tweezers',
   },
   {
     id: 'camera',
@@ -51,6 +54,7 @@ export const services = [
     get price() { return from('camera') },
     icon: 'Camera',
     image: '/images/services/camera.webp',
+    alt: 'Phone camera module removed for repair',
   },
   {
     id: 'back-glass',
@@ -62,6 +66,7 @@ export const services = [
     get price() { return from('back-glass') },
     icon: 'Layers',
     image: '/images/services/back-glass.webp',
+    alt: 'Shattered phone back glass being removed with repair tools',
   },
   {
     id: 'water-damage',
@@ -73,6 +78,7 @@ export const services = [
     price: 'Free',
     icon: 'Droplets',
     image: '/images/services/water-damage.webp',
+    alt: 'Water-damaged phone circuit board being cleaned with a brush',
   },
   {
     id: 'speaker-mic',
@@ -84,6 +90,7 @@ export const services = [
     price: 'Free',
     icon: 'Mic',
     image: '/images/services/speaker-mic.webp',
+    alt: 'Phone speaker and microphone being tested with a probe and tweezers',
   },
   {
     id: 'software-data',
@@ -95,5 +102,6 @@ export const services = [
     price: 'Free',
     icon: 'HardDrive',
     image: '/images/services/software-data.webp',
+    alt: 'Android phone connected to a laptop for software repair and data backup',
   },
 ]

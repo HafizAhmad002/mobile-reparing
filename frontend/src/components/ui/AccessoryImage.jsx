@@ -180,7 +180,7 @@ export default function AccessoryImage({ item, className = '' }) {
   return (
     <div className={`relative grid place-items-center overflow-hidden bg-gradient-to-br from-tint to-white ${className}`}>
       {item.image ? (
-        <img src={item.image} alt={item.name} loading="lazy" className="size-full object-cover transition duration-500" />
+        <img src={item.image} alt={item.alt || item.name} loading="lazy" className="size-full object-cover transition duration-500" />
       ) : !Art ? (
         <Package size={56} strokeWidth={1.5} aria-label={item.name} className="text-accent/60" />
       ) : (

@@ -66,7 +66,7 @@ export default function FindDevice() {
             ))}
           </div>
         </div>
-        <img src="/images/home/phones.jpg" alt="A selection of recent phones" width="1116" height="311" loading="lazy" className="w-full rounded-sm lg:max-w-[560px] lg:justify-self-end" />
+        <img src="/images/home/phones.jpg" alt="Recent iPhone, Samsung and Google Pixel phones, front and back" width="1116" height="311" loading="lazy" className="w-full rounded-sm lg:max-w-[560px] lg:justify-self-end" />
       </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -97,7 +97,7 @@ export default function FindDevice() {
               <button type="button" aria-pressed={on} onClick={() => { setPicked(t.name); setShowAll(false) }}
                 className={`flex h-[112px] w-full flex-col items-center justify-center gap-2 rounded-lg border bg-white px-2 shadow-[0_1px_3px_rgba(32,37,34,0.06)] transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none ${on ? 'border-accent ring-1 ring-accent' : 'border-line hover:border-accent hover:shadow-[0_4px_12px_rgba(32,37,34,0.08)]'}`}>
                 {t.logo
-                  ? <img src={t.logo} alt="" loading="lazy" className="h-[54px] w-full object-contain" />
+                  ? <img src={t.logo} alt={t.name} loading="lazy" className="h-[54px] w-full object-contain" />
                   : <span className="grid h-[54px] place-items-center text-accent" aria-hidden="true"><Tablet size={28} /></span>}
                 <span className="text-[13px] font-semibold">{t.name}</span>
               </button>

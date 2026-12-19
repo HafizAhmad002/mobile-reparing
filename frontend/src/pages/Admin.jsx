@@ -233,7 +233,7 @@ function Dashboard() {
       {/* Desktop side menu */}
       <aside className="on-dark fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col overflow-y-auto bg-accent px-3 py-4 text-white lg:flex" aria-label="Admin menu">
         <div className="flex items-center gap-3 px-2">
-          <img src="/images/brand/icon-192.png" alt="" width="36" height="36" className="size-9 rounded-lg bg-white" />
+          <img src="/images/brand/icon-192.png" alt="" aria-hidden="true" width="36" height="36" className="size-9 rounded-lg bg-white" />
           <div><p className="text-base font-bold leading-tight">FixZeno</p><p className="text-xs font-semibold text-sky">Admin</p></div>
         </div>
         <nav className="mt-6 space-y-0.5" aria-label="Admin sections">{SECTIONS.map((s) => navItem(s, false))}</nav>
@@ -247,7 +247,7 @@ function Dashboard() {
       <header className="sticky top-0 z-40 border-b border-line bg-white lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <img src="/images/brand/icon-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
+            <img src="/images/brand/icon-192.png" alt="" aria-hidden="true" width="36" height="36" className="size-9 rounded-lg" />
             <span className="text-lg font-bold tracking-[-0.02em]">FixZeno <span className="rounded-lg bg-tint px-2 py-0.5 text-xs font-semibold text-accent">Admin</span></span>
           </div>
           <div className="flex items-center gap-1">

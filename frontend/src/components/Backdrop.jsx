@@ -6,6 +6,7 @@ export default function Backdrop({ name, eager = false }) {
       <img
         src={name.startsWith('/') ? name : `/images/photos/${name}.webp`}
         alt=""
+        aria-hidden="true"
         fetchpriority={eager ? 'high' : undefined}
         loading={eager ? undefined : 'lazy'}
         className="photo-bg"

@@ -7,6 +7,7 @@ export const posts = [
     category: 'Water damage',
     minutes: 3,
     image: '/images/blog/camera-bar.jpg',
+    imageAlt: 'Back of a Google Pixel phone with a metal camera bar',
     excerpt: 'The first ten minutes decide whether your phone survives. Here is exactly what to do (and what not to do).',
     body: [
       'Take the phone out of the water straight away and switch it off. Do not try to charge it and do not press buttons to “see if it still works”. Power running through a wet board is what causes most permanent damage.',
@@ -20,6 +21,7 @@ export const posts = [
     category: 'Battery',
     minutes: 3,
     image: '/images/blog/foldable.jpg',
+    imageAlt: 'Foldable phone opened, showing dual camera lenses and the inner screen',
     excerpt: 'Dying by lunchtime? Switching off at 30%? These are the signs a new battery will fix the problem.',
     body: [
       'Batteries wear out with every charge. After a couple of years most phones hold noticeably less charge than when they were new.',
@@ -33,6 +35,7 @@ export const posts = [
     category: 'Screen',
     minutes: 2,
     image: '/images/blog/camera-ring.jpg',
+    imageAlt: 'Close-up of a phone’s round camera module with exposed gears',
     excerpt: 'A small crack rarely stays small. Here is why it is cheaper and safer to fix it early.',
     body: [
       'Cracks spread. Every pocket, drop and temperature change makes them longer, and moisture and dust get in through the gap and can cause touch problems later.',
@@ -46,6 +49,7 @@ export const posts = [
     category: 'Tips',
     minutes: 3,
     image: '/images/blog/camera-module.jpg',
+    imageAlt: 'Large triple-lens camera module on the back of a black phone',
     excerpt: 'No apps needed. Small changes to how you charge and store your phone add months to its life.',
     body: [
       'Heat is the biggest enemy. Do not leave your phone on a car dashboard, under a pillow while charging or in direct sun.',
@@ -59,6 +63,7 @@ export const posts = [
     category: 'About our repairs',
     minutes: 2,
     image: '/images/blog/home-screen.jpg',
+    imageAlt: 'Foldable phone showing a home screen with app icons and widgets',
     excerpt: 'We don’t sell original parts. Here is what that means for your price, your warranty and your phone.',
     body: [
       'We use quality replacement parts that we source locally. They are not original manufacturer parts, and we will always tell you exactly what is going into your phone before we start.',

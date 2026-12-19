@@ -7,7 +7,7 @@ export default function Logo({ light = false }) {
     <Link to="/" className={`inline-flex items-center ${light ? 'rounded-xl bg-white px-3 py-2' : ''}`} aria-label="FixZeno home">
       <img
         src="/images/brand/logo.webp"
-        alt=""
+        alt="FixZeno logo"
         width="764"
         height="220"
         className={light ? 'h-10 w-auto' : 'h-11 w-auto sm:h-14'}
