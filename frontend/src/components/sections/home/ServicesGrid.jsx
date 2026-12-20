@@ -4,6 +4,13 @@ import RepairImage from '../../RepairImage'
 import Button from '../../ui/Button'
 import { OTHER } from '../../../data/content'
 import { repairs } from '../../../data/repairs'
+import { servicePageFor, servicePath } from '../../../data/servicePages'
+
+// A repair with its own page opens that page; the others open their card on /services
+const pathFor = (c) => {
+  const guide = servicePageFor(c.key)
+  return guide ? servicePath(guide) : `/services#${c.key}`
+}
 
 export default function ServicesGrid() {
   return (
@@ -18,7 +25,7 @@ export default function ServicesGrid() {
           {repairs.map((c) => (
             <li key={c.key}>
               <Link
-                to={`/services#${c.key}`}
+                to={pathFor(c)}
                 className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-[0_1px_3px_rgba(32,37,34,0.06)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_8px_20px_rgba(32,37,34,0.1)] focus-visible:-translate-y-0.5 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <RepairImage repair={c} className="aspect-[4/3]" />

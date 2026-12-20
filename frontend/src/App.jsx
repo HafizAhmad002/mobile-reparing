@@ -10,6 +10,7 @@ import { adminOpensHere, isAdminSite } from './lib/adminSite'
 // Every other page is its own file, downloaded when it is first opened.
 // (So customers never download the admin code.)
 const Services = lazy(() => import('./pages/Services'))
+const ServicePage = lazy(() => import('./pages/ServicePage'))
 const Prices = lazy(() => import('./pages/Prices'))
 const Booking = lazy(() => import('./pages/Booking'))
 const Track = lazy(() => import('./pages/Track'))
@@ -40,6 +41,7 @@ export default function App() {
             <>
               <Route path="/" element={<Home />} />
               <Route path="/services" element={<Services />} />
+              <Route path="/services/:slug" element={<ServicePage />} />
               <Route path="/prices" element={<Prices />} />
               <Route path="/book" element={<Booking />} />
               <Route path="/track" element={<Track />} />

@@ -17,7 +17,8 @@ function tag(selector, make) {
 export default function useDocumentTitle(title, description, { hidden = false } = {}) {
   useEffect(() => {
     document.title = title
-    const address = window.location.origin + window.location.pathname
+    const { origin, pathname } = window.location
+    const address = origin + (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname) // /services/x/ and /services/x are one page
     tag('link[rel="canonical"]', ['link', { rel: 'canonical' }]).setAttribute('href', address)
     tag('meta[property="og:title"]', ['meta', { property: 'og:title' }]).setAttribute('content', title)
     tag('meta[property="og:url"]', ['meta', { property: 'og:url' }]).setAttribute('content', address)

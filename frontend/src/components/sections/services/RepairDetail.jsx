@@ -4,6 +4,8 @@ import Select from '../../ui/Select'
 import RepairImage from '../../RepairImage'
 import { brands, phoneBrands, tabletBrands } from '../../../data/catalog'
 import { BUSINESS } from '../../../data/business'
+import { Link } from 'react-router-dom'
+import { servicePageFor, servicePath } from '../../../data/servicePages'
 import { deviceLabel } from '../../../lib/format'
 import { priceFor } from '../../../lib/pricing'
 import { useSettings } from '../../../lib/settings'
@@ -27,6 +29,7 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
     : price.free ? 'No charge for the check. Any repair is agreed with you first.'
       : `${price.estimate ? 'Estimate from' : 'From'} our price list. Agreed with you before work starts.`
 
+  const guide = servicePageFor(repair.key) // a longer page about this repair, when there is one
   const booking = new URLSearchParams({ issue: repair.issue, ...(brand && { kind: brand.kind, brand: brand.name }), ...(chosen && { model }) })
 
   return (
@@ -53,6 +56,11 @@ export default function RepairDetail({ repair, device, onDevice, onBack }) {
             <li key={s} className="flex items-start gap-1.5 text-[13px] font-medium"><Check size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />{s}</li>
           ))}
         </ul>
+        {guide && (
+          <Link to={servicePath(guide)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+            Full {guide.name.toLowerCase()} guide <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       <div className="flex flex-col gap-3 rounded-lg bg-page p-4 md:col-span-2 lg:col-span-1 lg:mt-9">
