@@ -88,7 +88,8 @@ server {
         include snippets/security-headers.conf;
         add_header Cache-Control "no-cache" always;
         # A page with its own file (services/screen-repair/index.html) is served as it is, with no redirect to a trailing slash.
-        try_files $uri $uri/index.html $uri/ /index.html;
+        # No bare $uri/ here: a folder with no index.html (like /services) would answer 403 instead of the app.
+        try_files $uri $uri/index.html /index.html;
     }
 }
 
