@@ -87,7 +87,8 @@ server {
     location / {
         include snippets/security-headers.conf;
         add_header Cache-Control "no-cache" always;
-        try_files $uri $uri/ /index.html;
+        # A page with its own file (services/screen-repair/index.html) is served as it is, with no redirect to a trailing slash.
+        try_files $uri $uri/index.html $uri/ /index.html;
     }
 }
 

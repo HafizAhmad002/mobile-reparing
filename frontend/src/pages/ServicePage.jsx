@@ -10,7 +10,7 @@ import NotFound from './NotFound'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import useJsonLd from '../hooks/useJsonLd'
 import { servicePages } from '../data/servicePages'
-import { fill, servicePageSeo, tokensFor } from '../lib/servicePageSeo'
+import { DEFAULT_SITE, fill, servicePageSeo, tokensFor } from '../lib/servicePageSeo'
 import { iphoneRows, samsungRows, pixelRows, oneplusRows, oppoRows, motorolaRows, xiaomiRows, honorRows, androidRows, tabletRows, priceText } from '../data/prices'
 import { mapAreas } from '../data/areas'
 import { useSettings } from '../lib/settings'
@@ -52,9 +52,9 @@ function Content({ page }) {
   useSettings() // prices and warranty are set in Admin → Settings
   const tokens = tokensFor(page)
   const text = (s) => fill(s, tokens)
-  const site = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
+  const site = (import.meta.env.VITE_SITE_URL || DEFAULT_SITE).replace(/\/$/, '')
   const seo = servicePageSeo(page, site)
-  useDocumentTitle(seo.title, seo.description)
+  useDocumentTitle(seo.title, seo.description, { address: seo.url })
   useJsonLd(seo.jsonLd)
 
   const priced = page.groups.map((g) => ({ ...g, range: rangeFor(g, page.issue) })).filter((g) => g.range)

@@ -14,11 +14,12 @@ function tag(selector, make) {
 
 // Sets what search engines and link previews read: title, description and the page's own address.
 // hidden: pages that must not appear in search results (a customer's order, the 404 page).
-export default function useDocumentTitle(title, description, { hidden = false } = {}) {
+// address: the page's one official address. Without it, the address the visitor is on is used.
+export default function useDocumentTitle(title, description, { hidden = false, address: official } = {}) {
   useEffect(() => {
     document.title = title
     const { origin, pathname } = window.location
-    const address = origin + (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname) // /services/x/ and /services/x are one page
+    const address = official || origin + (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname) // /services/x/ and /services/x are one page
     tag('link[rel="canonical"]', ['link', { rel: 'canonical' }]).setAttribute('href', address)
     tag('meta[property="og:title"]', ['meta', { property: 'og:title' }]).setAttribute('content', title)
     tag('meta[property="og:url"]', ['meta', { property: 'og:url' }]).setAttribute('content', address)
@@ -30,5 +31,5 @@ export default function useDocumentTitle(title, description, { hidden = false } 
     const robots = tag('meta[name="robots"]', ['meta', { name: 'robots' }])
     robots.setAttribute('content', 'noindex')
     return () => robots.remove()
-  }, [title, description, hidden])
+  }, [title, description, hidden, official])
 }

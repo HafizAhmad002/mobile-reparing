@@ -5,6 +5,10 @@ import { servicePath } from '../data/servicePages'
 import { lowestPhonePrice, money } from '../data/prices'
 import { BUSINESS } from '../data/business'
 
+// The website's real address. Used when the build is not given VITE_SITE_URL (a preview, a local build),
+// so a page's canonical address and shared link are always this one, never the address it is opened on.
+export const DEFAULT_SITE = 'https://www.fixzeno.co.uk'
+
 // Fills {from} and {warranty} in a piece of text
 export function tokensFor(page) {
   const low = lowestPhonePrice(page.issue)

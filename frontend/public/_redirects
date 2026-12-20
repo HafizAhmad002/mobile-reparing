@@ -1,1 +1,3 @@
+# Pages with their own file (see src/data/servicePages.js) come first
+/services/screen-repair    /services/screen-repair/index.html   200
 /*    /index.html   200

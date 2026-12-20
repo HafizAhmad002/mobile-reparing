@@ -9,11 +9,12 @@ const PAGES = ['/', '/services', '/prices', '/book', '/track', '/shop', '/areas'
 
 // The pages in src/data/servicePages.js (e.g. /services/screen-repair), read the same way the
 // website reads them, so the sitemap and each page's own .html file always match the page.
-async function loadServicePages(root, site) {
+async function loadServicePages(root, siteFromEnv) {
   const loader = await createServer({ configFile: false, root, logLevel: 'silent', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } })
   try {
     const { servicePages, servicePath } = await loader.ssrLoadModule('/src/data/servicePages.js')
-    const { servicePageSeo, jsonLdText } = await loader.ssrLoadModule('/src/lib/servicePageSeo.js')
+    const { servicePageSeo, jsonLdText, DEFAULT_SITE } = await loader.ssrLoadModule('/src/lib/servicePageSeo.js')
+    const site = siteFromEnv || DEFAULT_SITE // a build without VITE_SITE_URL (a preview) still gets the real address
     return servicePages.map((page) => {
       const seo = servicePageSeo(page, site)
       return { path: servicePath(page), ...seo, jsonLd: seo.jsonLd.map(({ key, data }) => ({ key, text: jsonLdText(data) })) }
@@ -22,6 +23,10 @@ async function loadServicePages(root, site) {
     await loader.close()
   }
 }
+
+// Read once per build (the sitemap and the page files both use it)
+let servicePagesRead
+const servicePagesFor = (root, site) => (servicePagesRead ??= loadServicePages(root, site))
 
 // Page title, description, address and structured data for one page, written into a copy of the
 // built index.html. The website changes the same tags again once it starts, so they always agree.
@@ -47,17 +52,15 @@ function pageHtml(html, page) {
 // website's address is known (VITE_SITE_URL).
 function seo(site) {
   let root = process.cwd()
-  let outDir = ''
   let servicePages = []
   return {
     name: 'fixzeno-seo',
     apply: 'build',
     configResolved(config) {
       root = config.root
-      outDir = path.resolve(config.root, config.build.outDir)
     },
     async buildStart() {
-      servicePages = await loadServicePages(root, site)
+      servicePages = await servicePagesFor(root, site)
     },
     transformIndexHtml: (html) => ({
       html: html.replace('"url":"/"', `"url":"${site}/"`),
@@ -81,11 +84,37 @@ function seo(site) {
         source: `User-agent: *\nDisallow: /admin\nDisallow: /receipt/\n\nSitemap: ${site}/sitemap.xml\n`,
       })
     },
-    // Each service page also gets its own file (services/<name>/index.html): the same website,
-    // but a search engine or link preview sees that page's own title, description and data at once.
+  }
+}
+
+// Each service page also gets its own file (services/<name>/index.html): the same website, but a
+// search engine, a link preview or anyone reading the raw HTML sees that page's own title,
+// description, address and structured data at once. Written on every build, even without
+// VITE_SITE_URL (a preview), using the website's real address.
+function servicePageFiles(site) {
+  let root = process.cwd()
+  let outDir = ''
+  let pages = []
+  return {
+    name: 'fixzeno-service-pages',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    async buildStart() {
+      pages = await servicePagesFor(root, site)
+      // Static hosts need a rule that sends /services/<name> to its own file, before the catch-all.
+      for (const file of ['vercel.json', 'public/_redirects']) {
+        const text = fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), 'utf8') : ''
+        for (const page of pages) {
+          if (!text.includes(`${page.path}/index.html`)) this.warn(`${file} has no rule for ${page.path}: on that host the page would open with the home page's title.`)
+        }
+      }
+    },
     writeBundle() {
       const built = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
-      for (const page of servicePages) {
+      for (const page of pages) {
         const folder = path.join(outDir, page.path)
         fs.mkdirSync(folder, { recursive: true })
         fs.writeFileSync(path.join(folder, 'index.html'), pageHtml(built, page))
@@ -106,5 +135,5 @@ export default defineConfig(({ command, mode }) => {
     ].filter(Boolean)
     if (missing.length) console.warn(['', ...missing.map((m) => `  ${m}`), '  See frontend/.env.example.', ''].join('\n'))
   }
-  return { plugins: [react(), tailwindcss(), ...(site ? [seo(site)] : [])] }
+  return { plugins: [react(), tailwindcss(), servicePageFiles(site), ...(site ? [seo(site)] : [])] }
 })

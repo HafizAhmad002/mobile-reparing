@@ -27,7 +27,7 @@ export const servicePages = [
     intro: [
       'A cracked screen is one of the most common phone problems, and one of the easiest to put right. FixZeno comes to your home, office or café across Manchester and replaces the screen in front of you. There is no shop to visit, no queue and no posting your phone away.',
       'We repair iPhone, Samsung, Google Pixel and many other Android phones, and tablets too. Your price is agreed with you before any work starts, and you pay after the repair, once you have checked that everything works.',
-      'Most screen repairs are finished in one visit, so you are not without your phone for long. We bring the tools and the replacement parts with us. Most repairs do not touch your data, and you can watch every step.',
+      'Most screen repairs are finished in one visit, so you are not without your phone for long. Most repairs do not touch your data, and you can watch every step.',
     ],
 
     signsTitle: 'Signs your screen needs repair',
@@ -71,7 +71,7 @@ export const servicePages = [
     howNote: 'No fix, no fee. Every repair comes with a {warranty} warranty on the part and the work.',
 
     areasTitle: 'Areas we cover',
-    areasLead: 'We visit Manchester and nearby areas such as Salford, Stockport, Sale and Altrincham. See the full list on our Areas page.',
+    areasLead: 'We come to you across Manchester, Salford, Stockport, Sale and nearby. See the full list on our Areas page.',
 
     faqTitle: 'Screen repair questions',
     faqs: [
