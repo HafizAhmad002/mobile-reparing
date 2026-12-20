@@ -1,3 +1,8 @@
 # Pages with their own file (see src/data/servicePages.js) come first
 /services/screen-repair    /services/screen-repair/index.html   200
+/services/battery-replacement    /services/battery-replacement/index.html   200
+/services/charging-port-repair    /services/charging-port-repair/index.html   200
+/services/water-damage-repair    /services/water-damage-repair/index.html   200
+/services/back-glass-replacement    /services/back-glass-replacement/index.html   200
+/services/camera-repair    /services/camera-repair/index.html   200
 /*    /index.html   200

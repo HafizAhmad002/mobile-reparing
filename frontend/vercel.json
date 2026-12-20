@@ -1,6 +1,11 @@
 {
   "rewrites": [
     { "source": "/services/screen-repair", "destination": "/services/screen-repair/index.html" },
+    { "source": "/services/battery-replacement", "destination": "/services/battery-replacement/index.html" },
+    { "source": "/services/charging-port-repair", "destination": "/services/charging-port-repair/index.html" },
+    { "source": "/services/water-damage-repair", "destination": "/services/water-damage-repair/index.html" },
+    { "source": "/services/back-glass-replacement", "destination": "/services/back-glass-replacement/index.html" },
+    { "source": "/services/camera-repair", "destination": "/services/camera-repair/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

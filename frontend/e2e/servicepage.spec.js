@@ -66,3 +66,53 @@ test.describe('screen repair page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   })
 })
+
+// All the service pages: each has its own words, address, structured data, booking link and related links.
+const PAGES = [
+  { slug: 'battery-replacement', title: 'Phone Battery Replacement Manchester | We Come to You | FixZeno', h1: 'Phone Battery Replacement in Manchester', issue: 'battery', card: 'Battery replacement', cta: 'Book a battery replacement', priced: /£45 – £85/ },
+  { slug: 'charging-port-repair', title: 'Charging Port Repair Manchester | We Come to You | FixZeno', h1: 'Phone Charging Port Repair in Manchester', issue: 'charging-port', card: 'Charging port repair', cta: 'Book a charging port repair', priced: /£25 – £40/ },
+  { slug: 'water-damage-repair', title: 'Water Damage Phone Repair Manchester | FixZeno', h1: 'Water Damaged Phone Repair in Manchester', issue: 'water-damage', card: 'Water damage repair', cta: 'Book a water damage repair', free: true },
+  { slug: 'back-glass-replacement', title: 'Back Glass Replacement Manchester | We Come to You | FixZeno', h1: 'Phone Back Glass Replacement in Manchester', issue: 'back-glass', card: 'Back glass replacement', cta: 'Book a back glass replacement', priced: /£50 – £120/ },
+  { slug: 'camera-repair', title: 'Phone Camera Repair Manchester | We Come to You | FixZeno', h1: 'Phone Camera Repair in Manchester', issue: 'camera', card: 'Camera repair', cta: 'Book a camera repair', priced: /£30 – £60/ },
+]
+
+for (const p of PAGES) {
+  test.describe(p.slug, () => {
+    test('has its own title, address, structured data, price and links', async ({ page }) => {
+      await page.goto(`/services/${p.slug}`)
+      await settle(page)
+      await expect(page).toHaveTitle(p.title)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.h1)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.fixzeno.co.uk/services/${p.slug}`)
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `https://www.fixzeno.co.uk/services/${p.slug}`)
+      const types = await page.locator('script[type="application/ld+json"][data-jsonld]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent)['@type']))
+      expect(types.sort()).toEqual(['BreadcrumbList', 'FAQPage'])
+      // the price comes from the price list; a repair with no listed price says "Free check" instead of a table
+      if (p.free) {
+        await expect(page.getByText('Free check', { exact: true })).toBeVisible()
+        await expect(page.getByRole('table')).toHaveCount(0)
+      } else {
+        await expect(page.getByRole('table')).toContainText(p.priced)
+      }
+      // the photo has a description, and the booking button opens the right repair
+      await expect(page.locator('main img[alt]:not([alt=""])').first()).toBeVisible()
+      await page.getByRole('link', { name: p.cta }).first().click()
+      await expect(page).toHaveURL(new RegExp(`/book\\?issue=${p.issue}`))
+    })
+
+    test('links to related repairs, and is reached from the home card and the /services detail', async ({ page }) => {
+      await page.goto(`/services/${p.slug}`)
+      await settle(page)
+      await expect(page.getByRole('heading', { name: 'Related repairs' })).toBeVisible()
+      await expect(page.locator('main a[href="/services/screen-repair"]').first()).toBeVisible()
+      await page.goto('/')
+      await settle(page)
+      await page.getByRole('link', { name: new RegExp(p.card, 'i') }).first().click()
+      await expect(page).toHaveURL(new RegExp(`/services/${p.slug}$`))
+      await page.goto(`/services#${p.issue}`)
+      await settle(page)
+      await page.getByRole('link', { name: /Full .* guide/ }).click()
+      await expect(page).toHaveURL(new RegExp(`/services/${p.slug}$`))
+    })
+  })
+}
