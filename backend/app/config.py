@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     # Files are saved on this server. MongoDB only keeps their links.
     upload_dir: str = "uploads"
     backend_url: str = "http://localhost:8000"  # where the website reaches this API
+    # The built website (for the blog pages' tags and the sitemap). Empty: found automatically.
+    frontend_dir: str = ""
 
     # Optional: the backend creates this admin when it starts, if it doesn't exist yet.
     admin_email: str = ""

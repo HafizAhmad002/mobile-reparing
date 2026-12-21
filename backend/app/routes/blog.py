@@ -11,7 +11,7 @@ from fastapi.responses import RedirectResponse
 from pymongo.errors import DuplicateKeyError
 
 from app import blog, database, files, rules, schemas
-from app.security import AdminUser, admin_user
+from app.security import admin_user
 
 router = APIRouter(prefix="/blog", tags=["blog"])
 admin_router = APIRouter(prefix="/admin/blog", tags=["admin"], dependencies=[Depends(admin_user)])
@@ -163,7 +163,7 @@ async def get_post(post_id: str):
 
 
 @admin_router.post("", status_code=201)
-async def add_post(data: schemas.NewBlogPost, user: AdminUser):
+async def add_post(data: schemas.NewBlogPost):
     changes = _changes_from(data)
     slug = changes.get("slug") or blog.slugify(data.title)
     if not slug:
@@ -190,7 +190,7 @@ async def add_post(data: schemas.NewBlogPost, user: AdminUser):
         "relatedService": "",
         "status": "draft",
         "publishedAt": None,
-        "author": user.get("name") or "FixZeno",
+        "author": "FixZeno",
         "createdAt": now,
         "updatedAt": now,
     }

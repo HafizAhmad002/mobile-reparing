@@ -11,7 +11,7 @@ from pymongo.errors import PyMongoError
 
 from app import admins, database, files
 from app.config import get_settings
-from app.routes import admin, auth, blog, orders, public
+from app.routes import admin, auth, blog, orders, pages, public
 
 MB = 1024 * 1024
 RETRY_SECONDS = 10  # how often to try the database again while it can't be reached
@@ -140,6 +140,7 @@ for module in (public, auth, orders, admin, blog):
     api.include_router(module.router)
 api.include_router(blog.admin_router)
 app.include_router(api)
+app.include_router(pages.router)
 
 
 @app.get("/files/{name}")

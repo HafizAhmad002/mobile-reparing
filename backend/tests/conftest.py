@@ -12,7 +12,47 @@ TEST_URL = os.environ.get("TEST_MONGODB_URL", "mongodb://127.0.0.1:27017/?direct
 TEST_DB = "fixpoint_test"
 # Tests empty this folder, so it is always a new temporary one, never your UPLOAD_DIR.
 UPLOADS = Path(tempfile.mkdtemp(prefix="fixpoint-test-uploads-"))
+# A small copy of the built website, so the blog pages' search-engine tags can be checked.
+FRONTEND = Path(tempfile.mkdtemp(prefix="fixpoint-test-site-"))
+(FRONTEND / "index.html").write_text(
+    """<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="description"
+      content="Doorstep phone and tablet repair in Manchester."
+    />
+    <title>FixZeno — Doorstep Phone Repair</title>
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "LocalBusiness", "name": "FixZeno" }
+    </script>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FixZeno">
+    <meta property="og:image" content="https://www.fixzeno.co.uk/images/home/hero-repair.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="module" crossorigin src="/assets/index-abc.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+""",
+    encoding="utf-8",
+)
+(FRONTEND / "sitemap.xml").write_text(
+    """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.fixzeno.co.uk/</loc></url>
+  <url><loc>https://www.fixzeno.co.uk/blog</loc></url>
+  <url><loc>https://www.fixzeno.co.uk/services/screen-repair</loc></url>
+</urlset>
+""",
+    encoding="utf-8",
+)
 os.environ.update(
+    FRONTEND_DIR=str(FRONTEND),
+    FRONTEND_URL="https://www.fixzeno.co.uk",
     MONGODB_URL=TEST_URL,
     DB_NAME=TEST_DB,
     SECRET_KEY="test-secret-key-that-is-long-enough-123456",

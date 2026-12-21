@@ -270,7 +270,7 @@ def test_related_service_and_category(client, admin):
     publish(client, admin, made["id"])
     shown = client.get(f"{API}/blog/{made['slug']}").json()
     assert shown["relatedService"] == "screen-repair" and shown["minutes"] == 1
-    assert shown["author"] == "Owner"
+    assert shown["author"] == "FixZeno"
 
 
 def test_unknown_post(client, admin):
