@@ -131,6 +131,13 @@ async def save_picture(value: str | None, current: str | None = None) -> str | N
     return link
 
 
+async def save_bytes(content: bytes, content_type: str) -> str:
+    """Save a file we made ourselves (e.g. a converted picture). Returns the link."""
+    link, path = _new_file(content_type)
+    await run_in_threadpool(path.write_bytes, content)
+    return link
+
+
 def delete(*links: str | None) -> None:
     for link in links:
         path = path_of(link.rsplit("/", 1)[-1]) if link else None

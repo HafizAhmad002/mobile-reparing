@@ -117,6 +117,9 @@ async def _create_indexes() -> None:
         unique=True,
         partialFilterExpression={"receipt.number": {"$type": "string"}},
     )
+    await db.blog_posts.create_index("slug", unique=True)
+    await db.blog_posts.create_index("previousSlugs")
+    await db.blog_posts.create_index([("status", 1), ("publishedAt", DESCENDING)])
     await db.notifications.create_index([("createdAt", DESCENDING)])
     await db.notifications.create_index("orderRef")
     await db.notifications.create_index(

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ButtonSize } from '../components/ui/buttonSize'
 import { useSearchParams } from 'react-router-dom'
-import { BarChart3, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LogOut, Mail, MessageCircle, Navigation, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, ExternalLink, Inbox, LayoutDashboard, LogOut, Mail, MessageCircle, Navigation, Newspaper, Settings as SettingsIcon, ShieldCheck, Trash2, Users } from 'lucide-react'
 import Button from '../components/ui/Button'
 import WebsiteLink from '../components/admin/WebsiteLink'
 import AdminLogin from '../components/admin/AdminLogin'
@@ -13,12 +13,14 @@ import Customers from '../components/admin/Customers'
 import Warranty from '../components/admin/Warranty'
 import PastCustomers, { pastCustomers } from '../components/admin/PastCustomers'
 import Reports from '../components/admin/Reports'
+import Blog from '../components/admin/Blog'
 import NotificationBell, { NotificationsPage, useAdminNotificationWatcher } from '../components/admin/Notifications'
 import { customersResource, templatesResource, useCustomers } from '../lib/customers'
 import { ADMIN_LOGOUT } from '../lib/api'
 import { isAdmin, logOut, useUser } from '../lib/auth'
 import { loadAdminSettings } from '../lib/settings'
 import { stockResource } from '../lib/stock'
+import { blogResource } from '../lib/blog'
 import OrderPage from '../components/admin/OrderPage'
 import CurrentOrder from '../components/admin/CurrentOrder'
 import Toaster from '../components/ui/Toast'
@@ -42,6 +44,7 @@ const SECTIONS = [
   { id: 'customers', label: 'Customers', icon: Users, text: 'Everyone who has booked. Notes and follow-ups.' },
   { id: 'reports', label: 'Reports', icon: BarChart3, text: 'Money, jobs and the activity log for any dates.' },
   { id: 'messages', label: 'Messages', icon: Mail, text: 'Messages from the Contact page, and customers you have already served (name, email, service).' },
+  { id: 'blog', label: 'Blog', icon: Newspaper, text: 'Write, edit and publish the articles on the website’s Repair Tips page.' },
   { id: 'settings', label: 'Settings', icon: SettingsIcon, text: 'Working hours, start location, service area, prices, templates and notifications.' },
 ]
 // Pages that are not in the menu
@@ -116,7 +119,7 @@ function NotificationWatcher() {
   return null
 }
 
-const ADMIN_DATA = [ordersResource, messagesResource, notificationsResource, prefsResource, customersResource, templatesResource, stockResource]
+const ADMIN_DATA = [ordersResource, messagesResource, notificationsResource, prefsResource, customersResource, templatesResource, stockResource, blogResource]
 
 // Loads everything once, then shows the dashboard
 function AdminLoader() {
@@ -151,7 +154,7 @@ export default function Admin() {
   const user = useUser()
   // Logged out here, or the server said the login has ended
   useEffect(() => {
-    const out = () => { clearAdminData(); [customersResource, templatesResource, stockResource].forEach((r) => r.reset()) }
+    const out = () => { clearAdminData(); [customersResource, templatesResource, stockResource, blogResource].forEach((r) => r.reset()) }
     window.addEventListener(ADMIN_LOGOUT, out)
     return () => window.removeEventListener(ADMIN_LOGOUT, out)
   }, [])
@@ -290,6 +293,7 @@ function Dashboard() {
           {tab === 'orders' && <Orders orders={orders} onOpen={setOpenId} initialStatus={params.get('status') || 'all'} />}
           {tab === 'customers' && <Customers selectedId={params.get('id')} onSelect={(id) => setParams(id ? { tab: 'customers', id } : { tab: 'customers' })} onOpenOrder={setOpenId} />}
           {tab === 'messages' && <Messages />}
+          {tab === 'blog' && <Blog />}
           {tab === 'settings' && <Settings />}
           {tab === 'notifications' && <NotificationsPage />}
           {tab === 'reports' && <Reports orders={orders} />}

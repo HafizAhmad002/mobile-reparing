@@ -9,3 +9,6 @@ pwdlib[argon2]>=0.2.1
 python-multipart>=0.0.20
 httpx>=0.28
 tzdata>=2025.2
+pillow>=11.0
+markdown>=3.7
+nh3>=0.2.20

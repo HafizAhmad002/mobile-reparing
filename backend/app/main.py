@@ -11,7 +11,7 @@ from pymongo.errors import PyMongoError
 
 from app import admins, database, files
 from app.config import get_settings
-from app.routes import admin, auth, orders, public
+from app.routes import admin, auth, blog, orders, public
 
 MB = 1024 * 1024
 RETRY_SECONDS = 10  # how often to try the database again while it can't be reached
@@ -109,7 +109,8 @@ async def protect(request: Request, call_next):
         is_upload = path.startswith(("/api/orders/", "/api/contact/")) and path.endswith(
             "/attachments"
         )
-        limit = 51 * MB if is_upload else 2 * MB
+        is_blog_image = path == "/api/admin/blog/image"  # the owner's photo, shrunk on the server
+        limit = 51 * MB if is_upload else 11 * MB if is_blog_image else 2 * MB
         if int(request.headers.get("content-length") or 0) > limit:
             return JSONResponse({"detail": "That is too big to send."}, status_code=413)
     response = await call_next(request)
@@ -135,8 +136,9 @@ app.add_middleware(
 )
 
 api = APIRouter(prefix="/api")
-for module in (public, auth, orders, admin):
+for module in (public, auth, orders, admin, blog):
     api.include_router(module.router)
+api.include_router(blog.admin_router)
 app.include_router(api)
 
 

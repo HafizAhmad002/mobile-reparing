@@ -409,6 +409,36 @@ class NewAccessory(AccessoryPatch):
     low: int = Field(default=2, ge=0, le=1000)
 
 
+BlogSlug = Annotated[str, Field(max_length=80, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
+
+
+class BlogPostPatch(Schema):
+    """Any field can be sent alone. `slug: ""` on a new post means "make it from the title"."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    slug: BlogSlug | Literal[""] | None = None
+    meta_title: str | None = Field(default=None, max_length=70)
+    meta_description: str | None = Field(default=None, max_length=160)
+    excerpt: str | None = Field(default=None, max_length=300)
+    body: str | None = Field(default=None, max_length=60_000)  # Markdown
+    category: str | None = Field(default=None, max_length=40)
+    image: str | None = Field(default=None, max_length=300)  # link from the picture upload
+    image_alt: str | None = Field(default=None, max_length=200)
+    related_service: BlogSlug | Literal[""] | None = None
+    status: Literal["draft", "published"] | None = None
+    published_at: dt.datetime | None = None
+    author: str | None = Field(default=None, max_length=100)
+
+
+class NewBlogPost(BlogPostPatch):
+    title: str = Field(min_length=1, max_length=120)
+    status: Literal["draft", "published"] = "draft"
+
+
+class BlogPreview(Schema):
+    body: str = Field(default="", max_length=60_000)
+
+
 class Template(Schema):
     id: str = Field(min_length=1, max_length=40)
     name: str = Field(min_length=1, max_length=120)

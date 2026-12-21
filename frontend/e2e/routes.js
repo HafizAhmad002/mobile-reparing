@@ -5,4 +5,4 @@ export const PUBLIC = [
   ['areas', '/areas'], ['about', '/about'], ['contact', '/contact'], ['faq', '/faq'], ['privacy', '/privacy'], ['terms', '/terms'],
   ['blog', '/blog'], ['blog-post', '/blog/battery-signs'], ['not-found', '/this-page-does-not-exist'],
 ]
-export const ADMIN_TABS = ['overview', 'current', 'schedule', 'orders', 'warranty', 'customers', 'reports', 'messages', 'settings', 'notifications']
+export const ADMIN_TABS = ['overview', 'current', 'schedule', 'orders', 'warranty', 'customers', 'reports', 'messages', 'blog', 'settings', 'notifications']
