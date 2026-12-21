@@ -91,7 +91,7 @@ def _ready(post: dict) -> None:
         raise HTTPException(422, "Describe the picture (alt text) before publishing.")
 
 
-def _apply(post: dict, changes: dict) -> dict:
+def apply_changes(post: dict, changes: dict) -> dict:
     """The post with the changes on top, checked, with the HTML made from the Markdown."""
     post = {**post, **changes}
     if "image" in changes:
@@ -109,6 +109,32 @@ def _apply(post: dict, changes: dict) -> dict:
         _ready(post)
         post["publishedAt"] = post.get("publishedAt") or rules.utcnow()
     return post
+
+
+def blank_post(title: str, slug: str) -> dict:
+    """A new, empty draft. Also used by the one-off import of the first posts."""
+    now = rules.utcnow()
+    return {
+        "_id": f"post-{secrets.token_hex(4)}",
+        "title": title,
+        "slug": slug,
+        "previousSlugs": [],
+        "metaTitle": "",
+        "metaDescription": "",
+        "excerpt": "",
+        "body": "",
+        "bodyHtml": "",
+        "minutes": 1,
+        "category": "",
+        "image": "",
+        "imageAlt": "",
+        "relatedService": "",
+        "status": "draft",
+        "publishedAt": None,
+        "author": "FixZeno",
+        "createdAt": now,
+        "updatedAt": now,
+    }
 
 
 def _changes_from(patch: schemas.BlogPostPatch) -> dict:
@@ -172,29 +198,7 @@ async def add_post(data: schemas.NewBlogPost):
         await _check_slug(slug)
     else:
         slug = await _free_slug(slug)
-    now = rules.utcnow()
-    post = {
-        "_id": f"post-{secrets.token_hex(4)}",
-        "title": data.title,
-        "slug": slug,
-        "previousSlugs": [],
-        "metaTitle": "",
-        "metaDescription": "",
-        "excerpt": "",
-        "body": "",
-        "bodyHtml": "",
-        "minutes": 1,
-        "category": "",
-        "image": "",
-        "imageAlt": "",
-        "relatedService": "",
-        "status": "draft",
-        "publishedAt": None,
-        "author": "FixZeno",
-        "createdAt": now,
-        "updatedAt": now,
-    }
-    post = _apply(post, {**changes, "slug": slug})
+    post = apply_changes(blank_post(data.title, slug), {**changes, "slug": slug})
     try:
         await database.db.blog_posts.insert_one(post)
     except DuplicateKeyError:
@@ -211,7 +215,7 @@ async def update_post(post_id: str, patch: schemas.BlogPostPatch):
     changes = _changes_from(patch)
     if changes.get("slug") == "":
         del changes["slug"]  # an address can't be empty: leave it as it is
-    post = _apply(found, changes)
+    post = apply_changes(found, changes)
 
     if post["slug"] != found["slug"]:
         await _check_slug(post["slug"], post_id)
