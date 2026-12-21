@@ -44,7 +44,16 @@ def frontend_folder() -> Path:
         path = Path(chosen)
         return path if path.is_absolute() else BACKEND_FOLDER / path
     built = BACKEND_FOLDER.parent / "frontend" / "dist"
-    return built if built.is_dir() else BACKEND_FOLDER.parent / "frontend"
+    if built.is_dir():
+        return built
+    # On the server this process runs from <base>/releases/<time>/backend, and <base>/current is a
+    # link that moves to each new release. Read the website through that link, so a page never
+    # carries the script files of an older release.
+    if BACKEND_FOLDER.parent.parent.name == "releases":
+        current = BACKEND_FOLDER.parent.parent.parent / "current" / "frontend"
+        if current.is_dir():
+            return current
+    return BACKEND_FOLDER.parent / "frontend"
 
 
 def built_page(name: str = "index.html") -> str:

@@ -48,9 +48,15 @@ if [ ! -f "$CERT" ]; then
 fi
 
 # ---- the real site (HTTPS) ----
-render "$HERE/sites/fixzeno.conf.template" /etc/nginx/sites-available/fixzeno.conf
-ln -sfn /etc/nginx/sites-available/fixzeno.conf /etc/nginx/sites-enabled/fixzeno.conf
-nginx -t
+SITE=/etc/nginx/sites-available/fixzeno.conf
+if [ -f "$SITE" ]; then cp -p "$SITE" "$SITE.bak"; fi   # keep the config that works
+render "$HERE/sites/fixzeno.conf.template" "$SITE"
+ln -sfn "$SITE" /etc/nginx/sites-enabled/fixzeno.conf
+if ! nginx -t; then
+  if [ -f "$SITE.bak" ]; then mv -f "$SITE.bak" "$SITE"; fi
+  echo "nginx config test FAILED: the old config was put back and nginx was NOT reloaded." >&2
+  exit 1
+fi
 systemctl reload nginx
 systemctl enable nginx >/dev/null 2>&1
 echo "nginx ready"

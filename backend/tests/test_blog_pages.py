@@ -180,3 +180,30 @@ def test_sitemap_is_404_when_the_website_was_not_built(client):
         assert client.get("/sitemap.xml").status_code == 404
     finally:
         (FRONTEND / "sitemap.off").rename(FRONTEND / "sitemap.xml")
+
+
+def test_pages_are_read_through_the_current_release_link(tmp_path, monkeypatch):
+    """On the server the app runs from releases/<time>/backend, and <base>/current moves to each
+    new release. The page must come from what "current" holds now, not from an older release."""
+    import os
+
+    from app import seo_pages
+    from app.config import get_settings
+
+    base = tmp_path / "fixzeno"
+    for folder, script in (("releases/one/frontend", "OLD"), ("current/frontend", "NEW")):
+        (base / folder).mkdir(parents=True)
+        (base / folder / "index.html").write_text(f"<b>{script}-1</b>", encoding="utf-8")
+    (base / "releases/one/backend").mkdir(parents=True)
+
+    monkeypatch.setattr(get_settings(), "frontend_dir", "")
+    monkeypatch.setattr(seo_pages, "BACKEND_FOLDER", base / "releases/one/backend")
+    assert seo_pages.built_page() == "<b>NEW-1</b>"
+
+    # a newer release is switched in while this process keeps running: it is read again at once
+    page = base / "current/frontend/index.html"
+    page.write_text("<b>NEW-2</b>", encoding="utf-8")
+    # a clock tick can be coarse, so make the new time clearly later
+    later = page.stat().st_mtime_ns + 1_000_000_000
+    os.utime(page, ns=(later, later))
+    assert seo_pages.built_page() == "<b>NEW-2</b>"

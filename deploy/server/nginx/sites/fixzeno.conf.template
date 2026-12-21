@@ -83,6 +83,36 @@ server {
     location ~ ^/(_headers|_redirects|folder\ mein\ _redirects)$ { return 404; }
     location ~ /\.(?!well-known) { deny all; }
 
+    # Blog pages and the sitemap are made by the API, so each post has its own title, description and
+    # canonical in the raw HTML. Only a broken API (connection failed, 502, 503, 504) falls back to the
+    # plain built files. There is NO error_page for 404 here: a real 404 (unknown or draft post) and a
+    # real 301 (moved address) from the API reach the browser unchanged.
+    location = /blog {
+        proxy_pass http://fixzeno_api;
+        include snippets/proxy-pages.conf;
+        error_page 502 503 504 = @spa;
+    }
+    location ^~ /blog/ {
+        proxy_pass http://fixzeno_api;
+        include snippets/proxy-pages.conf;
+        error_page 502 503 504 = @spa;
+    }
+    location = /sitemap.xml {
+        proxy_pass http://fixzeno_api;
+        include snippets/proxy-pages.conf;
+        error_page 502 503 504 = @sitemap_static;
+    }
+    location @spa {
+        include snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =503;
+    }
+    location @sitemap_static {
+        include snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files /sitemap.xml =404;
+    }
+
     # Single-page app: every other address is handled by React Router.
     location / {
         include snippets/security-headers.conf;
