@@ -101,6 +101,8 @@ def test_draft_is_hidden_and_published_is_shown(client, admin):
     assert "<strong>off</strong>" in one["bodyHtml"]
     assert "status" not in one and "previousSlugs" not in one and "body" not in one
 
+    # no summary written: the meta description is shown instead
+    assert listing[0]["excerpt"] == "Wet phone."
     back = client.patch(f"{ADMIN_BLOG}/{draft['id']}", json={"status": "draft"}, headers=admin)
     assert back.status_code == 200
     assert client.get(f"{API}/blog/{draft['slug']}").status_code == 404

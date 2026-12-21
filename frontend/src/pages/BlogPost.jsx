@@ -1,51 +1,38 @@
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Clock } from 'lucide-react'
-import Reveal from '../components/Reveal'
-import Photo from '../components/ui/Photo'
-import Button from '../components/ui/Button'
+import { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import useDocumentTitle from '../hooks/useDocumentTitle'
-import { posts } from '../data/posts'
+import PostArticle from '../components/PostArticle'
+import { DEFAULT_SITE } from '../lib/servicePageSeo'
+import { usePublishedPost, usePublishedPosts } from '../lib/blog'
 import NotFound from './NotFound'
-import { H1 } from '../components/sections/home/HomeHeading'
+
+const SITE = (import.meta.env.VITE_SITE_URL || DEFAULT_SITE).replace(/\/$/, '')
+
+function Article({ slug }) {
+  const navigate = useNavigate()
+  const { status, post } = usePublishedPost(slug)
+  const { posts } = usePublishedPosts()
+  // An old address of a post that was given a new one: the server answered with the post, so show its new address
+  useEffect(() => {
+    if (post && post.slug !== slug) navigate(`/blog/${post.slug}`, { replace: true })
+  }, [post, slug, navigate])
+
+  // The title is the "Meta title" if the owner wrote one. The address is always the website's own, never the one this page was opened on.
+  const title = post ? (post.metaTitle || `${post.title} — FixZeno`) : status === 'missing' ? 'Article not found' : 'Repair Tips — FixZeno Manchester'
+  useDocumentTitle(title, post?.metaDescription, post ? { address: `${SITE}/blog/${post.slug}` } : { hidden: status === 'missing' })
+
+  if (status === 'missing') return <NotFound />
+  if (status !== 'ready') {
+    return (
+      <div className="mx-auto max-w-[760px] px-6 py-16 text-center">
+        <p role="status" className="text-muted">{status === 'error' ? 'We can’t load this article right now. Please try again in a moment.' : 'Loading…'}</p>
+      </div>
+    )
+  }
+  return <PostArticle post={post} more={posts.filter((p) => p.slug !== post.slug).slice(0, 2)} />
+}
 
 export default function BlogPost() {
   const { slug } = useParams()
-  const post = posts.find((p) => p.slug === slug)
-  useDocumentTitle(post ? `${post.title} — FixZeno` : 'Article not found', post?.excerpt)
-  if (!post) return <NotFound />
-
-  const more = posts.filter((p) => p.slug !== slug).slice(0, 2)
-
-  return (
-    <article className="mx-auto max-w-[760px] px-6 py-10 md:py-14">
-      <Link to="/blog" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent"><ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> All tips</Link>
-      <div className="mt-4 flex items-center gap-3 text-xs">
-        <span className="rounded-lg bg-tint px-3 py-1 font-semibold text-accent">{post.category}</span>
-        <span className="inline-flex items-center gap-1 text-muted"><Clock size={13} strokeWidth={2} aria-hidden="true" /> {post.minutes} min read</span>
-      </div>
-      <h1 className={`${H1} mt-4`}>{post.title}</h1>
-      <Photo src={post.image} alt={post.imageAlt || post.title} rounded="rounded-xl" className="mt-8 h-[260px] md:h-[360px]" />
-      <div className="mt-8 space-y-5 text-[17px] leading-[1.75] text-body">
-        {post.body.map((para, i) => <p key={i}>{para}</p>)}
-      </div>
-
-      <Reveal className="mt-12">
-        <div className="on-dark vector deep rounded-xl p-8 text-white">
-          <h2 className="text-xl font-bold tracking-[-0.02em]">Need help with your phone?</h2>
-          <p className="mt-1 text-[15px] text-tint">Tell us what’s wrong and we will come to you.</p>
-          <Button to="/book" variant="white" className="mt-5">Book a repair</Button>
-        </div>
-      </Reveal>
-
-      <h2 className="mt-12 text-xl font-bold tracking-[-0.02em]">More tips</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {more.map((p) => (
-          <Link key={p.slug} to={`/blog/${p.slug}`} className="rounded-xl border border-line bg-white p-5 transition duration-200 hover:border-sky">
-            <span className="text-xs font-semibold text-accent">{p.category}</span>
-            <p className="mt-1 text-base font-bold leading-snug tracking-[-0.02em]">{p.title}</p>
-          </Link>
-        ))}
-      </div>
-    </article>
-  )
+  return <Article key={slug} slug={slug} />
 }

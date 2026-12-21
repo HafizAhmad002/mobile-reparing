@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Bold, Clock, Eye, Heading2, Link2, List, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Bold, ExternalLink, Eye, Heading2, Link2, List, Pencil, Plus, Trash2 } from 'lucide-react'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Select from '../ui/Select'
 import Modal from '../ui/Modal'
 import BlogBody from '../BlogBody'
+import PostArticle from '../PostArticle'
 import { toast } from '../ui/Toast'
 import { servicePages } from '../../data/servicePages'
 import { MARKDOWN, deletePost, discardImage, loadPost, previewHtml, savePost, slugify, uploadImage, useBlogPosts } from '../../lib/blog'
+import { PUBLIC_ORIGIN } from '../../lib/adminSite'
 import { Card } from './shared'
 
 const SERVICE_OPTIONS = [{ value: '', label: 'None' }, ...servicePages.map((s) => ({ value: s.slug, label: s.name }))]
@@ -31,20 +33,8 @@ function StatusTag({ status }) {
 // "123 / 160" under a field
 const Counter = ({ value, max }) => <p className={`mt-1 text-right text-xs ${value.length > max - 10 ? 'font-semibold text-warning' : 'text-muted'}`} aria-live="off">{value.length} / {max}</p>
 
-// How the article will look to a visitor (the details come from the form, the text from the server)
-function ArticlePreview({ post, html }) {
-  return (
-    <article>
-      <div className="flex items-center gap-3 text-xs">
-        {post.category && <span className="rounded-lg bg-tint px-3 py-1 font-semibold text-accent">{post.category}</span>}
-        <span className="inline-flex items-center gap-1 text-muted"><Clock size={13} aria-hidden="true" /> Preview</span>
-      </div>
-      <h3 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.02em]">{post.title || 'Untitled'}</h3>
-      {post.image && <img src={post.image} alt={post.imageAlt} className="mt-5 h-[220px] w-full rounded-xl object-cover" />}
-      <BlogBody html={html} className="mt-6" />
-    </article>
-  )
-}
+// How the article will look to a visitor: the real article design, with the text the server made
+const ArticlePreview = ({ post, html }) => <PostArticle preview post={{ ...post, bodyHtml: html }} />
 
 function PostEditor({ id, onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY)
@@ -300,6 +290,7 @@ function PostList({ onOpen }) {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
+                {post.status === 'published' && <a href={`${PUBLIC_ORIGIN}/blog/${post.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-body hover:bg-page"><ExternalLink size={15} aria-hidden="true" /> View<span className="sr-only"> {post.title} on the website</span></a>}
                 <button type="button" onClick={() => show(post)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-body hover:bg-page"><Eye size={15} aria-hidden="true" /> Preview</button>
                 <button type="button" onClick={() => onOpen(post.id)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-tint"><Pencil size={15} aria-hidden="true" /> Edit</button>
                 <button type="button" disabled={busyId === post.id} onClick={() => toggle(post)} className="inline-flex h-10 items-center rounded-lg border border-field px-3 text-sm font-semibold hover:border-accent hover:text-accent disabled:opacity-60">{post.status === 'published' ? 'Unpublish' : 'Publish'}</button>
@@ -310,7 +301,7 @@ function PostList({ onOpen }) {
         </ul>
       )}
       <Modal open={Boolean(preview)} onClose={() => setPreview(null)} title="Preview" text="How the article will look on the website." width={820}>
-        {preview && <ArticlePreview post={{ ...preview.post, image: preview.post.image }} html={preview.html} />}
+        {preview && <ArticlePreview post={preview.post} html={preview.html} />}
       </Modal>
     </Card>
   )

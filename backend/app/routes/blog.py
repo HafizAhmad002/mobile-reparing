@@ -245,8 +245,15 @@ async def delete_post(post_id: str):
 @router.get("")
 async def published_posts():
     """Newest first. Only the short parts: the article itself comes with one post."""
-    found = database.db.blog_posts.find(_live(), ["_id", *LIST_FIELDS]).sort("publishedAt", -1)
-    return [_view(post, full=False, admin=False) async for post in found]
+    fields = ["_id", *LIST_FIELDS, "metaDescription"]
+    found = database.db.blog_posts.find(_live(), fields).sort("publishedAt", -1)
+    posts = []
+    async for post in found:
+        item = _view(post, full=False, admin=False)
+        # a card needs some text: without a summary, the meta description is shown
+        item["excerpt"] = item["excerpt"] or post.get("metaDescription", "")
+        posts.append(item)
+    return posts
 
 
 @router.get("/{slug}")

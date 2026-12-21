@@ -1,5 +1,6 @@
-// The blog, from the owner's side: every post (drafts too) as the admin panel shows it.
-// The public pages read published posts from /blog (added in a later step).
+// The blog. The first half is the owner's side (every post, drafts too, for the admin panel); the
+// second half is what visitors see (published posts only, from /api/blog).
+import { useEffect, useState } from 'react'
 import { api, attempt } from './api'
 import { createResource } from './resource'
 import { toast } from '../components/ui/Toast'
@@ -80,4 +81,34 @@ export const MARKDOWN = {
     const next = lines.map((l) => (has ? l.slice(2) : `- ${l}`)).join('\n')
     return { value: text.slice(0, from) + next + text.slice(to), start: from, end: from + next.length }
   },
+}
+
+/* -------------------------------- visitors -------------------------------- */
+let listCache = null // the last list, so going back to /blog shows it at once (and is refreshed)
+
+// { status: 'loading' | 'ready' | 'error', posts }. Newest first.
+export function usePublishedPosts() {
+  const [state, setState] = useState(() => (listCache ? { status: 'ready', posts: listCache } : { status: 'loading', posts: [] }))
+  useEffect(() => {
+    let live = true
+    api('/blog')
+      .then((posts) => { listCache = posts; if (live) setState({ status: 'ready', posts }) })
+      .catch(() => { if (live) setState((s) => (s.status === 'ready' ? s : { status: 'error', posts: [] })) })
+    return () => { live = false }
+  }, [])
+  return state
+}
+
+// One published post: { status: 'loading' | 'ready' | 'missing' | 'error', post }.
+// An old address of a moved post comes back as the post with its new `slug` (the server redirects).
+export function usePublishedPost(slug) {
+  const [state, setState] = useState({ slug, status: 'loading', post: null })
+  useEffect(() => {
+    let live = true
+    api(`/blog/${encodeURIComponent(slug)}`)
+      .then((post) => { if (live) setState({ slug, status: 'ready', post }) })
+      .catch((error) => { if (live) setState({ slug, status: error.status === 404 ? 'missing' : 'error', post: null }) })
+    return () => { live = false }
+  }, [slug])
+  return state.slug === slug ? state : { slug, status: 'loading', post: null }
 }

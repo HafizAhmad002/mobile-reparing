@@ -2,14 +2,23 @@
 import AxeBuilder from '@axe-core/playwright'
 import { API } from './env.js'
 import { expect, test } from './fixtures.js'
-import { openAdmin, sidewaysScroll, watchErrors } from './helpers.js'
+import { adminToken, openAdmin, sidewaysScroll, watchErrors } from './helpers.js'
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64')
 const TITLE = 'E2E: wet phone tips?'
 const SLUG = 'e2e-wet-phone-tips'
 
+// Takes away posts this test made, also when an earlier run stopped half way (the test database keeps them)
+async function removeLeftovers(request) {
+  const headers = { Authorization: `Bearer ${await adminToken(request)}` }
+  const posts = await (await request.get(`${API}/api/admin/blog`, { headers })).json()
+  for (const post of posts.filter((p) => p.title === TITLE)) await request.delete(`${API}/api/admin/blog/${post.id}`, { headers })
+}
+
 test('write, preview, publish, move and delete a post', async ({ page, request }) => {
   test.setTimeout(120_000)
+  await removeLeftovers(request)
+  const row = () => page.getByTestId('blog-list').locator('li', { hasText: TITLE })
   const errors = watchErrors(page)
   await openAdmin(page, 'blog')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blog')
@@ -95,7 +104,7 @@ test('write, preview, publish, move and delete a post', async ({ page, request }
   expect((await request.get(live.image)).headers()['content-type']).toBe('image/webp')
 
   // A new web address: the old one sends visitors on (301)
-  await page.getByRole('button', { name: 'Edit' }).first().click()
+  await row().getByRole('button', { name: 'Edit' }).click()
   await page.getByLabel('Web address').fill('e2e-wet-phone-new')
   await expect(page.getByText('The old address will send visitors to the new one.')).toBeVisible()
   await page.getByRole('button', { name: 'Save changes' }).click()
@@ -105,16 +114,17 @@ test('write, preview, publish, move and delete a post', async ({ page, request }
   expect(moved.headers().location).toBe('/api/blog/e2e-wet-phone-new')
 
   // Back to a draft, then delete (asks first)
-  await page.getByRole('button', { name: 'Unpublish' }).click()
-  await expect(page.getByTestId('blog-list')).toContainText('Draft')
+  await row().getByRole('button', { name: 'Unpublish' }).click()
+  await expect(row()).toContainText('Draft')
   expect((await request.get(`${API}/api/blog/e2e-wet-phone-new`)).status()).toBe(404)
   page.once('dialog', (dialog) => dialog.dismiss())
   await page.getByRole('button', { name: `Delete ${TITLE}` }).click()
   await expect(page.getByTestId('blog-list')).toContainText(TITLE)
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: `Delete ${TITLE}` }).click()
-  await expect(page.getByText('No posts yet.')).toBeVisible()
+  await expect(row()).toHaveCount(0)
   expect(errors).toEqual([])
+  await removeLeftovers(request)
 })
 
 test('the editor fits every screen width', async ({ page }) => {

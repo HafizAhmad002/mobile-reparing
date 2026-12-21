@@ -1,5 +1,6 @@
 // Fills the TEST database with a few orders and messages, so every screen has something to show.
 import { ADMIN, API } from './env.js'
+import { posts } from '../src/data/posts.js'
 
 async function call(path, { method = 'GET', body, token, headers = {} } = {}) {
   const response = await fetch(`${API}/api${path}`, {
@@ -24,8 +25,26 @@ const STEPS = ['confirmed', 'on-the-way', 'repairing', 'completed']
 const REACHED = ['completed', 'repairing', 'confirmed', 'new', 'new']
 export const COMPLETED_PHONE = '0101'
 
+// The repair tips on /blog: the website's own articles, saved the way the owner would in Admin → Blog
+const SERVICE_OF = { Battery: 'battery-replacement', Screen: 'screen-repair', 'Water damage': 'water-damage-repair' }
+async function seedBlog(token) {
+  if ((await call('/blog')).length) return
+  for (const post of posts) {
+    const made = await call('/admin/blog', {
+      method: 'POST',
+      token,
+      body: {
+        title: post.title, slug: post.slug, category: post.category, excerpt: post.excerpt, metaDescription: post.excerpt,
+        body: post.body.join('\n\n'), image: post.image, imageAlt: post.imageAlt, relatedService: SERVICE_OF[post.category] || '',
+      },
+    })
+    await call(`/admin/blog/${made.id}`, { method: 'PATCH', token, body: { status: 'published' } })
+  }
+}
+
 export default async function seed() {
   const { token } = await call('/auth/login', { method: 'POST', body: ADMIN })
+  await seedBlog(token)
   const existing = await call('/admin/orders?count=1', { token })
   if (existing.total > 0) return
 
