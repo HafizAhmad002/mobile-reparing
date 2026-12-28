@@ -27,7 +27,7 @@ import { BUSINESS } from '../data/business'
 import { findAddress, lookupPostcode, postcodeFor, reverseGeocode } from '../lib/geo'
 import { PHONE_ERROR, POSTCODE_ERROR, formatDate, isUkPostcode, lastBookableDay, normalisePostcode, normaliseUkPhone } from '../lib/format'
 import { SITE } from '../data/site'
-import { isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
+import { hoursLabel, isWorkDay, timeLabel, timeOffOn, toHHMM, toMin } from '../lib/schedule'
 import { SCHEDULE } from '../data/schedule'
 import { H1 } from '../components/sections/home/HomeHeading'
 import { useSettings } from '../lib/settings'
@@ -693,7 +693,7 @@ function TimeSlots({ day, slots, taken, loading, loadError, value, onChange, has
     <div role="group" aria-labelledby="slot-label">
       <p id="slot-label" className="text-[13px] font-semibold text-body">Arrival time<Star /></p>
       <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
-        One technician, working {timeLabel(toMin(SCHEDULE.dayStart))} – {timeLabel(toMin(SCHEDULE.dayEnd))}. Each repair takes about {SCHEDULE.serviceMin} minutes{travel ? `, and it is about ${travel} min to reach you` : ''}.
+        One technician, working {hoursLabel(SCHEDULE.dayStart, SCHEDULE.dayEnd)}. Each repair takes about {SCHEDULE.serviceMin} minutes{travel ? `, and it is about ${travel} min to reach you` : ''}.
       </p>
       {msg ? (
         <p className={`mt-2.5 rounded-lg border border-dashed px-4 py-3.5 text-sm ${error ? 'border-danger text-danger' : 'border-field text-muted'}`}>{error && !outOfArea ? error : msg}</p>

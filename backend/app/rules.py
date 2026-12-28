@@ -312,7 +312,7 @@ def to_hhmm(minutes: int) -> str:
 
 
 def time_label(minutes: int) -> str:
-    hours, mins = divmod(minutes, 60)
+    hours, mins = divmod(minutes % 1440, 60)  # 24:00 (the end of the day) reads "12:00am"
     return f"{(hours + 11) % 12 + 1}:{mins:02d}{'am' if hours < 12 else 'pm'}"
 
 

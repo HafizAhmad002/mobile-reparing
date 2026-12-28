@@ -2,6 +2,7 @@ import asyncio
 import base64
 import re
 import time
+from datetime import date, timedelta
 
 import httpx
 from conftest import (
@@ -1122,3 +1123,36 @@ def test_admin_can_change_the_login_email(client, admin):
     finally:
         config.admin_email, config.admin_password = old
     assert client.post(f"{API}/auth/login", json=ADMIN).status_code == 401
+
+
+def test_a_day_can_run_all_24_hours(client, admin):
+    """Settings -> Hours: open from midnight to midnight ("24:00" is the end of the day)."""
+    url = f"{API}/admin/settings"
+    schedule = client.get(url, headers=admin).json()["schedule"]
+    for bad in ("25:00", "24:30", "7pm"):
+        shut = client.put(url, json={"schedule": {**schedule, "dayEnd": bad}}, headers=admin)
+        assert shut.status_code == 422, bad
+    backwards = {**schedule, "dayStart": "09:00", "dayEnd": "09:00"}
+    assert client.put(url, json={"schedule": backwards}, headers=admin).status_code == 422
+
+    saved = client.put(
+        url, json={"schedule": {**schedule, "dayStart": "00:00", "dayEnd": "24:00"}}, headers=admin
+    )
+    assert saved.status_code == 200, saved.text
+    assert client.get(f"{API}/settings").json()["schedule"]["dayEnd"] == "24:00"
+
+    params = {"date": tomorrow(), "lat": 53.4167, "lon": -2.2306}
+    found = client.get(f"{API}/availability", params=params).json()["slots"]
+    starts = [s["start"] for s in found]
+    assert starts[0] < "01:00" and "23:00" in starts  # from the early hours to the last full hour
+    assert "23:30" not in starts  # a one-hour repair could not finish by midnight
+
+    late = client.post(f"{API}/orders/repairs", json=booking(start="23:00"))
+    assert late.status_code == 201, late.text
+    order = late.json()["order"]
+    assert order["slot"]["time"] == "11:00pm – 12:00am"
+    ics = client.get(f"{API}/orders/{order['id']}/calendar.ics", headers=GUEST).text
+    day = tomorrow().replace("-", "")
+    assert f"DTSTART;TZID=Europe/London:{day}T230000" in ics
+    next_day = (date.fromisoformat(tomorrow()) + timedelta(days=1)).strftime("%Y%m%d")
+    assert f"DTEND;TZID=Europe/London:{next_day}T000000" in ics

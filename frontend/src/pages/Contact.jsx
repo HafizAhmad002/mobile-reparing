@@ -8,6 +8,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle'
 import { contactTopics, OTHER } from '../data/content'
 import { BUSINESS } from '../data/business'
 import { SCHEDULE } from '../data/schedule'
+import { isAllDay } from '../lib/schedule'
 import { SITE } from '../data/site'
 import { api } from '../lib/api'
 import { addFiles, sizeText } from '../lib/attachments'
@@ -21,7 +22,7 @@ const EMPTY = { name: '', contact: '', topic: contactTopics[0], otherTopic: '', 
 // Monday–Friday, Saturday and Sunday, from the working days and times in Admin → Settings
 function weekRows() {
   const works = (day) => SCHEDULE.workDays.includes(day)
-  const time = (open) => (open ? `${SCHEDULE.dayStart} – ${SCHEDULE.dayEnd}` : 'Closed')
+  const time = (open) => (open ? (isAllDay(SCHEDULE.dayStart, SCHEDULE.dayEnd) ? 'Open 24 hours' : `${SCHEDULE.dayStart} – ${SCHEDULE.dayEnd}`) : 'Closed')
   const weekdays = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday']]
   const groups = []
   weekdays.forEach(([day, name]) => {

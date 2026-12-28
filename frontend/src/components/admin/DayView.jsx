@@ -2,7 +2,7 @@ import { useSettings } from '../../lib/settings'
 import { useMemo } from 'react'
 import { AlertTriangle, Car, Clock, Coffee, Flag, Home, MapPin, Route } from 'lucide-react'
 import { SCHEDULE } from '../../data/schedule'
-import { isWorkDay, timeLabel, timeOffOn, toMin } from '../../lib/schedule'
+import { hoursLabel, isWorkDay, timeLabel, timeOffOn, toMin } from '../../lib/schedule'
 import { addDays, dur, planDay, routeLink, visitsOn } from './plan'
 import { mapsLink } from '../../lib/geo'
 import { formatDate } from '../../lib/format'
@@ -153,7 +153,7 @@ export default function DayView({ orders, date, onDate, onOpen }) {
             )}
           </Card>
           <p className="px-1 text-xs leading-relaxed text-muted">
-            Working hours {timeLabel(toMin(SCHEDULE.dayStart))} – {timeLabel(toMin(SCHEDULE.dayEnd))}, {SCHEDULE.serviceMin} min per repair. Driving times are estimates. Change these in Settings.
+            Working hours {hoursLabel(SCHEDULE.dayStart, SCHEDULE.dayEnd)}, {SCHEDULE.serviceMin} min per repair. Driving times are estimates. Change these in Settings.
           </p>
         </div>
       </div>

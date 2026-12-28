@@ -34,6 +34,8 @@ Money = Annotated[float, Field(ge=0, le=100_000), AfterValidator(lambda v: round
 Photo = Annotated[str, Field(max_length=400_000)]
 Password = Annotated[str, Field(min_length=8, max_length=128)]
 HHMM = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+# The end of a working day may be midnight at the end of the day ("24:00" = open until midnight)
+DayEnd = Annotated[str, Field(pattern=r"^(([01]\d|2[0-3]):[0-5]\d|24:00)$")]
 CustomerId = Annotated[str, Field(min_length=3, max_length=260)]
 
 
@@ -251,7 +253,7 @@ class TimeOff(Schema):
 
 class Schedule(Schema):
     day_start: HHMM
-    day_end: HHMM
+    day_end: DayEnd
     service_min: int = Field(ge=15, le=480)
     step_min: int = Field(ge=5, le=240)
     lead_min: int = Field(ge=0, le=1440)

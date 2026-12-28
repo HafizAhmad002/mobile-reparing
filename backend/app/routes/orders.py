@@ -1,6 +1,6 @@
 """Placing orders, and what a customer can do with one (proven with reference + phone)."""
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import (
@@ -93,7 +93,11 @@ async def calendar(order: CustomerOrder):
         raise HTTPException(404, "This order has no visit time.")
 
     def at(hhmm: str) -> str:
-        return f"{slot['date'].replace('-', '')}T{hhmm.replace(':', '')}00"
+        day = slot["date"].replace("-", "")
+        if hhmm == "24:00":  # a visit that ends at midnight ends at 00:00 the next day
+            day = (date.fromisoformat(slot["date"]) + timedelta(days=1)).strftime("%Y%m%d")
+            hhmm = "00:00"
+        return f"{day}T{hhmm.replace(':', '')}00"
 
     ref = order["_id"]
     person = order["customer"]

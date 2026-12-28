@@ -9,10 +9,15 @@ export const toMin = (hhmm) => {
 export const toHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 // 570 -> "9:30am"
 export const timeLabel = (min) => {
-  const h = Math.floor(min / 60)
+  const h = Math.floor(min / 60) % 24 // 24:00 (the end of the day) reads "12:00am"
   const m = min % 60
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`
 }
+
+// Open from midnight to midnight
+export const isAllDay = (start, end) => toMin(start) === 0 && toMin(end) >= 1440
+// "9:00am – 5:00pm", or "all day (24 hours)"
+export const hoursLabel = (start, end) => (isAllDay(start, end) ? 'all day (24 hours)' : `${timeLabel(toMin(start))} – ${timeLabel(toMin(end))}`)
 
 function km(a, b) {
   const rad = (d) => (d * Math.PI) / 180

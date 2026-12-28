@@ -8,7 +8,7 @@ import { photoPreview } from '../../lib/attachments'
 import Button from '../ui/Button'
 import { DEFAULTS, PRICE_GROUPS, currentSettings, resetSettings, saveSettings } from '../../lib/settings'
 import { reverseGeocode } from '../../lib/geo'
-import { timeLabel, toHHMM, toMin } from '../../lib/schedule'
+import { isAllDay, timeLabel, toHHMM, toMin } from '../../lib/schedule'
 import { Card } from './shared'
 import TemplatesCard from './TemplatesCard'
 import StockCard from './StockCard'
@@ -21,7 +21,10 @@ import { setAdminPrefs, useAdminPrefs } from '../../lib/store'
 
 const LocationMap = lazy(() => import('../LocationMap'))
 
-const TIMES = Array.from({ length: 33 }, (_, i) => 6 * 60 + i * 30).map((m) => ({ value: toHHMM(m), label: timeLabel(m) })) // 6am – 10pm
+// Any half hour of the day. The day may end at midnight (24:00), so "open 24 hours" is 12:00am – 12:00am.
+const halfHours = (from, to) => Array.from({ length: (to - from) / 30 + 1 }, (_, i) => from + i * 30).map((m) => ({ value: toHHMM(m), label: m === 1440 ? '12:00am (midnight)' : timeLabel(m) }))
+const START_TIMES = halfHours(0, 23 * 60 + 30)
+const END_TIMES = halfHours(30, 1440)
 const LENGTHS = [30, 45, 60, 75, 90, 120].map((m) => ({ value: m, label: m < 60 ? `${m} minutes` : `${m / 60} hour${m > 60 ? 's' : ''}`.replace('1.25 hours', '1 h 15 min').replace('1.5 hours', '1 h 30 min') }))
 const STEPS = [15, 30, 60].map((m) => ({ value: m, label: `Every ${m} minutes` }))
 const LEADS = [15, 30, 45, 60, 90, 120, 180].map((m) => ({ value: m, label: m < 60 ? `${m} minutes` : `${m / 60} hour${m > 60 ? 's' : ''}` }))
@@ -86,6 +89,7 @@ export default function Settings() {
 
   const dirty = JSON.stringify(form) !== baseline
   const s = form.schedule
+  const allDay = isAllDay(s.dayStart, s.dayEnd)
   const setSchedule = (patch) => { setSaved(false); setForm((f) => ({ ...f, schedule: { ...f.schedule, ...patch } })) }
   const setArea = (patch) => { setSaved(false); setForm((f) => ({ ...f, area: { ...f.area, ...patch } })) }
   const setBusiness = (patch) => { setSaved(false); setForm((f) => ({ ...f, business: { ...f.business, ...patch } })) }
@@ -173,9 +177,17 @@ export default function Settings() {
 
       {/* Working hours */}
       {section === 'hours' && <Card title="Working hours">
+        <div className="mb-5">
+          <button type="button" aria-pressed={allDay}
+            onClick={() => setSchedule(allDay ? { dayStart: DEFAULTS.schedule.dayStart, dayEnd: DEFAULTS.schedule.dayEnd } : { dayStart: '00:00', dayEnd: '24:00' })}
+            className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-semibold transition-colors ${allDay ? 'border-accent bg-accent text-white' : 'border-field bg-white text-muted hover:border-accent'}`}>
+            {allDay && <Check size={14} strokeWidth={3} aria-hidden="true" />}Open 24 hours
+          </button>
+          <Help>{allDay ? 'Customers can book any time of the day, up to midnight. Press again to choose your own hours.' : 'Or choose your own start and end times below.'}</Help>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div><Select label="Start of the day" value={s.dayStart} onChange={(v) => setSchedule({ dayStart: v })} options={TIMES} /><Help>You leave your start location at this time.</Help></div>
-          <div><Select label="End of the day" value={s.dayEnd} onChange={(v) => setSchedule({ dayEnd: v })} options={TIMES} /><Help>The last repair must be finished by this time.</Help></div>
+          <div><Select label="Start of the day" value={s.dayStart} onChange={(v) => setSchedule({ dayStart: v })} options={START_TIMES} /><Help>You leave your start location at this time.</Help></div>
+          <div><Select label="End of the day" value={s.dayEnd} onChange={(v) => setSchedule({ dayEnd: v })} options={END_TIMES} /><Help>The last repair must be finished by this time.</Help></div>
           <div><Select label="Time for one repair" value={s.serviceMin} onChange={(v) => setSchedule({ serviceMin: v })} options={LENGTHS} /><Help>Each booking blocks this much time, plus the drive.</Help></div>
           <div><Select label="Times shown to customers" value={s.stepMin} onChange={(v) => setSchedule({ stepMin: v })} options={STEPS} /><Help>After the first free time, e.g. 9:00, 9:30, 10:00.</Help></div>
           <div><Select label="Same-day notice" value={s.leadMin} onChange={(v) => setSchedule({ leadMin: v })} options={LEADS} /><Help>For bookings today, the earliest time is at least this far from now.</Help></div>
