@@ -29,6 +29,19 @@ const LENGTHS = [30, 45, 60, 75, 90, 120].map((m) => ({ value: m, label: m < 60 
 const STEPS = [15, 30, 60].map((m) => ({ value: m, label: `Every ${m} minutes` }))
 const LEADS = [15, 30, 45, 60, 90, 120, 180].map((m) => ({ value: m, label: m < 60 ? `${m} minutes` : `${m / 60} hour${m > 60 ? 's' : ''}` }))
 const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
+// The opening hours text shown on the website (top bar, footer, Contact page), made from the working days and times
+function hoursText(sched) {
+  const runs = [] // Mon-Fri, Sun ...
+  DAYS.forEach(([n, name], i) => {
+    if (!sched.workDays.includes(n)) return
+    if (i > 0 && sched.workDays.includes(DAYS[i - 1][0])) runs.at(-1).to = name
+    else runs.push({ from: name, to: name })
+  })
+  const days = runs.map((r) => (r.from === r.to ? r.from : `${r.from}-${r.to}`)).join(', ')
+  const times = isAllDay(sched.dayStart, sched.dayEnd) ? 'open 24 hours' : `${timeLabel(toMin(sched.dayStart))}-${timeLabel(toMin(sched.dayEnd))}`.replace(/:00/g, '')
+  return days ? `${days}, ${times}` : ''
+}
+const ALL_DAY_TEXT = /open 24 hours/i
 // The settings pages: the admin picks one at the top instead of scrolling past the others
 const SECTIONS = [
   { id: 'hours', label: 'Hours', icon: Clock },
@@ -90,7 +103,20 @@ export default function Settings() {
   const dirty = JSON.stringify(form) !== baseline
   const s = form.schedule
   const allDay = isAllDay(s.dayStart, s.dayEnd)
+  const typedHours = useRef(null) // the opening hours text the owner had before "Open 24 hours"
   const setSchedule = (patch) => { setSaved(false); setForm((f) => ({ ...f, schedule: { ...f.schedule, ...patch } })) }
+  // "Open 24 hours" also updates the opening hours text the website shows
+  const toggleAllDay = () => {
+    setSaved(false)
+    setForm((f) => {
+      const turnOn = !isAllDay(f.schedule.dayStart, f.schedule.dayEnd)
+      const schedule = { ...f.schedule, ...(turnOn ? { dayStart: '00:00', dayEnd: '24:00' } : { dayStart: DEFAULTS.schedule.dayStart, dayEnd: DEFAULTS.schedule.dayEnd }) }
+      const shown = f.business.hours || ''
+      if (turnOn && !ALL_DAY_TEXT.test(shown)) typedHours.current = shown
+      const hours = turnOn ? hoursText(schedule) : ALL_DAY_TEXT.test(shown) ? (typedHours.current ?? hoursText(schedule)) : shown
+      return { ...f, schedule, business: { ...f.business, hours } }
+    })
+  }
   const setArea = (patch) => { setSaved(false); setForm((f) => ({ ...f, area: { ...f.area, ...patch } })) }
   const setBusiness = (patch) => { setSaved(false); setForm((f) => ({ ...f, business: { ...f.business, ...patch } })) }
   const setModelPrices = (modelPrices) => { setSaved(false); setForm((f) => ({ ...f, modelPrices })) }
@@ -179,11 +205,11 @@ export default function Settings() {
       {section === 'hours' && <Card title="Working hours">
         <div className="mb-5">
           <button type="button" aria-pressed={allDay}
-            onClick={() => setSchedule(allDay ? { dayStart: DEFAULTS.schedule.dayStart, dayEnd: DEFAULTS.schedule.dayEnd } : { dayStart: '00:00', dayEnd: '24:00' })}
+            onClick={toggleAllDay}
             className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border px-4 text-sm font-semibold transition-colors ${allDay ? 'border-accent bg-accent text-white' : 'border-field bg-white text-muted hover:border-accent'}`}>
             {allDay && <Check size={14} strokeWidth={3} aria-hidden="true" />}Open 24 hours
           </button>
-          <Help>{allDay ? 'Customers can book any time of the day, up to midnight. Press again to choose your own hours.' : 'Or choose your own start and end times below.'}</Help>
+          <Help>{allDay ? 'Customers can book any time of the day, up to midnight. The opening hours on the website (top bar, footer, Contact page) say “open 24 hours”. Press again to choose your own hours.' : 'Or choose your own start and end times below.'}</Help>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div><Select label="Start of the day" value={s.dayStart} onChange={(v) => setSchedule({ dayStart: v })} options={START_TIMES} /><Help>You leave your start location at this time.</Help></div>
